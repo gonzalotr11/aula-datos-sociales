@@ -1,0 +1,14 @@
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+*.swp
+
+# Dependencias y salidas (por si se agregan más adelante)
+node_modules/
+dist/
+*.log
+
+# Configuración local de Claude Code (se mantiene .claude/launch.json)
+.claude/settings.local.json

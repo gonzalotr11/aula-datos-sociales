@@ -1,0 +1,365 @@
+/* =========================================================
+   Núcleo de la app: DOM helpers, tooltips explicativos,
+   gráficos SVG, ejercicios, temas y navegación.
+   ========================================================= */
+(function () {
+  'use strict';
+
+  // ---------- DOM helpers ----------
+  function h(tag, attrs, ...kids) {
+    const el = document.createElement(tag);
+    applyAttrs(el, attrs);
+    append(el, kids);
+    return el;
+  }
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  function s(tag, attrs, ...kids) {
+    const el = document.createElementNS(SVGNS, tag);
+    applyAttrs(el, attrs, true);
+    append(el, kids);
+    return el;
+  }
+  function applyAttrs(el, attrs, isSvg) {
+    if (!attrs) return;
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v === undefined || v === null || v === false) continue;
+      if (k === 'tip') tip(el, v);
+      else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
+      else if (k === 'html') el.innerHTML = v;
+      else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
+      else if (k === 'class' && isSvg) el.setAttribute('class', v);
+      else if (k === 'class') el.className = v;
+      else el.setAttribute(k, v === true ? '' : v);
+    }
+  }
+  function append(el, kids) {
+    for (const k of kids.flat(Infinity)) {
+      if (k === null || k === undefined || k === false) continue;
+      el.appendChild(k instanceof Node ? k : document.createTextNode(String(k)));
+    }
+  }
+
+  // ---------- Tooltips explicativos ----------
+  // tip(el, {title, body, tag}) — body puede ser string (HTML) o función que devuelve string.
+  const TIPS = new WeakMap();
+  function tip(el, t) { TIPS.set(el, t); el.classList.add('has-tip'); return el; }
+  let tipBox, hotEl = null, pinned = false;
+  function initTips() {
+    tipBox = h('div', { class: 'tipbox', role: 'tooltip' });
+    document.body.appendChild(tipBox);
+    const findTip = (node) => {
+      while (node && node !== document.body) {
+        if (TIPS.has(node)) return node;
+        node = node.parentNode;
+      }
+      return null;
+    };
+    document.addEventListener('mouseover', (e) => {
+      if (pinned) return;
+      const el = findTip(e.target);
+      if (el !== hotEl) { setHot(el); }
+    });
+    document.addEventListener('mousemove', (e) => { if (hotEl && !pinned) place(e.clientX, e.clientY); });
+    // táctil: tocar para fijar/soltar
+    document.addEventListener('click', (e) => {
+      const el = findTip(e.target);
+      if (e.pointerType === 'mouse' || (e.pointerType === undefined && !('ontouchstart' in window))) return;
+      if (el) { pinned = true; setHot(el); const r = el.getBoundingClientRect(); place(r.left + r.width / 2, r.bottom); }
+      else { pinned = false; setHot(null); }
+    });
+    window.addEventListener('scroll', () => { if (!pinned) setHot(null); }, { passive: true });
+  }
+  function setHot(el) {
+    if (hotEl) hotEl.classList.remove('tip-hot');
+    hotEl = el;
+    if (!el) { tipBox.classList.remove('show'); return; }
+    el.classList.add('tip-hot');
+    const t = TIPS.get(el);
+    const body = typeof t.body === 'function' ? t.body() : t.body;
+    tipBox.innerHTML = (t.tag ? `<div class="tip-tag">${t.tag}</div>` : '') +
+      (t.title ? `<div class="tip-title">${t.title}</div>` : '') +
+      (body ? `<div class="tip-body">${body}</div>` : '');
+    tipBox.classList.add('show');
+  }
+  function place(x, y) {
+    const pad = 14, w = tipBox.offsetWidth, hh = tipBox.offsetHeight;
+    let left = x + pad, top = y + pad;
+    if (left + w > window.innerWidth - 8) left = x - w - pad;
+    if (left < 8) left = 8;
+    if (top + hh > window.innerHeight - 8) top = y - hh - pad;
+    if (top < 8) top = 8;
+    tipBox.style.left = left + 'px'; tipBox.style.top = top + 'px';
+  }
+
+  // ---------- Fórmulas con términos explicables ----------
+  // parts: string | {t: 'html', title, body, cls}
+  function formula(parts, cls = '') {
+    return h('div', { class: 'formula ' + cls }, parts.map((p) => {
+      if (typeof p === 'string') return h('span', { class: 'f-op', html: p });
+      return h('span', { class: 'f-term ' + (p.cls || ''), html: p.t, tip: { title: p.title, body: p.body, tag: p.tag || 'Fórmula' } });
+    }));
+  }
+
+  // ---------- Escalas y ejes ----------
+  function scale(d0, d1, r0, r1) {
+    const f = (v) => r0 + (v - d0) / (d1 - d0) * (r1 - r0);
+    f.inv = (p) => d0 + (p - r0) / (r1 - r0) * (d1 - d0);
+    f.domain = [d0, d1];
+    return f;
+  }
+  function niceTicks(lo, hi, count = 6) {
+    const span = hi - lo; if (span <= 0) return [lo];
+    const step0 = span / count, mag = 10 ** Math.floor(Math.log10(step0));
+    const err = step0 / mag;
+    const step = (err >= 7.5 ? 10 : err >= 3.5 ? 5 : err >= 1.5 ? 2 : 1) * mag;
+    const out = [];
+    for (let v = Math.ceil(lo / step) * step; v <= hi + step * 1e-9; v += step) out.push(+v.toFixed(10));
+    return out;
+  }
+  /** Crea un lienzo SVG con márgenes y ejes. */
+  function chart({ w = 640, h: H = 320, m = { t: 16, r: 16, b: 44, l: 56 }, x, y, xLabel, yLabel, xTicks, yTicks, xFmt, yFmt, grid = true }) {
+    // En pantallas angostas se dibuja más angosto (misma altura) para que el texto no quede diminuto
+    if (window.innerWidth < 600 && w >= 600) w = 440;
+    const svg = s('svg', { viewBox: `0 0 ${w} ${H}`, class: 'chart', preserveAspectRatio: 'xMidYMid meet' });
+    const X = scale(x[0], x[1], m.l, w - m.r), Y = scale(y[0], y[1], H - m.b, m.t);
+    const gGrid = s('g', { class: 'grid' }), gAx = s('g', { class: 'axis' });
+    const xt = xTicks || niceTicks(x[0], x[1], Math.max(3, Math.round((w - m.l - m.r) / 90)));
+    const yt = yTicks || niceTicks(y[0], y[1], 5);
+    xt.forEach((t) => {
+      if (grid) gGrid.appendChild(s('line', { x1: X(t), x2: X(t), y1: m.t, y2: H - m.b }));
+      gAx.appendChild(s('text', { x: X(t), y: H - m.b + 18, 'text-anchor': 'middle' }, xFmt ? xFmt(t) : Stats.fmt(t, Number.isInteger(t) ? 0 : 1)));
+    });
+    yt.forEach((t) => {
+      if (grid) gGrid.appendChild(s('line', { x1: m.l, x2: w - m.r, y1: Y(t), y2: Y(t) }));
+      gAx.appendChild(s('text', { x: m.l - 8, y: Y(t) + 4, 'text-anchor': 'end' }, yFmt ? yFmt(t) : Stats.fmt(t, Number.isInteger(t) ? 0 : 2)));
+    });
+    gAx.appendChild(s('line', { x1: m.l, x2: w - m.r, y1: H - m.b, y2: H - m.b, class: 'baseline' }));
+    if (xLabel) gAx.appendChild(s('text', { x: (m.l + w - m.r) / 2, y: H - 6, 'text-anchor': 'middle', class: 'axis-label' }, xLabel));
+    if (yLabel) gAx.appendChild(s('text', { x: -(m.t + H - m.b) / 2, y: 14, transform: 'rotate(-90)', 'text-anchor': 'middle', class: 'axis-label' }, yLabel));
+    svg.append(gGrid, gAx);
+    const plot = s('g', { class: 'plot' });
+    svg.appendChild(plot);
+    return { svg, X, Y, plot, w, H, m };
+  }
+  function pathFrom(pts) { return pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(2) + ',' + p[1].toFixed(2)).join(''); }
+
+  // ---------- Componentes ----------
+  function card(title, ...kids) { return h('section', { class: 'card' }, title ? h('h3', null, title) : null, kids); }
+
+  // ---------- Profundidad dentro de un módulo ----------
+  // 1 = Esencial (lo mínimo para avanzar), 2 = Profundiza, 3 = Detalle técnico
+  const DEPTH = {
+    1: { label: 'Esencial', icon: '●', body: 'Lo mínimo que necesitas para entender este tema y avanzar al siguiente.' },
+    2: { label: 'Profundiza', icon: '◆', body: 'Amplía la comprensión: fórmulas, matices e interpretación más fina. Útil, pero puedes volver después.' },
+    3: { label: 'Detalle técnico', icon: '▲', body: 'Aspectos matemáticos o técnicos. Para quienes quieren saber "cómo funciona por dentro".' },
+  };
+  function dcard(d, title, ...kids) { return depth(d, card(title, ...kids)); }
+  function depth(d, el) {
+    el.classList.add('depth-' + d);
+    el.dataset.depth = d;
+    const info = DEPTH[d];
+    const badge = h('span', { class: 'depth-badge d' + d, tip: { tag: 'Nivel de profundidad', title: info.icon + ' ' + info.label, body: info.body } }, info.icon + ' ' + info.label);
+    el.insertBefore(badge, el.firstChild);
+    return el;
+  }
+  function lead(html) { return h('p', { class: 'lead', html }); }
+  function callout(kind, html) { return h('div', { class: 'callout ' + kind, html }); }
+  function slider({ label, min, max, step, value, onInput, fmt }) {
+    const out = h('output', null, fmt ? fmt(value) : value);
+    const inp = h('input', { type: 'range', min, max, step, value });
+    inp.addEventListener('input', () => { const v = +inp.value; out.textContent = fmt ? fmt(v) : v; onInput(v); });
+    return h('label', { class: 'slider' }, h('span', { class: 'slider-label' }, label), inp, out);
+  }
+  function select(options, value, onChange, cls = '') {
+    const el = h('select', { class: cls, onchange: () => onChange(el.value) },
+      options.map((o) => h('option', { value: o.value, selected: o.value === value }, o.label)));
+    return el;
+  }
+  function button(label, onClick, cls = '') { return h('button', { class: 'btn ' + cls, onclick: onClick, type: 'button' }, label); }
+  function stat(label, value, tipObj) { return h('div', { class: 'stat', tip: tipObj }, h('div', { class: 'stat-v' }, value), h('div', { class: 'stat-l' }, label)); }
+
+  /**
+   * Ejercicio de opción múltiple. La estructura es fija, el contenido
+   * viene del tema activo.
+   */
+  function exercise({ title = 'Ejercicio', question, options, hint }) {
+    const fb = h('div', { class: 'ex-feedback' });
+    const opts = options.map((o, i) => {
+      const b = h('button', { class: 'ex-opt', type: 'button' }, h('span', { class: 'ex-letter' }, 'ABCDE'[i]), h('span', { html: o.text }));
+      b.addEventListener('click', () => {
+        opts.forEach((x) => x.classList.remove('picked'));
+        b.classList.add('picked');
+        b.classList.toggle('right', !!o.correct);
+        b.classList.toggle('wrong', !o.correct);
+        fb.className = 'ex-feedback show ' + (o.correct ? 'ok' : 'no');
+        fb.innerHTML = (o.correct ? '<strong>¡Correcto!</strong> ' : '<strong>No exactamente.</strong> ') + (o.why || '');
+      });
+      return b;
+    });
+    return h('section', { class: 'card exercise' },
+      h('div', { class: 'ex-head' }, h('span', { class: 'ex-badge' }, '✎'), h('h3', null, title)),
+      h('p', { class: 'ex-q', html: question }),
+      hint ? h('p', { class: 'ex-hint', html: hint }) : null,
+      h('div', { class: 'ex-opts' }, opts), fb);
+  }
+  function shuffle(arr, seed) { const r = Stats.rng(seed); const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = r.int(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+  // ---------- Estado: tema ----------
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* sin almacenamiento */ } },
+  };
+  let themeId = store.get('ecs-theme');
+  const theme = () => Themes.byId(themeId);
+  function setTheme(id) { themeId = id; store.set('ecs-theme', id); renderHeader(); route(); }
+
+  // ---------- Módulos y navegación ----------
+  const MODULES = [];
+  function register(mod) { MODULES.push(mod); }
+
+  // ---------- Progreso (módulos visitados) ----------
+  function visited() { try { return JSON.parse(store.get('ecs-visited') || '[]'); } catch (e) { return []; } }
+  function markVisited(id) { const v = visited(); if (!v.includes(id)) { v.push(id); store.set('ecs-visited', JSON.stringify(v)); } }
+
+  function basalDots(id) {
+    const b = Curriculum.basal(id);
+    return h('span', { class: 'basal-dots b' + b }, [1, 2, 3, 4, 5].map((i) => h('i', { class: i <= b ? 'on' : '' })));
+  }
+
+  function renderNav() {
+    const nav = document.getElementById('nav');
+    nav.innerHTML = '';
+    const home = MODULES.find((m) => m.id === 'inicio');
+    nav.appendChild(h('a', { href: '#inicio', class: 'nav-link', 'data-id': 'inicio' }, h('span', { class: 'nav-num' }, '⌂'), h('span', null, home.title)));
+    const seen = visited();
+    Curriculum.LEVELS.forEach((L) => {
+      nav.appendChild(h('div', { class: 'nav-group' }, h('span', { class: 'lvl-pill' }, 'Nivel ' + L.n), ' ' + L.short));
+      Curriculum.NODES.filter((n) => n.level === L.n).forEach((n) => {
+        nav.appendChild(h('a', { href: '#' + n.id, class: 'nav-link' + (n.status === 'soon' ? ' soon' : '') + (seen.includes(n.id) ? ' seen' : ''), 'data-id': n.id },
+          h('span', { class: 'nav-num' }, n.code), h('span', { class: 'nav-title' }, n.title),
+          n.status === 'soon' ? h('span', { class: 'soon-tag' }, 'pronto') : null));
+      });
+    });
+    nav.appendChild(h('div', { class: 'nav-group' }, 'Herramientas'));
+    MODULES.filter((m) => m.group === 'tools').forEach((m) => {
+      nav.appendChild(h('a', { href: '#' + m.id, class: 'nav-link', 'data-id': m.id }, h('span', { class: 'nav-num' }, m.icon), h('span', null, m.title)));
+    });
+  }
+  function renderHeader() {
+    const T = theme();
+    const slot = document.getElementById('theme-slot');
+    slot.innerHTML = '';
+    slot.appendChild(h('button', { class: 'theme-chip', type: 'button', onclick: openThemePicker, title: 'Cambiar tema' },
+      h('span', { class: 'chip-icon' }, T.icon), h('span', null, h('small', null, 'Tu tema'), h('strong', null, T.name)), h('span', { class: 'chip-caret' }, '▾')));
+  }
+  function themeGrid(onPick) {
+    return h('div', { class: 'theme-grid' }, Themes.list.map((t) =>
+      h('button', { class: 'theme-card' + (t.id === themeId ? ' active' : ''), type: 'button', onclick: () => onPick(t.id) },
+        h('span', { class: 'tc-icon' }, t.icon), h('strong', null, t.name), h('small', null, t.tagline))));
+  }
+  function openThemePicker() {
+    const close = () => ov.remove();
+    const ov = h('div', { class: 'overlay', onclick: (e) => { if (e.target === ov) close(); } },
+      h('div', { class: 'modal' },
+        h('div', { class: 'modal-head' }, h('h2', null, '¿Qué tema te interesa?'), button('✕', close, 'ghost')),
+        h('p', { class: 'muted' }, 'Los conceptos y ejercicios son los mismos; cambian las variables y los ejemplos.'),
+        themeGrid((id) => { close(); setTheme(id); })));
+    document.body.appendChild(ov);
+  }
+
+  // Modo de lectura: 'all' (todo) o 'core' (sólo lo esencial)
+  let readMode = store.get('ecs-read') || 'all';
+  function applyReadMode() { document.body.classList.toggle('mode-core', readMode === 'core'); }
+
+  function nodeChip(id) {
+    const n = Curriculum.byId(id);
+    return h('a', { href: '#' + id, class: 'chip-link' + (n.status === 'soon' ? ' soon' : '') + (visited().includes(id) ? ' seen' : ''),
+      tip: { tag: `Nivel ${n.level} · ${n.code}`, title: n.title, body: n.summary + (n.status === 'soon' ? '<br><i>Próximamente.</i>' : '') } }, n.code + ' ' + n.title);
+  }
+
+  function moduleHead(mod, node, T) {
+    const L = Curriculum.LEVELS[node.level - 1];
+    const deps = Curriculum.dependents(node.id), b = Curriculum.basal(node.id);
+    const readSeg = h('div', { class: 'seg small' }, [['core', '● Sólo lo esencial'], ['all', 'Todo el contenido']].map(([k, lbl]) => {
+      const btn = h('button', { type: 'button', class: readMode === k ? 'on' : '', onclick: () => { readMode = k; store.set('ecs-read', k); applyReadMode(); readSeg.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === btn)); } }, lbl);
+      return btn;
+    }));
+    return h('header', { class: 'mod-head' },
+      h('div', { class: 'mod-kicker' }, h('span', { class: 'lvl-pill' }, 'Nivel ' + L.n), ` ${L.name} · Módulo ${node.code}`),
+      h('h1', null, node.title),
+      mod && mod.subtitle ? h('p', { class: 'mod-sub', html: typeof mod.subtitle === 'function' ? mod.subtitle(T) : mod.subtitle }) : h('p', { class: 'mod-sub' }, node.summary),
+      h('div', { class: 'mod-meta' },
+        h('div', { class: 'meta-item', tip: { tag: 'Basalidad', title: `${Curriculum.BASAL_LABEL[b]} (${b}/5)`, body: deps.length ? `<b>${deps.length}</b> módulos del sitio se apoyan, directa o indirectamente, en este. Mientras más basal, más importante es dominarlo antes de seguir.` : 'Ningún otro módulo depende de este: es un conocimiento <b>incremental</b>, que agrega herramientas sobre una base ya construida.' } },
+          h('span', { class: 'meta-label' }, '¿Qué tan basal?'), basalDots(node.id), h('span', { class: 'meta-val' }, Curriculum.BASAL_LABEL[b])),
+        h('div', { class: 'meta-item' }, h('span', { class: 'meta-label' }, 'Conviene saber antes'),
+          node.req.length ? h('span', { class: 'chips' }, node.req.map(nodeChip)) : h('span', { class: 'meta-val' }, 'Nada: es un punto de partida')),
+        deps.length ? h('div', { class: 'meta-item' }, h('span', { class: 'meta-label' }, 'Te prepara para'),
+          h('span', { class: 'chips' }, Curriculum.NODES.filter((n) => n.req.includes(node.id)).map((n) => nodeChip(n.id)))) : null),
+      node.status === 'ready' ? h('div', { class: 'read-mode' }, h('span', { class: 'meta-label', tip: { tag: 'Cómo leer este módulo', title: 'Capas de profundidad', body: 'Cada bloque está marcado como <b>● Esencial</b>, <b>◆ Profundiza</b> o <b>▲ Detalle técnico</b>. En una primera lectura puedes quedarte con lo esencial y volver después por el resto.' } }, 'Ver:'), readSeg) : null);
+  }
+
+  function route() {
+    const id = location.hash.slice(1) || 'inicio';
+    const node = Curriculum.byId(id);
+    let mod = MODULES.find((m) => m.id === id);
+    if (!mod && !node) mod = MODULES[0];
+    const curId = mod ? mod.id : node.id;
+    document.querySelectorAll('.nav-link').forEach((a) => a.classList.toggle('active', a.dataset.id === curId));
+    const main = document.getElementById('main');
+    main.innerHTML = '';
+    setHot(null); pinned = false;
+    const T = theme();
+    if (node) {
+      main.appendChild(moduleHead(mod, node, T));
+    } else {
+      main.appendChild(h('header', { class: 'mod-head' },
+        h('div', { class: 'mod-kicker' }, mod.kicker || ''), h('h1', null, mod.title),
+        mod.subtitle ? h('p', { class: 'mod-sub', html: typeof mod.subtitle === 'function' ? mod.subtitle(T) : mod.subtitle }) : null));
+    }
+    const body = h('div', { class: 'mod-body' });
+    main.appendChild(body);
+    if (mod) mod.render(body, T);
+    else body.appendChild(soonPage(node));
+    if (node && node.status === 'ready') { markVisited(node.id); }
+    // navegación anterior / siguiente en la ruta (sólo módulos disponibles)
+    const learn = Curriculum.ordered();
+    const i = node ? learn.indexOf(node) : (curId === 'inicio' ? -1 : null);
+    if (i !== null) {
+      const prev = i > 0 ? learn[i - 1] : null, next = learn[i + 1];
+      main.appendChild(h('nav', { class: 'pager' },
+        prev ? h('a', { href: '#' + prev.id }, '← ' + prev.code + ' ' + prev.title) : h('span'),
+        next ? h('a', { href: '#' + next.id }, (i === -1 ? 'Comenzar: ' : '') + next.code + ' ' + next.title + ' →') : h('span')));
+    }
+    renderNavState();
+    window.scrollTo(0, 0);
+    document.body.classList.remove('nav-open');
+  }
+  function renderNavState() {
+    const seen = visited();
+    document.querySelectorAll('.nav-link').forEach((a) => a.classList.toggle('seen', seen.includes(a.dataset.id)));
+  }
+  function soonPage(node) {
+    return h('section', { class: 'card soon-card' },
+      h('h3', null, '🛠 Módulo en preparación'),
+      h('p', null, 'Este módulo forma parte del recorrido planificado, pero aún no está disponible. Mientras tanto, asegúrate de dominar sus prerrequisitos (arriba).'),
+      h('p', null, h('a', { href: '#inicio' }, '← Volver al mapa de aprendizaje')));
+  }
+
+  function start() {
+    initTips();
+    applyReadMode();
+    renderNav();
+    if (!themeId) themeId = 'educacion';
+    renderHeader();
+    window.addEventListener('hashchange', route);
+    document.getElementById('menu-btn').addEventListener('click', () => document.body.classList.toggle('nav-open'));
+    route();
+  }
+
+  window.App = {
+    h, s, tip, formula, scale, niceTicks, chart, pathFrom, card, lead, callout, slider, select, button, stat,
+    exercise, shuffle, register, theme, setTheme, themeGrid, openThemePicker, start, store,
+    depth, dcard, DEPTH, basalDots, visited, nodeChip,
+    get themeChosen() { return !!store.get('ecs-theme'); },
+  };
+})();
