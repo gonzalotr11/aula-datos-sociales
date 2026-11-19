@@ -320,6 +320,7 @@
     main.appendChild(body);
     if (mod) mod.render(body, T);
     else body.appendChild(soonPage(node));
+    if (mod && window.Learn) Learn.decorate(body, node, T);
     if (node && node.status === 'ready') { markVisited(node.id); }
     // navegación anterior / siguiente en la ruta (sólo módulos disponibles)
     const learn = Curriculum.ordered();

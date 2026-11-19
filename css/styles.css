@@ -556,3 +556,60 @@ td.muted { color: var(--muted); }
   .card { padding: 14px; }
 }
 @media (max-width: 520px) { .theme-grid { grid-template-columns: 1fr 1fr; } .theme-card { padding: 10px; } .theme-card small { display: none; } }
+
+/* =========================================================
+   Capa pedagógica: introducción, glosario desplegable, índice
+   ========================================================= */
+.intro-card { border-top: 4px solid var(--accent); }
+.intro-kicker { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+.intro-idea { font-family: var(--serif); font-size: 21px; line-height: 1.45; color: var(--brand); margin: 0 0 16px; }
+.intro-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+.intro-box { padding: 12px 14px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); font-size: 14.5px; }
+.ib-label { display: block; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--blue); margin-bottom: 4px; }
+.intro-text h4 { font-family: var(--serif); color: var(--brand); font-size: 17px; margin: 4px 0 6px; }
+.intro-text p { margin: 0 0 10px; max-width: 820px; }
+.intro-hint { font-size: 13.5px; color: var(--muted); margin: 6px 0 12px; }
+.intro-accs { display: grid; gap: 8px; }
+.intro-acc { border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
+.intro-acc > summary { cursor: pointer; list-style: none; padding: 11px 14px; font-weight: 600; color: var(--brand); display: flex; align-items: center; gap: 10px; }
+.intro-acc > summary::-webkit-details-marker { display: none; }
+.intro-acc > summary::after { content: '▸'; margin-left: auto; color: var(--muted); transition: transform .15s; }
+.intro-acc[open] > summary::after { transform: rotate(90deg); }
+.intro-acc > summary:hover { color: var(--accent); }
+.acc-icon { width: 22px; text-align: center; }
+.acc-body { padding: 0 16px 14px 46px; font-size: 14.5px; }
+.intro-list { margin: 0; padding-left: 20px; } .intro-list li { margin: 5px 0; }
+
+/* términos clicables del glosario */
+button.gl { font: inherit; color: var(--blue); background: var(--blue-soft); border: 0; border-radius: 6px; padding: 0 5px; cursor: pointer; border-bottom: 2px solid #9bbbe0; line-height: 1.35; }
+button.gl:hover, button.gl.open { background: #c6dbf2; border-bottom-color: var(--blue); }
+span.gl.demo { color: var(--blue); background: var(--blue-soft); border-radius: 6px; padding: 0 5px; border-bottom: 2px solid #9bbbe0; }
+.gl-box { margin: 4px 0 12px; padding: 12px 14px; border-radius: 12px; background: #fff; border: 1px solid #b9d1ec; border-left: 4px solid var(--blue); box-shadow: var(--shadow); font-size: 14.5px; animation: glIn .15s ease-out; }
+@keyframes glIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.gl-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.gl-tag { font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--blue); }
+.gl-head strong { color: var(--brand); }
+.gl-close { margin-left: auto; border: 0; background: none; cursor: pointer; color: var(--muted); font-size: 14px; }
+.gl-see { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12.5px; color: var(--muted); }
+li > .gl-box { margin-top: 6px; }
+
+/* índice del módulo */
+.mod-toc { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 18px; }
+.toc-title { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.mod-toc ol { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 10px; }
+.mod-toc a { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: var(--ink-2); font-size: 13.5px; padding: 3px 10px 3px 4px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2); }
+.mod-toc a:hover { border-color: var(--accent); color: var(--brand); }
+.toc-badge { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; font-size: 10px; }
+.toc-badge.d1 { background: var(--brand); color: #fff; } .toc-badge.d2 { background: var(--blue-soft); color: var(--blue); }
+.toc-badge.d3 { background: #ece7f6; color: #5b3f99; } .toc-badge.ex { background: var(--accent); color: #fff; }
+body.mode-core .mod-toc li.depth-2, body.mode-core .mod-toc li.depth-3 { display: none; }
+
+/* página de glosario */
+.gl-search { width: 100%; font: inherit; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); margin-bottom: 8px; }
+.gl-search:focus { outline: 2px solid var(--accent); }
+.gl-list { display: grid; gap: 6px; }
+.gl-entry { border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); }
+.gl-entry > summary { cursor: pointer; padding: 9px 14px; font-weight: 600; color: var(--brand); }
+.gl-entry[open] { background: #fff; border-color: #b9d1ec; }
+.gl-entry .gl-text, .gl-entry .gl-see { padding: 0 14px 10px; }
+@media (max-width: 900px) { .intro-grid { grid-template-columns: 1fr; } .intro-idea { font-size: 18px; } .acc-body { padding-left: 16px; } }

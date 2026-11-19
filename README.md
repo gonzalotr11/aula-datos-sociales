@@ -17,6 +17,8 @@ js/stats.js           Motor estadístico: RNG con semilla, normal/t/χ²/F, prue
 js/themes.js          10 temas con las mismas "ranuras" (y, group, cat1, cat2, xs, logit, cluster) + generador de datos
 js/curriculum.js      Niveles, prerrequisitos y basalidad de cada módulo
 js/app.js             Núcleo: tooltips explicativos, fórmulas, gráficos SVG, ejercicios, navegación
+js/content.js         Introducciones conceptuales ("Antes de empezar") de cada módulo
+js/learn.js           Glosario, términos clicables que despliegan cuadros, índice del módulo
 js/modules/*.js       Un archivo por módulo (App.register({...}))
 ```
 
