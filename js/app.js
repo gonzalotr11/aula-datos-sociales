@@ -226,43 +226,92 @@
     return h('span', { class: 'basal-dots b' + b }, [1, 2, 3, 4, 5].map((i) => h('i', { class: i <= b ? 'on' : '' })));
   }
 
+  const ico = (name, size) => h('span', { class: 'ico', html: Icons.svg(name, size) });
+
+  /** Siguiente módulo recomendado: el primero disponible que aún no se ha abierto. */
+  function continueNode() {
+    const seen = visited(), ready = Curriculum.ordered();
+    return ready.find((n) => !seen.includes(n.id)) || ready[ready.length - 1];
+  }
+  /** Estado de un nivel: completado, en curso o pendiente. */
+  function levelStatus(L) {
+    const seen = visited(), mods = Curriculum.NODES.filter((n) => n.level === L.n && n.status === 'ready');
+    const done = mods.filter((n) => seen.includes(n.id)).length;
+    const status = mods.length && done === mods.length ? 'done' : (done > 0 || continueNode().level === L.n) ? 'progress' : 'pending';
+    return { done, total: mods.length, status, label: { done: 'Completado', progress: 'En curso', pending: 'Pendiente' }[status] };
+  }
+
+  // ---------- Panel lateral: barra de niveles + índice plegable ----------
+  let panelLevel = null;
+  let navCollapsed = store.get('ecs-nav') === 'min';
+  function applyNavMode() { document.body.classList.toggle('nav-min', navCollapsed); }
+  function currentNode() { return Curriculum.byId(location.hash.slice(1)); }
+
   function renderNav() {
     const nav = document.getElementById('nav');
     nav.innerHTML = '';
-    const home = MODULES.find((m) => m.id === 'inicio');
-    nav.appendChild(h('a', { href: '#inicio', class: 'nav-link', 'data-id': 'inicio' }, h('span', { class: 'nav-num' }, '⌂'), h('span', null, home.title)));
-    const seen = visited();
-    Curriculum.LEVELS.forEach((L) => {
-      nav.appendChild(h('div', { class: 'nav-group' }, h('span', { class: 'lvl-pill' }, 'Nivel ' + L.n), ' ' + L.short));
-      Curriculum.NODES.filter((n) => n.level === L.n).forEach((n) => {
-        nav.appendChild(h('a', { href: '#' + n.id, class: 'nav-link' + (n.status === 'soon' ? ' soon' : '') + (seen.includes(n.id) ? ' seen' : ''), 'data-id': n.id },
-          h('span', { class: 'nav-num' }, n.code), h('span', { class: 'nav-title' }, n.title),
-          n.status === 'soon' ? h('span', { class: 'soon-tag' }, 'pronto') : null));
-      });
-    });
-    nav.appendChild(h('div', { class: 'nav-group' }, 'Herramientas'));
-    MODULES.filter((m) => m.group === 'tools').forEach((m) => {
-      nav.appendChild(h('a', { href: '#' + m.id, class: 'nav-link', 'data-id': m.id }, h('span', { class: 'nav-num' }, m.icon), h('span', null, m.title)));
-    });
+    const cur = currentNode(), seen = visited();
+    const lvl = panelLevel || (cur ? cur.level : continueNode().level);
+    const bar = h('div', { class: 'lvlbar' },
+      h('button', { type: 'button', class: 'lvl-toggle', 'aria-label': navCollapsed ? 'Mostrar el índice' : 'Plegar el índice',
+        tip: { tag: 'Índice', title: navCollapsed ? 'Mostrar el índice' : 'Plegar el índice', body: 'Puedes plegar el índice para leer con más espacio. La barra de niveles queda visible.' },
+        onclick: () => { navCollapsed = !navCollapsed; store.set('ecs-nav', navCollapsed ? 'min' : 'full'); applyNavMode(); renderNav(); } }, ico('panel', 20)),
+      Curriculum.LEVELS.map((L) => {
+        const st = levelStatus(L);
+        return h('button', { type: 'button', class: `lvl-btn lv${L.n} ${st.status}${L.n === lvl ? ' on' : ''}`, 'aria-label': `Nivel ${L.n}: ${L.name}`,
+          tip: { tag: `Nivel ${L.n} · ${st.label}`, title: L.name, body: `${st.done} de ${st.total} módulos abiertos.` },
+          onclick: () => { panelLevel = L.n; if (navCollapsed) { navCollapsed = false; store.set('ecs-nav', 'full'); applyNavMode(); } renderNav(); } }, String(L.n));
+      }));
+    const L = Curriculum.LEVELS[lvl - 1], st = levelStatus(L);
+    const panel = h('div', { class: `lvlpanel lv${lvl}` },
+      h('div', { class: 'lp-head' }, h('span', { class: 'lp-kicker' }, `Nivel ${L.n} · ${st.label}`), h('strong', null, L.name)),
+      h('ol', { class: 'lp-list' }, Curriculum.NODES.filter((n) => n.level === L.n).map((n) => {
+        const isCur = cur && cur.id === n.id, done = seen.includes(n.id);
+        const li = h('li', { class: 'lp-item' + (isCur ? ' current' : '') + (done ? ' done' : '') + (n.status === 'soon' ? ' soon' : '') },
+          h('a', { href: '#' + n.id }, h('span', { class: 'lp-dot' }, done && !isCur ? ico('check', 12) : null), h('span', { class: 'lp-code' }, n.code), h('span', { class: 'lp-title' }, n.title)));
+        if (isCur) li.appendChild(h('ol', { class: 'lp-sections', id: 'lp-sections' }));
+        return li;
+      })),
+      h('a', { class: 'lp-foot', href: '#inicio' }, 'Ver el programa completo', ico('arrowRight', 16)),
+      h('div', { class: 'lp-tools' }, h('span', { class: 'lp-kicker' }, 'Herramientas'),
+        MODULES.filter((m) => m.group === 'tools').map((m) => h('a', { href: '#' + m.id }, ico(m.icon, 18), m.title))));
+    nav.append(bar, panel);
   }
+
+  // ---------- Barra superior ----------
   function renderHeader() {
-    const T = theme();
-    const slot = document.getElementById('theme-slot');
-    slot.innerHTML = '';
-    slot.appendChild(h('button', { class: 'theme-chip', type: 'button', onclick: openThemePicker, title: 'Cambiar tema' },
-      h('span', { class: 'chip-icon' }, T.icon), h('span', null, h('small', null, 'Tu tema'), h('strong', null, T.name)), h('span', { class: 'chip-caret' }, '▾')));
+    const T = theme(), top = document.getElementById('topnav');
+    top.innerHTML = '';
+    const tools = MODULES.filter((m) => m.group === 'tools');
+    const dd = h('details', { class: 'tools-dd' },
+      h('summary', null, 'Herramientas', ico('chevDown', 16)),
+      h('div', { class: 'dd-menu' }, tools.map((m) => h('a', { href: '#' + m.id, onclick: () => { dd.open = false; } },
+        ico(m.icon, 20), h('span', null, h('strong', null, m.title), m.blurb ? h('small', null, m.blurb) : null)))));
+    const nx = continueNode();
+    top.append(
+      h('a', { href: '#inicio', class: 'tn-link', 'data-id': 'inicio' }, 'Programa'),
+      dd,
+      h('button', { type: 'button', class: 'area-chip', onclick: openThemePicker, 'aria-label': `Área de los ejemplos: ${T.name}. Cambiar` },
+        ico(Icons.theme(T.id), 18), h('span', { class: 'ac-text' }, 'Área: ', h('strong', null, T.name)), ico('chevDown', 14)),
+      h('a', { href: '#' + nx.id, class: 'btn-continue' }, h('span', { class: 'bc-label' }, 'Continuar'), h('span', { class: 'bc-mod' }, `: ${nx.code} ${nx.title}`), ico('arrowRight', 16)));
+    const id = location.hash.slice(1) || 'inicio';
+    top.querySelector('.tn-link').classList.toggle('on', id === 'inicio');
   }
+  document.addEventListener('click', (e) => {
+    document.querySelectorAll('details.tools-dd[open]').forEach((d) => { if (!d.contains(e.target)) d.open = false; });
+  });
+
   function themeGrid(onPick) {
     return h('div', { class: 'theme-grid' }, Themes.list.map((t) =>
       h('button', { class: 'theme-card' + (t.id === themeId ? ' active' : ''), type: 'button', onclick: () => onPick(t.id) },
-        h('span', { class: 'tc-icon' }, t.icon), h('strong', null, t.name), h('small', null, t.tagline))));
+        ico(Icons.theme(t.id), 26), h('strong', null, t.name), h('small', null, t.tagline))));
   }
   function openThemePicker() {
     const close = () => ov.remove();
     const ov = h('div', { class: 'overlay', onclick: (e) => { if (e.target === ov) close(); } },
-      h('div', { class: 'modal' },
-        h('div', { class: 'modal-head' }, h('h2', null, '¿Qué tema te interesa?'), button('✕', close, 'ghost')),
-        h('p', { class: 'muted' }, 'Los conceptos y ejercicios son los mismos; cambian las variables y los ejemplos.'),
+      h('div', { class: 'modal', role: 'dialog', 'aria-label': 'Elegir el área de los ejemplos' },
+        h('div', { class: 'modal-head' }, h('h2', null, 'Elige el área de tus ejemplos'), h('button', { type: 'button', class: 'btn ghost', 'aria-label': 'Cerrar', onclick: close }, ico('x', 18))),
+        h('p', { class: 'muted' }, 'Los conceptos y ejercicios son los mismos en todas las áreas: cambian las variables y los ejemplos.'),
         themeGrid((id) => { close(); setTheme(id); })));
     document.body.appendChild(ov);
   }
@@ -304,7 +353,11 @@
     let mod = MODULES.find((m) => m.id === id);
     if (!mod && !node) mod = MODULES[0];
     const curId = mod ? mod.id : node.id;
-    document.querySelectorAll('.nav-link').forEach((a) => a.classList.toggle('active', a.dataset.id === curId));
+    document.body.classList.toggle('page-home', curId === 'inicio');
+    if (node && node.status === 'ready') markVisited(node.id);
+    panelLevel = null;
+    renderNav();
+    renderHeader();
     const main = document.getElementById('main');
     main.innerHTML = '';
     setHot(null); pinned = false;
@@ -321,46 +374,82 @@
     if (mod) mod.render(body, T);
     else body.appendChild(soonPage(node));
     if (mod && window.Learn) Learn.decorate(body, node, T);
-    if (node && node.status === 'ready') { markVisited(node.id); }
+    if (node && node.status === 'ready') wireSections(body);
+    else if (onScroll) { window.removeEventListener('scroll', onScroll); onScroll = null; }
     // navegación anterior / siguiente en la ruta (sólo módulos disponibles)
     const learn = Curriculum.ordered();
-    const i = node ? learn.indexOf(node) : (curId === 'inicio' ? -1 : null);
+    const i = node ? learn.indexOf(node) : null;
     if (i !== null) {
       const prev = i > 0 ? learn[i - 1] : null, next = learn[i + 1];
       main.appendChild(h('nav', { class: 'pager' },
         prev ? h('a', { href: '#' + prev.id }, '← ' + prev.code + ' ' + prev.title) : h('span'),
         next ? h('a', { href: '#' + next.id }, (i === -1 ? 'Comenzar: ' : '') + next.code + ' ' + next.title + ' →') : h('span')));
     }
-    renderNavState();
     window.scrollTo(0, 0);
     document.body.classList.remove('nav-open');
   }
-  function renderNavState() {
-    const seen = visited();
-    document.querySelectorAll('.nav-link').forEach((a) => a.classList.toggle('seen', seen.includes(a.dataset.id)));
+
+  // ---------- Avance dentro del módulo ----------
+  let onScroll = null;
+  function wireSections(body) {
+    const cards = [...body.querySelectorAll(':scope > .card')].filter((c) => c.querySelector('h3') || c.dataset.title);
+    if (!cards.length) return;
+    const titleOf = (c) => c.dataset.title || c.querySelector('h3').textContent;
+    cards.forEach((c, i) => { if (!c.id) c.id = 'sec-' + i; });
+    const list = document.getElementById('lp-sections');
+    const items = cards.map((c) => {
+      const li = h('li', { class: c.dataset.depth ? 'depth-' + c.dataset.depth : '' },
+        h('a', { href: '#', onclick: (e) => { e.preventDefault(); c.scrollIntoView({ behavior: 'smooth', block: 'start' }); document.body.classList.remove('nav-open'); } }, titleOf(c)));
+      if (list) list.appendChild(li);
+      return li;
+    });
+    const label = h('span', { class: 'mp-label' }), fill = h('div', { class: 'mp-fill' });
+    const next = h('button', { type: 'button', class: 'mp-next' }, 'Siguiente sección', ico('chevDown', 16));
+    const prog = h('div', { class: 'mod-progress' }, h('div', { class: 'mp-row' }, label, next), h('div', { class: 'mp-track' }, fill));
+    body.parentNode.insertBefore(prog, body);
+    let curIdx = 0;
+    const shown = () => cards.filter((c) => c.offsetParent);
+    const update = () => {
+      const vc = shown(); if (!vc.length) return;
+      const y = window.innerHeight * 0.35; let idx = 0;
+      vc.forEach((c, i) => { if (c.getBoundingClientRect().top < y) idx = i; });
+      curIdx = idx;
+      label.textContent = `Sección ${idx + 1} de ${vc.length} · ${titleOf(vc[idx])}`;
+      fill.style.width = ((idx + 1) / vc.length * 100) + '%';
+      items.forEach((li, i) => { li.classList.toggle('on', cards[i] === vc[idx]); li.style.display = cards[i].offsetParent ? '' : 'none'; });
+      next.style.visibility = idx < vc.length - 1 ? 'visible' : 'hidden';
+    };
+    next.addEventListener('click', () => { const n = shown()[curIdx + 1]; if (n) n.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    if (onScroll) window.removeEventListener('scroll', onScroll);
+    onScroll = update;
+    window.addEventListener('scroll', onScroll, { passive: true });
+    update();
+    setTimeout(update, 80);
   }
+
   function soonPage(node) {
     return h('section', { class: 'card soon-card' },
-      h('h3', null, '🛠 Módulo en preparación'),
-      h('p', null, 'Este módulo forma parte del recorrido planificado, pero aún no está disponible. Mientras tanto, asegúrate de dominar sus prerrequisitos (arriba).'),
-      h('p', null, h('a', { href: '#inicio' }, '← Volver al mapa de aprendizaje')));
+      h('h3', null, 'Módulo en preparación'),
+      h('p', null, 'Este módulo forma parte del programa de estudio, pero aún no está disponible. Mientras tanto, revisa sus prerrequisitos (arriba).'),
+      h('p', null, h('a', { href: '#inicio' }, 'Volver al programa de estudio')));
   }
 
   function start() {
     initTips();
     applyReadMode();
-    renderNav();
+    applyNavMode();
     if (!themeId) themeId = 'educacion';
-    renderHeader();
+    const mb = document.getElementById('menu-btn');
+    mb.innerHTML = Icons.svg('menu', 22);
+    mb.addEventListener('click', () => document.body.classList.toggle('nav-open'));
     window.addEventListener('hashchange', route);
-    document.getElementById('menu-btn').addEventListener('click', () => document.body.classList.toggle('nav-open'));
     route();
   }
 
   window.App = {
     h, s, tip, formula, scale, niceTicks, chart, pathFrom, card, lead, callout, slider, select, button, stat,
     exercise, shuffle, register, theme, setTheme, themeGrid, openThemePicker, start, store,
-    depth, dcard, DEPTH, basalDots, visited, nodeChip,
+    depth, dcard, DEPTH, basalDots, visited, nodeChip, continueNode, levelStatus, ico,
     get themeChosen() { return !!store.get('ecs-theme'); },
   };
 })();

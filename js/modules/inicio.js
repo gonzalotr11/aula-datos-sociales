@@ -1,111 +1,156 @@
 (function () {
   'use strict';
-  const { h, s, register, callout } = App;
+  const { h, register } = App;
+  const ico = (n, s) => App.ico(n, s);
 
-  /** Mapa de aprendizaje: niveles como filas, módulos como nodos, prerrequisitos como flechas. */
-  function learningMap() {
-    const { LEVELS, NODES } = Curriculum;
-    const W = 1000, rowH = 118, top = 18, left = 150, nodeW = 152, nodeH = 64;
-    const H = top + LEVELS.length * rowH;
-    const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'lmap' });
-    const pos = {};
-    LEVELS.forEach((L, li) => {
-      const row = NODES.filter((n) => n.level === L.n);
-      const y = top + li * rowH;
-      svg.appendChild(s('rect', { class: 'lmap-band' + (li % 2 ? ' alt' : ''), x: 0, y: y - 8, width: W, height: rowH, rx: 12 }));
-      const lab = s('g', { class: 'lmap-level', tip: { tag: 'Nivel ' + L.n, title: L.name, body: L.desc + (L.n === 1 ? '<br><b>Es la base de todo el recorrido.</b>' : '') } });
-      lab.appendChild(s('text', { x: 16, y: y + 22, class: 'lmap-lnum' }, 'NIVEL ' + L.n));
-      L.short.split(' ').forEach((w, k) => lab.appendChild(s('text', { x: 16, y: y + 44 + k * 17, class: 'lmap-lname' }, w)));
-      svg.appendChild(lab);
-      const span = (W - left - 10) / row.length;
-      row.forEach((n, i) => { pos[n.id] = { x: left + span * i + (span - nodeW) / 2, y: y + 14 }; });
+  // Pregunta de investigación de cada módulo (según el área elegida) y duración estimada
+  const QUESTION = {
+    distribuciones: (T) => `¿Cómo se reparte ${T.y.name} entre ${T.pop.units}?`,
+    muestreo: (T) => `¿Qué tan bien describe una muestra de ${T.pop.units} a toda la población?`,
+    proporciones: (T) => `¿Qué proporción de ${T.pop.units} cumple con "${T.cat2.event}"?`,
+    logica: () => '¿Cuándo una diferencia observada deja de ser atribuible al azar?',
+    ttest: (T) => `¿Difiere ${T.y.short} entre ${T.group.a} y ${T.group.b}?`,
+    chi: (T) => `¿Se relaciona ${T.cat1.name} con ${T.cat2.name}?`,
+    correlacion: (T) => `¿Varían en conjunto ${T.xs[0].short} y ${T.y.short}?`,
+    anova: (T) => `¿Difiere ${T.y.short} según ${T.cat1.name}?`,
+    regsimple: (T) => `¿Cuánto cambia ${T.y.short} por cada unidad de ${T.xs[0].short}?`,
+    regresion: (T) => `¿Qué explica ${T.y.short} cuando se controla por otras variables?`,
+    supuestos: () => '¿Se cumplen las condiciones para confiar en una regresión?',
+    interacciones: (T) => `¿Es igual el efecto de ${T.xs[0].short} en ${T.group.a} y en ${T.group.b}?`,
+    logit: (T) => `¿Qué factores se asocian con la probabilidad de ${T.cat2.event}?`,
+    efectosmarg: (T) => `¿En cuántos puntos porcentuales cambia la probabilidad de ${T.cat2.event}?`,
+    multinomial: (T) => `¿Qué explica ${T.nominal.name}?`,
+    multinivel: (T) => `¿Qué parte de las diferencias en ${T.y.short} se debe a ${T.cluster.f ? 'la' : 'el'} ${T.cluster.n}?`,
+    pendientes: (T) => `¿Tiene ${T.xs[0].short} el mismo efecto en cada ${T.cluster.n}?`,
+    logitmulti: (T) => `¿Cambia la probabilidad de ${T.cat2.event} de ${T.cluster.f ? 'una' : 'un'} ${T.cluster.n} a otr${T.cluster.f ? 'a' : 'o'}?`,
+  };
+  const MINUTES = { distribuciones: 15, muestreo: 15, proporciones: 15, logica: 20, ttest: 20, chi: 20, correlacion: 15, anova: 20, regsimple: 20, regresion: 25, supuestos: 25, interacciones: 25, logit: 25, efectosmarg: 20, multinomial: 25, multinivel: 25, pendientes: 25, logitmulti: 25 };
+  const question = (id, T) => (QUESTION[id] ? QUESTION[id](T) : Curriculum.byId(id).summary);
+
+  // ---------- Selector de área (carrusel) ----------
+  function areaPicker(T) {
+    const list = Themes.list, idx = list.findIndex((t) => t.id === T.id);
+    const track = h('div', { class: 'area-track', role: 'list' }, list.map((t) =>
+      h('button', { type: 'button', role: 'listitem', class: 'area-card' + (t.id === T.id ? ' on' : ''), 'aria-pressed': t.id === T.id ? 'true' : 'false', onclick: () => { if (t.id !== T.id) App.setTheme(t.id); } },
+        ico(Icons.theme(t.id), 30),
+        h('span', null, h('strong', null, t.name), h('small', null, t.id === T.id ? 'Área elegida' : t.tagline)))));
+    const step = (dir) => { const c = track.querySelector('.area-card'); track.scrollBy({ left: dir * (c ? c.offsetWidth + 12 : 200), behavior: 'smooth' }); };
+    requestAnimationFrame(() => { const on = track.querySelector('.area-card.on'); if (on) track.scrollLeft = on.offsetLeft - track.offsetLeft; });
+    return h('div', { class: 'area-picker' },
+      h('strong', { class: 'ap-title' }, 'Elige el área de tus ejemplos'),
+      track,
+      h('div', { class: 'ap-foot' },
+        h('span', null, `${idx + 1} de ${list.length} áreas · los conceptos son los mismos, cambian los datos`),
+        h('span', { class: 'ap-arrows' },
+          h('button', { type: 'button', class: 'round-btn', 'aria-label': 'Áreas anteriores', onclick: () => step(-1) }, ico('chevLeft', 18)),
+          h('button', { type: 'button', class: 'round-btn dark', 'aria-label': 'Más áreas', onclick: () => step(1) }, ico('chevRight', 18)))));
+  }
+
+  // ---------- Programa de estudio ----------
+  function preview(n, T, seen, nextId) {
+    const done = seen.includes(n.id), isNext = n.id === nextId;
+    const req = n.req.map((r) => Curriculum.byId(r));
+    return h('div', { class: 'pv-card' },
+      h('span', { class: 'pv-kicker' }, `${isNext ? 'Siguiente módulo' : done ? 'Módulo revisado' : 'Módulo'} · ${n.code} · ${MINUTES[n.id] || 20} min aprox.`),
+      h('strong', { class: 'pv-title' }, n.title),
+      h('p', { class: 'pv-q' }, h('span', null, 'Pregunta de investigación: '), question(n.id, T)),
+      h('p', { class: 'pv-req' }, req.length ? 'Requiere: ' + req.map((r) => `${r.code} ${r.title}`).join(' · ') : 'Sin requisitos previos'),
+      h('a', { class: 'pv-btn', href: '#' + n.id }, done ? 'Volver a abrir' : 'Abrir módulo', ico('arrowRight', 16)));
+  }
+
+  function levelPath(L, T, seen, nextId, host) {
+    const mods = Curriculum.NODES.filter((n) => n.level === L.n && n.status === 'ready');
+    const k = mods.length, H = 190;
+    const pts = mods.map((n, i) => ({ x: k > 1 ? 8 + 84 * i / (k - 1) : 50, y: i % 2 ? 104 : 28 }));
+    const curve = (arr) => arr.map((p, i) => {
+      if (!i) return `M${p.x * 10},${p.y + 28}`;
+      const a = arr[i - 1], dx = (p.x - a.x) * 10 / 2;
+      return `C${a.x * 10 + dx},${a.y + 28} ${p.x * 10 - dx},${p.y + 28} ${p.x * 10},${p.y + 28}`;
+    }).join(' ');
+    let lastDone = -1; mods.forEach((n, i) => { if (seen.includes(n.id)) lastDone = i; });
+    let sel = mods.find((n) => n.id === nextId) || mods.find((n) => !seen.includes(n.id)) || mods[0];
+    const pv = h('div', { class: 'pv-slot' });
+    const nodes = mods.map((n, i) => {
+      const st = n.id === nextId ? 'current' : seen.includes(n.id) ? 'done' : 'pending';
+      const b = h('button', { type: 'button', class: `pn ${st}`, style: { left: pts[i].x + '%', top: pts[i].y + 'px' }, 'aria-label': `${n.code} ${n.title}`,
+        onclick: () => { sel = n; drawPv(); } },
+        h('span', { class: 'pn-dot' }, st === 'done' ? ico('check', 22) : n.code),
+        h('span', { class: 'pn-label' }, h('b', null, n.code), ' ', n.title));
+      b._node = n;
+      return b;
     });
-    // flechas de prerrequisitos
-    const edges = s('g', { class: 'lmap-edges' });
-    NODES.forEach((n) => n.req.forEach((r) => {
-      const a = pos[r], b = pos[n.id];
-      const x1 = a.x + nodeW / 2, y1 = a.y + nodeH, x2 = b.x + nodeW / 2, y2 = b.y;
-      const sameRow = Math.abs(a.y - b.y) < 1;
-      const adjacent = sameRow && Math.abs(b.x - a.x) < nodeW * 1.3;
-      const arcH = 10 + Math.abs(b.x - a.x) * 0.03;
-      const d = adjacent
-        ? `M${a.x + nodeW},${a.y + nodeH / 2} L${b.x - 3},${b.y + nodeH / 2}`
-        : sameRow
-          ? `M${a.x + nodeW - 20},${a.y} C${a.x + nodeW - 20},${a.y - arcH} ${b.x + 20},${b.y - arcH} ${b.x + 20},${b.y - 3}`
-          : `M${x1},${y1} C${x1},${(y1 + y2) / 2} ${x2},${(y1 + y2) / 2} ${x2},${y2 - 4}`;
-      edges.appendChild(s('path', { d, class: 'lmap-edge', 'data-from': r, 'data-to': n.id, 'marker-end': 'url(#arrow)' }));
-    }));
-    svg.appendChild(s('defs', null, s('marker', { id: 'arrow', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse' }, s('path', { d: 'M0,0 L10,5 L0,10 z', class: 'lmap-arrowhead' }))));
-    svg.appendChild(edges);
-    const seen = App.visited();
-    const nodesG = s('g');
-    NODES.forEach((n) => {
-      const p = pos[n.id], b = Curriculum.basal(n.id), deps = Curriculum.dependents(n.id).length;
-      const g = s('g', { class: `lmap-node b${b} ${n.status}${seen.includes(n.id) ? ' seen' : ''}`, transform: `translate(${p.x},${p.y})`, 'data-id': n.id,
-        tip: { tag: `Nivel ${n.level} · ${n.code}` + (n.status === 'soon' ? ' · próximamente' : ''), title: n.title,
-          body: `${n.summary}<br><br><b>Basalidad: ${Curriculum.BASAL_LABEL[b]}</b> — ${deps ? `${deps} módulos se apoyan en este.` : 'ningún módulo depende de este (conocimiento incremental).'}` +
-            (n.req.length ? `<br><b>Requiere:</b> ${n.req.map((r) => Curriculum.byId(r).title).join(', ')}.` : '<br><b>Punto de partida</b>: no requiere nada previo.') } });
-      g.appendChild(s('rect', { width: nodeW, height: nodeH, rx: 12, class: 'lmap-box' }));
-      g.appendChild(s('rect', { width: 6, height: nodeH, rx: 3, class: 'lmap-strip' }));
-      g.appendChild(s('text', { x: 14, y: 18, class: 'lmap-code' }, n.code + (n.status === 'soon' ? '  · pronto' : seen.includes(n.id) ? '  ✓' : '')));
-      // título en hasta 2 líneas
-      const words = n.title.split(' '); const lines = ['']; words.forEach((w) => { if ((lines[lines.length - 1] + ' ' + w).trim().length > 19 && lines.length < 3) lines.push(w); else lines[lines.length - 1] = (lines[lines.length - 1] + ' ' + w).trim(); });
-      lines.slice(0, 2).forEach((ln, k) => g.appendChild(s('text', { x: 14, y: 36 + k * 15, class: 'lmap-title' }, ln + (k === 1 && lines.length > 2 ? '…' : ''))));
-      for (let i = 0; i < 5; i++) g.appendChild(s('circle', { cx: nodeW - 52 + i * 9, cy: 14, r: 3, class: i < b ? 'dot on' : 'dot' }));
-      g.addEventListener('click', () => { location.hash = n.id; });
-      g.addEventListener('mouseenter', () => highlight(n.id, true));
-      g.addEventListener('mouseleave', () => highlight(n.id, false));
-      nodesG.appendChild(g);
+    const drawPv = () => { pv.innerHTML = ''; pv.appendChild(preview(sel, T, seen, nextId)); nodes.forEach((b) => b.classList.toggle('sel', b._node === sel)); };
+    drawPv();
+    const svg = `<svg class="pn-svg" aria-hidden="true" viewBox="0 0 1000 ${H}" preserveAspectRatio="none"><path d="${curve(pts)}" class="pn-base" vector-effect="non-scaling-stroke"/>${lastDone > 0 ? `<path d="${curve(pts.slice(0, lastDone + 1))}" class="pn-done" vector-effect="non-scaling-stroke"/>` : ''}</svg>`;
+    host.append(h('div', { class: 'lv-path' }, h('div', { class: 'pn-area', style: { height: H + 'px' } }, h('div', { html: svg, class: 'pn-svgwrap' }), nodes)), pv);
+  }
+
+  function program(T) {
+    const seen = App.visited(), nextId = App.continueNode().id;
+    const wrap = h('section', { class: 'program' },
+      h('div', { class: 'pg-head' },
+        h('h2', null, 'Programa de estudio'),
+        h('div', { class: 'pg-legend' },
+          h('span', null, h('i', { class: 'lg-done' }), 'Revisado'),
+          h('span', null, h('i', { class: 'lg-cur' }), 'Siguiente módulo'),
+          h('span', null, h('i', { class: 'lg-pend' }), 'Pendiente'))),
+      h('p', { class: 'pg-sub' }, 'Los módulos están ordenados de lo más basal a lo más avanzado. Selecciona uno para ver de qué trata; los niveles que aún no comienzas aparecen resumidos.'));
+    Curriculum.LEVELS.forEach((L) => {
+      const st = App.levelStatus(L);
+      const mods = Curriculum.NODES.filter((n) => n.level === L.n && n.status === 'ready');
+      const body = h('div', { class: 'lv-body' });
+      let open = st.status !== 'pending';
+      const toggle = h('button', { type: 'button', class: 'lv-toggle' });
+      const block = h('div', { class: `lv-block lv${L.n} ${st.status}` },
+        h('div', { class: 'lv-head' },
+          h('span', { class: 'lv-pill' }, `Nivel ${L.n} · ${L.name}`),
+          h('span', { class: 'lv-status' }, st.status === 'progress' ? `En curso · ${st.done} de ${st.total}` : `${st.label} · ${st.total} módulos`),
+          toggle),
+        body);
+      const draw = () => {
+        body.innerHTML = '';
+        toggle.textContent = open ? 'Ocultar' : 'Ver módulos';
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open) levelPath(L, T, seen, nextId, body);
+        else body.appendChild(h('p', { class: 'lv-summary' }, mods.map((n) => n.title).join(' · ')));
+      };
+      toggle.addEventListener('click', () => { open = !open; draw(); });
+      draw();
+      wrap.appendChild(block);
     });
-    svg.appendChild(nodesG);
-    function highlight(id, on) {
-      const anc = new Set(Curriculum.ancestors(id)), dep = new Set(Curriculum.dependents(id));
-      svg.classList.toggle('focus', on);
-      svg.querySelectorAll('.lmap-node').forEach((g) => {
-        const nid = g.dataset.id;
-        g.classList.toggle('is-anc', on && anc.has(nid)); g.classList.toggle('is-dep', on && dep.has(nid)); g.classList.toggle('is-self', on && nid === id);
-      });
-      svg.querySelectorAll('.lmap-edge').forEach((e) => {
-        const f = e.dataset.from, t = e.dataset.to;
-        e.classList.toggle('is-anc', on && (t === id || anc.has(t)) && (anc.has(f)));
-        e.classList.toggle('is-dep', on && (f === id || dep.has(f)) && dep.has(t));
-      });
-    }
-    return svg;
+    return wrap;
   }
 
   register({
-    id: 'inicio', group: 'home', icon: '⌂', title: 'Inicio', kicker: 'Estadística para ciencias sociales',
-    subtitle: 'Aprende estadística con datos sobre los temas que te importan. Pasa el mouse sobre cualquier fórmula, gráfico o tabla y el sitio te explicará qué significa cada parte.',
+    id: 'inicio', group: 'home', icon: 'home', title: 'Inicio',
     render(el, T) {
-      el.appendChild(h('section', { class: 'card hero' },
-        h('h2', null, '1 · Elige un tema'),
-        h('p', null, 'Todos los módulos usan la misma estructura de ejercicios, pero las variables, poblaciones y ejemplos cambian según tu tema. Puedes cambiarlo cuando quieras desde la esquina superior.'),
-        App.themeGrid((id) => App.setTheme(id))));
+      const ready = Curriculum.ordered().length, nGloss = window.Learn ? Object.keys(Learn.GLOSSARY).length : 0;
+      el.closest('main').querySelector('.mod-head')?.remove();
+      el.appendChild(h('section', { class: 'hero' },
+        h('div', { class: 'hero-text' },
+          h('h1', { class: 'wordmark big', 'aria-label': 'aula_datos_sociales' }, 'aula', h('i', null, '_'), 'datos', h('i', null, '_'), 'sociales'),
+          h('p', { class: 'hero-lead' }, 'Un aula abierta para aprender estadística desde las preguntas de las ciencias sociales.'),
+          h('p', { class: 'hero-sub' }, 'Cada técnica parte de una pregunta de investigación, se explica en lenguaje simple y se explora con gráficos que puedes manipular. No necesitas conocimientos previos.'),
+          h('div', { class: 'hero-stats' },
+            h('div', { class: 'hs lv1' }, h('strong', null, String(ready)), h('span', null, 'módulos en 5 niveles')),
+            h('div', { class: 'hs lv2' }, h('strong', null, String(Themes.list.length)), h('span', null, 'áreas para los ejemplos')),
+            h('div', { class: 'hs acc' }, h('strong', null, String(nGloss)), h('span', null, 'conceptos en el glosario')))),
+        areaPicker(T)));
 
-      const total = Curriculum.NODES.length, ready = Curriculum.ordered().length, seen = App.visited().filter((id) => Curriculum.byId(id)).length;
-      el.appendChild(h('section', { class: 'card' },
-        h('h2', null, '2 · Tu mapa de aprendizaje'),
-        h('p', null, 'El recorrido va de lo más ', h('b', null, 'basal'), ' (arriba) a lo más ', h('b', null, 'incremental'), ' (abajo). Las flechas indican qué conviene saber antes. Pasa el mouse sobre un módulo para ver de qué depende ',
-          h('span', { class: 'key-anc' }, 'hacia atrás'), ' y qué habilita ', h('span', { class: 'key-dep' }, 'hacia adelante'), '. Haz clic para abrirlo.'),
-        h('div', { class: 'map-legend' },
-          h('span', { tip: { tag: 'Leyenda', title: 'Puntos de basalidad', body: 'De 1 a 5: cuántos módulos del sitio se apoyan en este. 5 = fundamental (mucho depende de él); 1 = incremental (nada depende de él).' } }, App.basalDots('distribuciones'), ' basalidad'),
-          h('span', null, h('i', { class: 'lg-soon' }), ' próximamente'),
-          h('span', null, '✓ visitado'),
-          h('span', { class: 'muted' }, `${ready} de ${total} módulos disponibles · has visitado ${seen}`)),
-        h('div', { class: 'map-wrap' }, learningMap())));
+      el.appendChild(program(T));
 
-      el.appendChild(h('section', { class: 'card' },
-        h('h2', null, '3 · Capas de profundidad dentro de cada módulo'),
-        h('p', null, 'Además del orden entre módulos, cada módulo está dividido en capas. Puedes leer sólo lo esencial en una primera pasada y volver por el resto después.'),
+      el.appendChild(h('section', { class: 'home-tools' },
+        h('h2', null, 'Herramientas'),
+        h('div', { class: 'tool-grid' }, [['hipotesis', 'bulb'], ['outputs', 'search'], ['glosario', 'book'], ['bibliografia', 'library']].map(([id, icon]) => {
+          const m = { hipotesis: ['Generador de hipótesis', 'Formula H₀ y H₁ a partir de las variables de tu área y revísalas con datos.'], outputs: ['Lector de outputs', 'Aprende a leer salidas de R y Stata pasando el mouse sobre cada número.'], glosario: ['Glosario', 'Los conceptos del sitio, con definiciones y ejemplos en tu área.'], bibliografia: ['Bibliografía', 'Manuales, handbooks y estándares de calidad en que se basa el sitio.'] }[id];
+          return h('a', { class: 'tool-tile', href: '#' + id }, ico(icon, 26), h('strong', null, m[0]), h('small', null, m[1]));
+        }))));
+
+      el.appendChild(h('section', { class: 'home-layers' },
+        h('h2', null, 'Cómo se organiza cada módulo'),
+        h('p', null, 'Cada módulo abre con una introducción conceptual y luego avanza por secciones marcadas según su profundidad. En una primera lectura puedes quedarte con lo esencial.'),
         h('div', { class: 'depth-legend' }, [1, 2, 3].map((d) => h('div', { class: 'depth-row' },
           h('span', { class: 'depth-badge d' + d }, App.DEPTH[d].icon + ' ' + App.DEPTH[d].label), h('span', null, App.DEPTH[d].body))))));
-
-      el.appendChild(h('section', { class: 'card tools-row' },
-        h('a', { class: 'tool-tile', href: '#hipotesis' }, h('span', { class: 'tool-icon' }, '💡'), h('strong', null, 'Generador de hipótesis'), h('small', null, 'Combina variables, formula H₀ y H₁, y mira la hipótesis con datos.')),
-        h('a', { class: 'tool-tile', href: '#outputs' }, h('span', { class: 'tool-icon' }, '🔎'), h('strong', null, 'Lector de outputs'), h('small', null, 'Aprende a leer tablas de R y Stata pasando el mouse sobre cada número.'))));
-
-      el.appendChild(callout('note', '<b>Sobre los datos:</b> los datos son <i>simulados</i> para cada tema, con relaciones plausibles pero no reales. Sirven para aprender, no para sacar conclusiones sobre el mundo.'));
     },
   });
 })();

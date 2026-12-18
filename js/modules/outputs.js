@@ -242,7 +242,7 @@
   }
 
   register({
-    id: 'outputs', group: 'tools', icon: '🔎', title: 'Lector de outputs', kicker: 'Herramienta',
+    id: 'outputs', group: 'tools', icon: 'search', blurb: 'Interpreta salidas de R y Stata', title: 'Lector de outputs', kicker: 'Herramienta',
     subtitle: 'Los programas estadísticos entregan tablas densas. Pasa el mouse sobre <b>cualquier número o palabra</b> para saber qué significa, con la interpretación aplicada a tu tema.',
     render(el, T) {
       const { M } = App.fitTheme(T);

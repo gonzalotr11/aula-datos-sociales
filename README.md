@@ -1,7 +1,6 @@
-# Estadística en Contexto
+# aula_datos_sociales
 
-Sitio interactivo para aprender estadística para ciencias sociales con temas a elección.
-Prototipo v0.1 — HTML/CSS/JS puro, sin dependencias ni compilación.
+Un aula abierta para aprender estadística desde las preguntas de las ciencias sociales. Sitio interactivo, sin dependencias ni compilación (HTML/CSS/JS puro).
 
 ## Cómo abrirlo
 
@@ -13,6 +12,7 @@ Prototipo v0.1 — HTML/CSS/JS puro, sin dependencias ni compilación.
 ```
 index.html            Página única (navegación por #hash)
 css/styles.css        Estilos
+js/icons.js           Íconos de línea en SVG (reemplazan los emojis)
 js/stats.js           Motor estadístico: RNG con semilla, normal/t/χ²/F, prueba t, χ², MCO, logit (IRLS)
 js/themes.js          10 temas con las mismas "ranuras" (y, group, cat1, cat2, xs, logit, cluster) + generador de datos
 js/curriculum.js      Niveles, prerrequisitos y basalidad de cada módulo

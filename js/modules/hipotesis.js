@@ -133,7 +133,7 @@
   }
 
   register({
-    id: 'hipotesis', group: 'tools', icon: '💡', title: 'Generador de hipótesis', kicker: 'Herramienta',
+    id: 'hipotesis', group: 'tools', icon: 'bulb', blurb: 'Formula H₀ y H₁ y mírala con datos', title: 'Generador de hipótesis', kicker: 'Herramienta',
     subtitle: (T) => `Combina variables de tu tema (<b>${T.name}</b>), obtén la hipótesis formal y la prueba adecuada, y luego <b>mírala</b> con datos simulados.`,
     render(el, T) {
       const vars = Themes.variables(T);
@@ -173,8 +173,8 @@
             h('div', { class: 'hyp-item', tip: { tag: 'Hipótesis alternativa', title: 'H₁', body: t.h1t + ' Es la traducción estadística de tu hipótesis conceptual.' } }, h('b', null, 'H₁: '), h('span', { html: t.h1 }))),
           h('div', { class: 'test-suggest' }, h('span', { class: 'ts-label' }, 'Prueba sugerida'), h('strong', null, t.test), h('p', { html: t.why }), t.link ? h('a', { href: '#' + t.link }, 'Repasar este módulo →') : null),
           h('div', { class: 'btn-row' },
-            button('👁 Mirar la hipótesis con datos', () => { doLook(); }, 'primary'),
-            button('★ Guardar', () => { saved.unshift({ theme: T.id, depK, indK, dir, text: t.concept }); storeSaved(saved.slice(0, 12)); drawSaved(); }, 'ghost'))));
+            button('Mirar la hipótesis con datos', () => { doLook(); }, 'primary'),
+            button('Guardar hipótesis', () => { saved.unshift({ theme: T.id, depK, indK, dir, text: t.concept }); storeSaved(saved.slice(0, 12)); drawSaved(); }, 'ghost'))));
         out.appendChild(card('3 · Mírala',
           h('div', { class: 'controls' },
             slider({ label: 'Tamaño de muestra', min: 20, max: 1500, step: 10, value: n, onInput: (v) => { n = v; if (lookBox.firstChild) doLook(); } }),

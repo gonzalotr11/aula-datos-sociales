@@ -116,13 +116,13 @@
     if (!make) return null;
     const C = make(T, G);
     const acc = (title, icon, content, open) => {
-      const d = h('details', { class: 'intro-acc' }, h('summary', null, h('span', { class: 'acc-icon' }, icon), title), h('div', { class: 'acc-body' }, content));
+      const d = h('details', { class: 'intro-acc' }, h('summary', null, h('span', { class: 'acc-icon', html: Icons.svg(icon, 18) }), title), h('div', { class: 'acc-body' }, content));
       if (open) d.open = true;
       return d;
     };
     const list = (items, ordered) => h(ordered ? 'ol' : 'ul', { class: 'intro-list' }, items.map((x) => h('li', { html: x })));
-    const card = h('section', { class: 'card intro-card' },
-      h('div', { class: 'intro-kicker' }, '📖 Antes de empezar'),
+    const card = h('section', { class: 'card intro-card', 'data-title': 'Antes de empezar' },
+      h('div', { class: 'intro-kicker', html: Icons.svg('book', 16) + ' Antes de empezar' }),
       h('p', { class: 'intro-idea', html: C.idea }),
       h('div', { class: 'intro-grid' },
         h('div', { class: 'intro-box' }, h('span', { class: 'ib-label' }, '¿Para qué sirve?'), h('div', { html: C.para })),
@@ -131,11 +131,11 @@
       h('p', { class: 'intro-hint' }, 'Los términos ', h('span', { class: 'gl demo' }, 'resaltados así'), ' se pueden pinchar para desplegar su explicación. Abre los cuadros de abajo para profundizar.'),
       h('div', { class: 'intro-text' }, h('h4', null, 'La intuición'), C.intuicion.map((p) => h('p', { html: p }))),
       h('div', { class: 'intro-accs' },
-        C.pasos ? acc('Paso a paso', '🪜', list(C.pasos, true)) : null,
-        C.ejemplo ? acc(`Un ejemplo con tu tema: ${T.name}`, T.icon, h('div', { html: C.ejemplo })) : null,
-        C.errores ? acc('Errores frecuentes', '⚠️', list(C.errores)) : null,
-        C.reporte ? acc('Cómo se reporta en un artículo (ejemplo de redacción)', '📝', h('div', { html: C.reporte })) : null,
-        C.mas ? acc('Para saber más', '🔭', h('div', { html: C.mas })) : null,
+        C.pasos ? acc('Paso a paso', 'steps', list(C.pasos, true)) : null,
+        C.ejemplo ? acc(`Un ejemplo en tu área: ${T.name}`, Icons.theme(T.id), h('div', { html: C.ejemplo })) : null,
+        C.errores ? acc('Errores frecuentes', 'alert', list(C.errores)) : null,
+        C.reporte ? acc('Cómo se reporta en un artículo (ejemplo de redacción)', 'pen', h('div', { html: C.reporte })) : null,
+        C.mas ? acc('Para saber más', 'compass', h('div', { html: C.mas })) : null,
         refsAcc(id, acc),
         checklistAcc(id, acc)));
     return card;
@@ -153,7 +153,7 @@
   function refsAcc(id, acc) {
     const list = (window.Refs && Refs.BY_MODULE[id]) || [];
     if (!list.length) return null;
-    return acc('Fundamentos y lecturas', '📚', h('div', null,
+    return acc('Fundamentos y lecturas', 'library', h('div', null,
       h('p', { class: 'ref-intro' }, 'Este módulo se apoya en estas obras de referencia. Si quieres profundizar, empieza por aquí:'),
       h('ol', { class: 'ref-list' }, list.map(([k, why]) => refItem(k, why))),
       h('p', { class: 'ref-more' }, 'Ver todas las referencias en la ', h('a', { href: '#bibliografia' }, 'Bibliografía'), '.')));
@@ -162,7 +162,7 @@
     const items = (window.Refs && Refs.CHECKLISTS[id]) || [];
     if (!items.length) return null;
     const J = Refs.REFS.jars, A = Refs.REFS.asa2016;
-    return acc('Checklist de calidad para tu propio análisis', '✅', h('div', null,
+    return acc('Checklist de calidad para tu propio análisis', 'checklist', h('div', null,
       h('p', { class: 'ref-intro' }, 'Antes de reportar un análisis de este tipo, revisa que tu informe cumpla con lo siguiente. Puedes ir marcando cada punto:'),
       h('ul', { class: 'qc-list' }, items.map((t, i) => h('li', null, h('label', null, h('input', { type: 'checkbox' }), h('span', { html: t }))))),
       h('p', { class: 'qc-source' }, 'Basado en ', h('a', { href: J.url, target: '_blank', rel: 'noopener' }, 'APA JARS–Quant (2018)'), ' y en la ', h('a', { href: A.url, target: '_blank', rel: 'noopener' }, 'declaración de la ASA sobre valores p (2016)'), '.')));
@@ -193,7 +193,7 @@
 
   // ---------- Página de glosario ----------
   App.register({
-    id: 'glosario', group: 'tools', icon: '📚', title: 'Glosario', kicker: 'Herramienta',
+    id: 'glosario', group: 'tools', icon: 'book', blurb: 'Los conceptos del sitio, con ejemplos', title: 'Glosario', kicker: 'Herramienta',
     subtitle: 'Todos los conceptos del sitio en un solo lugar. Escribe para buscar y pincha cualquier término para desplegar su explicación.',
     render(el, T) {
       const keys = Object.keys(GLOSSARY).sort((a, b) => GLOSSARY[a].t.localeCompare(GLOSSARY[b].t, 'es'));
@@ -221,7 +221,7 @@
 
   // ---------- Página de bibliografía ----------
   App.register({
-    id: 'bibliografia', group: 'tools', icon: '📖', title: 'Bibliografía', kicker: 'Herramienta',
+    id: 'bibliografia', group: 'tools', icon: 'library', blurb: 'Obras de referencia y estándares', title: 'Bibliografía', kicker: 'Herramienta',
     subtitle: 'Las obras de referencia en que se basa el sitio: manuales, handbooks y estándares de calidad para el análisis cuantitativo en ciencias sociales.',
     render(el) {
       const usedIn = (key) => Object.entries(Refs.BY_MODULE).filter(([, l]) => l.some(([k]) => k === key)).map(([id]) => id);
