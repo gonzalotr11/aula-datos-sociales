@@ -18,7 +18,8 @@ js/themes.js          10 temas con las mismas "ranuras" (y, group, cat1, cat2, x
 js/curriculum.js      Niveles, prerrequisitos y basalidad de cada módulo
 js/app.js             Núcleo: tooltips explicativos, fórmulas, gráficos SVG, ejercicios, navegación
 js/content.js         Introducciones conceptuales ("Antes de empezar") de cada módulo
-js/learn.js           Glosario, términos clicables que despliegan cuadros, índice del módulo
+js/learn.js           Glosario, términos clicables, índice del módulo, lecturas y checklist de calidad
+js/references.js      Bibliografía de referencia, lecturas por módulo y checklists (APA JARS–Quant, ASA)
 js/modules/*.js       Un archivo por módulo (App.register({...}))
 ```
 

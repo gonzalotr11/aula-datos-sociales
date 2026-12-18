@@ -613,3 +613,22 @@ body.mode-core .mod-toc li.depth-2, body.mode-core .mod-toc li.depth-3 { display
 .gl-entry[open] { background: #fff; border-color: #b9d1ec; }
 .gl-entry .gl-text, .gl-entry .gl-see { padding: 0 14px 10px; }
 @media (max-width: 900px) { .intro-grid { grid-template-columns: 1fr; } .intro-idea { font-size: 18px; } .acc-body { padding-left: 16px; } }
+
+/* ---------- Fundamentos bibliográficos y checklist de calidad ---------- */
+.ref-intro { margin: 0 0 8px; color: var(--ink-2); }
+.ref-list { margin: 0; padding-left: 20px; display: grid; gap: 10px; }
+.ref-list.bib { list-style: none; padding: 0; }
+.ref-item { padding: 10px 12px; border-radius: 10px; background: #fff; border: 1px solid var(--line); }
+.ref-cite { font-size: 14.5px; }
+.ref-why { font-size: 14px; color: var(--ink-2); margin-top: 4px; }
+.ref-link { font-size: 13.5px; font-weight: 600; display: inline-block; margin-top: 6px; }
+.ref-foot { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.ref-foot .gl-see { margin-top: 6px; }
+.ref-access { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; vertical-align: 1px; }
+.ref-access.free { background: var(--green-soft); color: var(--green); }
+.ref-access.paid { background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
+.ref-more, .qc-source { font-size: 13.5px; color: var(--muted); margin: 10px 0 0; }
+.qc-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.qc-list label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; padding: 6px 10px; border-radius: 8px; background: #fff; border: 1px solid var(--line); }
+.qc-list input { margin-top: 4px; accent-color: var(--green); flex: none; width: 16px; height: 16px; }
+.qc-list input:checked + span { color: var(--muted); text-decoration: line-through; }

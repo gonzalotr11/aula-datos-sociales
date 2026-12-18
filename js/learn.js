@@ -135,8 +135,37 @@
         C.ejemplo ? acc(`Un ejemplo con tu tema: ${T.name}`, T.icon, h('div', { html: C.ejemplo })) : null,
         C.errores ? acc('Errores frecuentes', '⚠️', list(C.errores)) : null,
         C.reporte ? acc('Cómo se reporta en un artículo (ejemplo de redacción)', '📝', h('div', { html: C.reporte })) : null,
-        C.mas ? acc('Para saber más', '🔭', h('div', { html: C.mas })) : null));
+        C.mas ? acc('Para saber más', '🔭', h('div', { html: C.mas })) : null,
+        refsAcc(id, acc),
+        checklistAcc(id, acc)));
     return card;
+  }
+
+  // ---------- Fundamentos bibliográficos y checklist de calidad ----------
+  const accessBadge = (a) => h('span', { class: 'ref-access ' + (/gratuito|abierto/.test(a) ? 'free' : 'paid') }, a);
+  function refItem(key, why) {
+    const r = Refs.REFS[key];
+    return h('li', { class: 'ref-item' },
+      h('div', { class: 'ref-cite' }, h('span', { html: Refs.cite(r) }), ' ', accessBadge(r.access)),
+      why ? h('div', { class: 'ref-why' }, h('b', null, 'Qué leer: '), why) : null,
+      h('a', { class: 'ref-link', href: r.url, target: '_blank', rel: 'noopener' }, 'Ir al sitio oficial ↗'));
+  }
+  function refsAcc(id, acc) {
+    const list = (window.Refs && Refs.BY_MODULE[id]) || [];
+    if (!list.length) return null;
+    return acc('Fundamentos y lecturas', '📚', h('div', null,
+      h('p', { class: 'ref-intro' }, 'Este módulo se apoya en estas obras de referencia. Si quieres profundizar, empieza por aquí:'),
+      h('ol', { class: 'ref-list' }, list.map(([k, why]) => refItem(k, why))),
+      h('p', { class: 'ref-more' }, 'Ver todas las referencias en la ', h('a', { href: '#bibliografia' }, 'Bibliografía'), '.')));
+  }
+  function checklistAcc(id, acc) {
+    const items = (window.Refs && Refs.CHECKLISTS[id]) || [];
+    if (!items.length) return null;
+    const J = Refs.REFS.jars, A = Refs.REFS.asa2016;
+    return acc('Checklist de calidad para tu propio análisis', '✅', h('div', null,
+      h('p', { class: 'ref-intro' }, 'Antes de reportar un análisis de este tipo, revisa que tu informe cumpla con lo siguiente. Puedes ir marcando cada punto:'),
+      h('ul', { class: 'qc-list' }, items.map((t, i) => h('li', null, h('label', null, h('input', { type: 'checkbox' }), h('span', { html: t }))))),
+      h('p', { class: 'qc-source' }, 'Basado en ', h('a', { href: J.url, target: '_blank', rel: 'noopener' }, 'APA JARS–Quant (2018)'), ' y en la ', h('a', { href: A.url, target: '_blank', rel: 'noopener' }, 'declaración de la ASA sobre valores p (2016)'), '.')));
   }
 
   // ---------- Índice del módulo ----------
@@ -187,6 +216,30 @@
       input.addEventListener('input', draw);
       el.appendChild(h('section', { class: 'card' }, input, h('p', { class: 'muted' }, `${keys.length} conceptos. Los ejemplos se adaptan a tu tema (${T.name}).`), listBox));
       draw();
+    },
+  });
+
+  // ---------- Página de bibliografía ----------
+  App.register({
+    id: 'bibliografia', group: 'tools', icon: '📖', title: 'Bibliografía', kicker: 'Herramienta',
+    subtitle: 'Las obras de referencia en que se basa el sitio: manuales, handbooks y estándares de calidad para el análisis cuantitativo en ciencias sociales.',
+    render(el) {
+      const usedIn = (key) => Object.entries(Refs.BY_MODULE).filter(([, l]) => l.some(([k]) => k === key)).map(([id]) => id);
+      el.appendChild(App.callout('note', 'Los links llevan a la página oficial de la editorial o de los autores (o al DOI, en el caso de artículos). Las indicaciones de lectura de cada módulo están en su sección <b>Antes de empezar → Fundamentos y lecturas</b>.'));
+      Refs.AREAS.forEach(([area, label]) => {
+        const keys = Object.keys(Refs.REFS).filter((k) => Refs.REFS[k].area === area);
+        if (!keys.length) return;
+        el.appendChild(h('section', { class: 'card' }, h('h3', null, label),
+          h('ul', { class: 'ref-list bib' }, keys.map((k) => {
+            const r = Refs.REFS[k], mods = usedIn(k);
+            return h('li', { class: 'ref-item' },
+              h('div', { class: 'ref-cite' }, h('span', { html: Refs.cite(r) }), ' ', accessBadge(r.access)),
+              h('div', { class: 'ref-why' }, r.about),
+              h('div', { class: 'ref-foot' },
+                h('a', { class: 'ref-link', href: r.url, target: '_blank', rel: 'noopener' }, 'Ir al sitio oficial ↗'),
+                mods.length ? h('span', { class: 'gl-see' }, h('span', null, 'Se usa en: '), mods.map((id) => App.nodeChip(id))) : null));
+          }))));
+      });
     },
   });
 
