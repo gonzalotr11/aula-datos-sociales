@@ -5,24 +5,24 @@
 
   // Pregunta de investigación de cada módulo (según el área elegida) y duración estimada
   const QUESTION = {
-    distribuciones: (T) => `¿Cómo se reparte ${T.y.name} entre ${T.pop.units}?`,
-    muestreo: (T) => `¿Qué tan bien describe una muestra de ${T.pop.units} a toda la población?`,
-    proporciones: (T) => `¿Qué proporción de ${T.pop.units} cumple con "${T.cat2.event}"?`,
-    logica: () => '¿Cuándo una diferencia observada deja de ser atribuible al azar?',
-    ttest: (T) => `¿Difiere ${T.y.short} entre ${T.group.a} y ${T.group.b}?`,
-    chi: (T) => `¿Se relaciona ${T.cat1.name} con ${T.cat2.name}?`,
-    correlacion: (T) => `¿Varían en conjunto ${T.xs[0].short} y ${T.y.short}?`,
-    anova: (T) => `¿Difiere ${T.y.short} según ${T.cat1.name}?`,
-    regsimple: (T) => `¿Cuánto cambia ${T.y.short} por cada unidad de ${T.xs[0].short}?`,
-    regresion: (T) => `¿Qué explica ${T.y.short} cuando se controla por otras variables?`,
-    supuestos: () => '¿Se cumplen las condiciones para confiar en una regresión?',
-    interacciones: (T) => `¿Es igual el efecto de ${T.xs[0].short} en ${T.group.a} y en ${T.group.b}?`,
-    logit: (T) => `¿Qué factores se asocian con la probabilidad de ${T.cat2.event}?`,
-    efectosmarg: (T) => `¿En cuántos puntos porcentuales cambia la probabilidad de ${T.cat2.event}?`,
-    multinomial: (T) => `¿Qué explica ${T.nominal.name}?`,
-    multinivel: (T) => `¿Qué parte de las diferencias en ${T.y.short} se debe a ${T.cluster.f ? 'la' : 'el'} ${T.cluster.n}?`,
-    pendientes: (T) => `¿Tiene ${T.xs[0].short} el mismo efecto en cada ${T.cluster.n}?`,
-    logitmulti: (T) => `¿Cambia la probabilidad de ${T.cat2.event} de ${T.cluster.f ? 'una' : 'un'} ${T.cluster.n} a otr${T.cluster.f ? 'a' : 'o'}?`,
+    distribuciones: (T) => tx(`¿Cómo se reparte ${T.y.name} entre ${T.pop.units}?`, `How is ${T.y.name} distributed among ${T.pop.units}?`),
+    muestreo: (T) => tx(`¿Qué tan bien describe una muestra de ${T.pop.units} a toda la población?`, `How well does a sample of ${T.pop.units} describe the whole population?`),
+    proporciones: (T) => tx(`¿Qué proporción de ${T.pop.units} cumple con "${T.cat2.event}"?`, `What proportion of ${T.pop.units} meet the condition "${T.cat2.event}"?`),
+    logica: () => tx('¿Cuándo una diferencia observada deja de ser atribuible al azar?', 'When does an observed difference stop being attributable to chance?'),
+    ttest: (T) => tx(`¿Difiere ${T.y.short} entre ${T.group.a} y ${T.group.b}?`, `Does ${T.y.short} differ between ${T.group.a} and ${T.group.b}?`),
+    chi: (T) => tx(`¿Se relaciona ${T.cat1.name}${tx(' con ', ' with ')}${T.cat2.name}?`, `Is ${T.cat1.name} related to ${T.cat2.name}?`),
+    correlacion: (T) => tx(`¿Varían en conjunto ${T.xs[0].short} y ${T.y.short}?`, `Do ${T.xs[0].short} and ${T.y.short} vary together?`),
+    anova: (T) => tx(`¿Difiere ${T.y.short} según ${T.cat1.name}?`, `Does ${T.y.short} differ by ${T.cat1.name}?`),
+    regsimple: (T) => tx(`¿Cuánto cambia ${T.y.short} por cada unidad de ${T.xs[0].short}?`, `How much does ${T.y.short} change for each unit of ${T.xs[0].short}?`),
+    regresion: (T) => tx(`¿Qué explica ${T.y.short} cuando se controla por otras variables?`, `What explains ${T.y.short} when controlling for other variables?`),
+    supuestos: () => tx('¿Se cumplen las condiciones para confiar en una regresión?', 'Are the conditions met to trust a regression?'),
+    interacciones: (T) => tx(`¿Es igual el efecto de ${T.xs[0].short} en ${T.group.a} y en ${T.group.b}?`, `Is the effect of ${T.xs[0].short} the same for ${T.group.a} and ${T.group.b}?`),
+    logit: (T) => tx(`¿Qué factores se asocian con la probabilidad de ${T.cat2.event}?`, `Which factors are associated with the probability of ${T.cat2.event}?`),
+    efectosmarg: (T) => tx(`¿En cuántos puntos porcentuales cambia la probabilidad de ${T.cat2.event}?`, `By how many percentage points does the probability of ${T.cat2.event} change?`),
+    multinomial: (T) => tx(`¿Qué explica ${T.nominal.name}?`, `What explains ${T.nominal.name}?`),
+    multinivel: (T) => tx(`¿Qué parte de las diferencias en ${T.y.short} se debe a ${T.cluster.f ? 'la' : 'el'} ${T.cluster.n}?`, `How much of the differences in ${T.y.short} is due to the ${T.cluster.n}?`),
+    pendientes: (T) => tx(`¿Tiene ${T.xs[0].short} el mismo efecto en cada ${T.cluster.n}?`, `Does ${T.xs[0].short} have the same effect in every ${T.cluster.n}?`),
+    logitmulti: (T) => tx(`¿Cambia la probabilidad de ${T.cat2.event} de ${T.cluster.f ? 'una' : 'un'} ${T.cluster.n} a otr${T.cluster.f ? 'a' : 'o'}?`, `Does the probability of ${T.cat2.event} change from one ${T.cluster.n} to another?`),
   };
   const MINUTES = { distribuciones: 15, muestreo: 15, proporciones: 15, logica: 20, ttest: 20, chi: 20, correlacion: 15, anova: 20, regsimple: 20, regresion: 25, supuestos: 25, interacciones: 25, logit: 25, efectosmarg: 20, multinomial: 25, multinivel: 25, pendientes: 25, logitmulti: 25 };
   const question = (id, T) => (QUESTION[id] ? QUESTION[id](T) : Curriculum.byId(id).summary);
@@ -33,17 +33,17 @@
     const track = h('div', { class: 'area-track', role: 'list' }, list.map((t) =>
       h('button', { type: 'button', role: 'listitem', class: 'area-card' + (t.id === T.id ? ' on' : ''), 'aria-pressed': t.id === T.id ? 'true' : 'false', onclick: () => { if (t.id !== T.id) App.setTheme(t.id); } },
         ico(Icons.theme(t.id), 30),
-        h('span', null, h('strong', null, t.name), h('small', null, t.id === T.id ? 'Área elegida' : t.tagline)))));
+        h('span', null, h('strong', null, t.name), h('small', null, t.id === T.id ? tx('Área elegida', 'Selected area') : t.tagline)))));
     const step = (dir) => { const c = track.querySelector('.area-card'); track.scrollBy({ left: dir * (c ? c.offsetWidth + 12 : 200), behavior: 'smooth' }); };
     requestAnimationFrame(() => { const on = track.querySelector('.area-card.on'); if (on) track.scrollLeft = on.offsetLeft - track.offsetLeft; });
     return h('div', { class: 'area-picker' },
-      h('strong', { class: 'ap-title' }, 'Elige el área de tus ejemplos'),
+      h('strong', { class: 'ap-title' }, tx('Elige el área de tus ejemplos', 'Choose the area for your examples')),
       track,
       h('div', { class: 'ap-foot' },
-        h('span', null, `${idx + 1} de ${list.length} áreas · los conceptos son los mismos, cambian los datos`),
+        h('span', null, tx(`${idx + 1} de ${list.length} áreas · los conceptos son los mismos, cambian los datos`, `${idx + 1} of ${list.length} areas · the concepts stay the same, the data change`)),
         h('span', { class: 'ap-arrows' },
-          h('button', { type: 'button', class: 'round-btn', 'aria-label': 'Áreas anteriores', onclick: () => step(-1) }, ico('chevLeft', 18)),
-          h('button', { type: 'button', class: 'round-btn dark', 'aria-label': 'Más áreas', onclick: () => step(1) }, ico('chevRight', 18)))));
+          h('button', { type: 'button', class: 'round-btn', 'aria-label': tx('Áreas anteriores', 'Previous areas'), onclick: () => step(-1) }, ico('chevLeft', 18)),
+          h('button', { type: 'button', class: 'round-btn dark', 'aria-label': tx('Más áreas', 'More areas'), onclick: () => step(1) }, ico('chevRight', 18)))));
   }
 
   // ---------- Programa de estudio ----------
@@ -51,11 +51,11 @@
     const done = seen.includes(n.id), isNext = n.id === nextId;
     const req = n.req.map((r) => Curriculum.byId(r));
     return h('div', { class: 'pv-card' },
-      h('span', { class: 'pv-kicker' }, `${isNext ? 'Siguiente módulo' : done ? 'Módulo revisado' : 'Módulo'} · ${n.code} · ${MINUTES[n.id] || 20} min aprox.`),
+      h('span', { class: 'pv-kicker' }, `${isNext ? tx('Siguiente módulo', 'Next module') : done ? tx('Módulo revisado', 'Module reviewed') : tx('Módulo', 'Module')} · ${n.code} · ${MINUTES[n.id] || 20} min aprox.`),
       h('strong', { class: 'pv-title' }, n.title),
-      h('p', { class: 'pv-q' }, h('span', null, 'Pregunta de investigación: '), question(n.id, T)),
-      h('p', { class: 'pv-req' }, req.length ? 'Requiere: ' + req.map((r) => `${r.code} ${r.title}`).join(' · ') : 'Sin requisitos previos'),
-      h('a', { class: 'pv-btn', href: '#' + n.id }, done ? 'Volver a abrir' : 'Abrir módulo', ico('arrowRight', 16)));
+      h('p', { class: 'pv-q' }, h('span', null, tx('Pregunta de investigación: ', 'Research question: ')), question(n.id, T)),
+      h('p', { class: 'pv-req' }, req.length ? tx('Requiere: ', 'Requires: ') + req.map((r) => `${r.code} ${r.title}`).join(' · ') : tx('Sin requisitos previos', 'No prerequisites')),
+      h('a', { class: 'pv-btn', href: '#' + n.id }, done ? tx('Volver a abrir', 'Open again') : tx('Abrir módulo', 'Open module'), ico('arrowRight', 16)));
   }
 
   function levelPath(L, T, seen, nextId, host) {
@@ -89,12 +89,12 @@
     const seen = App.visited(), nextId = App.continueNode().id;
     const wrap = h('section', { class: 'program' },
       h('div', { class: 'pg-head' },
-        h('h2', null, 'Programa de estudio'),
+        h('h2', null, tx('Programa de estudio', 'Study program')),
         h('div', { class: 'pg-legend' },
-          h('span', null, h('i', { class: 'lg-done' }), 'Revisado'),
-          h('span', null, h('i', { class: 'lg-cur' }), 'Siguiente módulo'),
-          h('span', null, h('i', { class: 'lg-pend' }), 'Pendiente'))),
-      h('p', { class: 'pg-sub' }, 'Los módulos están ordenados de lo más basal a lo más avanzado. Selecciona uno para ver de qué trata; los niveles que aún no comienzas aparecen resumidos.'));
+          h('span', null, h('i', { class: 'lg-done' }), tx('Revisado', 'Reviewed')),
+          h('span', null, h('i', { class: 'lg-cur' }), tx('Siguiente módulo', 'Next module')),
+          h('span', null, h('i', { class: 'lg-pend' }), tx('Pendiente', 'Pending')))),
+      h('p', { class: 'pg-sub' }, tx('Los módulos están ordenados de lo más basal a lo más avanzado. Selecciona uno para ver de qué trata; los niveles que aún no comienzas aparecen resumidos.', 'Modules are ordered from the most foundational to the most advanced. Select one to see what it covers; levels you have not started yet appear in summary form.')));
     Curriculum.LEVELS.forEach((L) => {
       const st = App.levelStatus(L);
       const mods = Curriculum.NODES.filter((n) => n.level === L.n && n.status === 'ready');
@@ -103,13 +103,13 @@
       const toggle = h('button', { type: 'button', class: 'lv-toggle' });
       const block = h('div', { class: `lv-block lv${L.n} ${st.status}` },
         h('div', { class: 'lv-head' },
-          h('span', { class: 'lv-pill' }, `Nivel ${L.n} · ${L.name}`),
-          h('span', { class: 'lv-status' }, st.status === 'progress' ? `En curso · ${st.done} de ${st.total}` : `${st.label} · ${st.total} módulos`),
+          h('span', { class: 'lv-pill' }, tx(`Nivel ${L.n} · ${L.name}`, `Level ${L.n} · ${L.name}`)),
+          h('span', { class: 'lv-status' }, st.status === 'progress' ? tx(`En curso · ${st.done} de ${st.total}`, `In progress · ${st.done} of ${st.total}`) : tx(`${st.label} · ${st.total} módulos`, `${st.label} · ${st.total} modules`)),
           toggle),
         body);
       const draw = () => {
         body.innerHTML = '';
-        toggle.textContent = open ? 'Ocultar' : 'Ver módulos';
+        toggle.textContent = open ? tx('Ocultar', 'Hide') : tx('Ver módulos', 'Show modules');
         toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
         if (open) levelPath(L, T, seen, nextId, body);
         else body.appendChild(h('p', { class: 'lv-summary' }, mods.map((n) => n.title).join(' · ')));
@@ -122,33 +122,33 @@
   }
 
   register({
-    id: 'inicio', group: 'home', icon: 'home', title: 'Inicio',
+    id: 'inicio', group: 'home', icon: 'home', title: tx('Inicio', 'Home'),
     render(el, T) {
       const ready = Curriculum.ordered().length, nGloss = window.Learn ? Object.keys(Learn.GLOSSARY).length : 0;
       el.closest('main').querySelector('.mod-head')?.remove();
       el.appendChild(h('section', { class: 'hero' },
         h('div', { class: 'hero-text' },
           h('h1', { class: 'wordmark big', 'aria-label': 'aula_datos_sociales' }, 'aula', h('i', null, '_'), 'datos', h('i', null, '_'), 'sociales'),
-          h('p', { class: 'hero-lead' }, 'Un aula abierta para aprender estadística desde las preguntas de las ciencias sociales.'),
-          h('p', { class: 'hero-sub' }, 'Cada técnica parte de una pregunta de investigación, se explica en lenguaje simple y se explora con gráficos que puedes manipular. No necesitas conocimientos previos.'),
+          h('p', { class: 'hero-lead' }, tx('Un aula abierta para aprender estadística desde las preguntas de las ciencias sociales.', 'An open classroom for learning statistics through the questions of the social sciences.')),
+          h('p', { class: 'hero-sub' }, tx('Cada técnica parte de una pregunta de investigación, se explica en lenguaje simple y se explora con gráficos que puedes manipular. No necesitas conocimientos previos.', 'Each technique starts from a research question, is explained in plain language and explored with charts you can manipulate. No prior knowledge needed.')),
           h('div', { class: 'hero-stats' },
-            h('div', { class: 'hs lv1' }, h('strong', null, String(ready)), h('span', null, 'módulos en 5 niveles')),
-            h('div', { class: 'hs lv2' }, h('strong', null, String(Themes.list.length)), h('span', null, 'áreas para los ejemplos')),
-            h('div', { class: 'hs acc' }, h('strong', null, String(nGloss)), h('span', null, 'conceptos en el glosario')))),
+            h('div', { class: 'hs lv1' }, h('strong', null, String(ready)), h('span', null, tx('módulos en 5 niveles', 'modules in 5 levels'))),
+            h('div', { class: 'hs lv2' }, h('strong', null, String(Themes.list.length)), h('span', null, tx('áreas para los ejemplos', 'areas for the examples'))),
+            h('div', { class: 'hs acc' }, h('strong', null, String(nGloss)), h('span', null, tx('conceptos en el glosario', 'concepts in the glossary'))))),
         areaPicker(T)));
 
       el.appendChild(program(T));
 
       el.appendChild(h('section', { class: 'home-tools' },
-        h('h2', null, 'Herramientas'),
+        h('h2', null, tx('Herramientas', 'Tools')),
         h('div', { class: 'tool-grid' }, [['hipotesis', 'bulb'], ['outputs', 'search'], ['glosario', 'book'], ['bibliografia', 'library']].map(([id, icon]) => {
-          const m = { hipotesis: ['Generador de hipótesis', 'Formula H₀ y H₁ a partir de las variables de tu área y revísalas con datos.'], outputs: ['Lector de outputs', 'Aprende a leer salidas de R y Stata pasando el mouse sobre cada número.'], glosario: ['Glosario', 'Los conceptos del sitio, con definiciones y ejemplos en tu área.'], bibliografia: ['Bibliografía', 'Manuales, handbooks y estándares de calidad en que se basa el sitio.'] }[id];
+          const m = { hipotesis: [tx('Generador de hipótesis', 'Hypothesis generator'), tx('Formula H₀ y H₁ a partir de las variables de tu área y revísalas con datos.', 'Write H₀ and H₁ from the variables in your area and check them with data.')], outputs: [tx('Lector de outputs', 'Output reader'), tx('Aprende a leer salidas de R y Stata pasando el mouse sobre cada número.', 'Learn to read R and Stata output by hovering over each number.')], glosario: [tx('Glosario', 'Glossary'), tx('Los conceptos del sitio, con definiciones y ejemplos en tu área.', 'The concepts of the site, with definitions and examples in your area.')], bibliografia: [tx('Bibliografía', 'Bibliography'), tx('Manuales, handbooks y estándares de calidad en que se basa el sitio.', 'Handbooks, textbooks and quality standards the site is based on.')] }[id];
           return h('a', { class: 'tool-tile', href: '#' + id }, ico(icon, 26), h('strong', null, m[0]), h('small', null, m[1]));
         }))));
 
       el.appendChild(h('section', { class: 'home-layers' },
-        h('h2', null, 'Cómo se organiza cada módulo'),
-        h('p', null, 'Cada módulo abre con una introducción conceptual y luego avanza por secciones marcadas según su profundidad. En una primera lectura puedes quedarte con lo esencial.'),
+        h('h2', null, tx('Cómo se organiza cada módulo', 'How each module is organized')),
+        h('p', null, tx('Cada módulo abre con una introducción conceptual y luego avanza por secciones marcadas según su profundidad. En una primera lectura puedes quedarte con lo esencial.', 'Each module opens with a conceptual introduction and then moves through sections marked by depth. On a first read you can stick to the essentials.')),
         h('div', { class: 'depth-legend' }, [1, 2, 3].map((d) => h('div', { class: 'depth-row' },
           h('span', { class: 'depth-badge d' + d }, App.DEPTH[d].icon + ' ' + App.DEPTH[d].label), h('span', null, App.DEPTH[d].body))))));
     },

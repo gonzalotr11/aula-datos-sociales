@@ -902,3 +902,6 @@ button.gl:hover, button.gl.open { background: #DCD5FF; border-bottom-color: var(
 .lp-tools a:hover { background: var(--surface-2); }
 .lp-tools .ico { color: var(--blue); }
 @media (max-width: 640px) { .tools-dd { display: none; } .lp-tools { display: block; } }
+.lang-switch { display: inline-flex; padding: 3px; border-radius: 12px; background: var(--surface-2); gap: 2px; }
+.lang-switch button { border: 0; background: transparent; font: 700 13px var(--sans); color: var(--muted); padding: 6px 9px; border-radius: 9px; cursor: pointer; }
+.lang-switch button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(27,26,46,.12); }

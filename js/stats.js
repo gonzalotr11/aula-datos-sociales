@@ -315,10 +315,10 @@
   // ---------- Formato ----------
   function fmt(x, d = 2) {
     if (!isFinite(x)) return '—';
-    return x.toLocaleString('es-CL', { minimumFractionDigits: d, maximumFractionDigits: d });
+    return x.toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d });
   }
   function fmtP(p) {
-    if (p < 0.001) return '< 0,001';
+    if (p < 0.001) return tx('< 0,001', '< 0.001');
     return fmt(p, 3);
   }
   function stars(p) { return p < 0.001 ? '***' : p < 0.01 ? '**' : p < 0.05 ? '*' : p < 0.1 ? '.' : ''; }

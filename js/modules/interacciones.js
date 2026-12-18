@@ -5,7 +5,7 @@
 
   register({
     id: 'interacciones',
-    subtitle: (T) => `Hasta ahora supusimos que el efecto de ${T.xs[0].short} sobre ${T.y.short} es <b>el mismo para todos</b>. Una interacción permite que ese efecto <b>dependa</b> de otra variable: por ejemplo, que sea distinto entre ${T.group.a} y ${T.group.b}.`,
+    subtitle: (T) => tx(`Hasta ahora supusimos que el efecto de ${T.xs[0].short} sobre ${T.y.short} es <b>el mismo para todos</b>. Una interacción permite que ese efecto <b>dependa</b> de otra variable: por ejemplo, que sea distinto entre ${T.group.a} y ${T.group.b}.`, `So far we assumed that the effect of ${T.xs[0].short} on ${T.y.short} is <b>the same for everyone</b>. An interaction allows that effect to <b>depend</b> on another variable: for example, to be different for ${T.group.a} and ${T.group.b}.`),
     render(el, T) {
       const Y = T.y, X = T.xs[0], Z = T.xs[1], fy = (v) => F(v, Math.max(1, Y.dec));
       const base = Themes.generate(T, 300, Stats.hashStr(T.id + 'int'));
@@ -15,7 +15,7 @@
       const b1 = X.beta, gd = T.group.d * Y.sd;
       let k = -0.6, withInt = true;   // k = b3 / b1 (cuánto cambia la pendiente en el grupo b)
       const xl = Math.min(...x), xh = Math.max(...x);
-      const sig = (p) => (p < 0.05 ? 'significativo' : 'no significativo') + ` (p ${p < 0.001 ? '< 0,001' : '= ' + F(p, 3)})`;
+      const sig = (p) => (p < 0.05 ? tx('significativo', 'significant') : tx('no significativo', 'not significant')) + ` (p ${p < 0.001 ? tx('< 0,001', '< 0.001') : '= ' + F(p, 3)})`;
 
       const makeY = () => x.map((xi, i) => Y.mean + b1 * (xi - X.mean) + gd * (g[i] - 0.5) + k * b1 * (xi - X.mean) * g[i] + E[i]);
       const fit = (y, c = 0) => Stats.ols(y, [x.map((v) => v - c), g, x.map((v, i) => (v - c) * g[i])]);
@@ -35,9 +35,9 @@
           if (withInt) { a = M.beta[0] + M.beta[2] * gg; b = M.beta[1] + M.beta[3] * gg; } else { a = A.beta[0] + A.beta[2] * gg; b = A.beta[1]; }
           const name = gg ? T.group.b : T.group.a;
           c.plot.appendChild(s('line', { class: 'pred-curve ' + (gg ? 'gb' : 'ga'), x1: c.X(xl), x2: c.X(xh), y1: c.Y(a + b * xl), y2: c.Y(a + b * xh),
-            tip: { tag: withInt ? 'Modelo con interacción' : 'Modelo sin interacción', title: `${name}: pendiente = ${F(b, 3)}`, body: withInt
-              ? `En ${name}, cada unidad adicional de ${X.short} se asocia con ${b >= 0 ? '+' : '−'}${fy(Math.abs(b))} ${Y.unit} de ${Y.short}. ${gg ? `Es la pendiente de ${T.group.a} (β₁) más la interacción (β₃).` : 'Es β₁: la pendiente del grupo de referencia.'}`
-              : `Sin interacción, el modelo <b>obliga</b> a que ambas rectas sean paralelas: la misma pendiente (${F(b, 3)}) para ${T.group.a} y ${T.group.b}. Sólo cambia la altura.` } }));
+            tip: { tag: withInt ? tx('Modelo con interacción', 'Model with interaction') : tx('Modelo sin interacción', 'Model without interaction'), title: `${name}: ${tx('pendiente', 'slope')} = ${F(b, 3)}`, body: withInt
+              ? tx(`En ${name}, cada unidad adicional de ${X.short} se asocia con ${b >= 0 ? '+' : '−'}${fy(Math.abs(b))} ${Y.unit} de ${Y.short}. ${gg ? `Es la pendiente de ${T.group.a} (β₁) más la interacción (β₃).` : 'Es β₁: la pendiente del grupo de referencia.'}`, `For ${name}, each additional unit of ${X.short} is associated with ${b >= 0 ? '+' : '−'}${fy(Math.abs(b))} ${Y.unit} of ${Y.short}. ${gg ? `It is the slope for ${T.group.a} (β₁) plus the interaction (β₃).` : 'It is β₁: the slope of the reference group.'}`)
+              : tx(`Sin interacción, el modelo <b>obliga</b> a que ambas rectas sean paralelas: la misma pendiente (${F(b, 3)}) para ${T.group.a} y ${T.group.b}. Sólo cambia la altura.`, `Without an interaction, the model <b>forces</b> both lines to be parallel: the same slope (${F(b, 3)}) for ${T.group.a} and ${T.group.b}. Only the height changes.`) } }));
         });
         plotBox.appendChild(c.svg);
       }
@@ -45,27 +45,27 @@
         eqBox.innerHTML = '';
         const [c0, c1, c2, c3] = M.beta, sgn = (v) => (v >= 0 ? ' + ' : ' − ');
         eqBox.appendChild(formula([
-          { t: `<span class="var-y">${Y.v}</span>`, title: 'Variable dependiente', body: Y.name }, ' = ',
-          { t: `<span class="coef">${F(c0, 2)}</span>`, title: `β₀ = ${F(c0, 2)}`, body: `${Y.short} predicho para ${T.group.a} con ${X.short} = 0.` },
-          sgn(c1), { t: `<span class="coef">${F(Math.abs(c1), 3)}</span>·<span class="var-x">${X.v}</span>`, title: `β₁ = ${F(c1, 3)}: efecto de ${X.short} <u>en ${T.group.a}</u>`, body: `Con interacción, β₁ ya <b>no</b> es "el efecto de ${X.short}" en general: es el efecto cuando ${T.group.v} = 0, es decir, sólo para ${T.group.a}.` },
-          sgn(c2), { t: `<span class="coef">${F(Math.abs(c2), 2)}</span>·<span class="var-x">${T.group.v}</span>`, title: `β₂ = ${F(c2, 2)}: diferencia entre grupos <u>cuando ${X.short} = 0</u>`, body: `¡Trampa frecuente! No es "la diferencia entre grupos" en general, sino la diferencia en el punto ${X.short} = 0${xl > 0 ? `, que en estos datos ni siquiera existe (mínimo observado: ${F(xl, 1)})` : ''}. Ver el bloque sobre centrar variables.` },
-          sgn(c3), { t: `<span class="coef">${F(Math.abs(c3), 3)}</span>·<span class="var-x">${X.v}</span>×<span class="var-x">${T.group.v}</span>`, title: `β₃ = ${F(c3, 3)}: la interacción`, body: `Cuánto <b>cambia la pendiente</b> de ${X.short} al pasar de ${T.group.a} a ${T.group.b}. Si β₃ = 0, las rectas son paralelas. Aquí es ${sig(M.pvals[3])}.` },
-          ' + ', { t: '<span class="err">ε</span>', title: 'Error', body: 'Lo no explicado por el modelo.' }], 'eq-big'));
+          { t: `<span class="var-y">${Y.v}</span>`, title: tx('Variable dependiente', 'Dependent variable'), body: Y.name }, ' = ',
+          { t: `<span class="coef">${F(c0, 2)}</span>`, title: `β₀ = ${F(c0, 2)}`, body: tx(`${Y.short} predicho para ${T.group.a}${tx(' con ', ' with ')}${X.short} = 0.`, `Predicted ${Y.short} for ${T.group.a} with ${X.short} = 0.`) },
+          sgn(c1), { t: `<span class="coef">${F(Math.abs(c1), 3)}</span>·<span class="var-x">${X.v}</span>`, title: tx(`β₁ = ${F(c1, 3)}: efecto de ${X.short} <u>en ${T.group.a}</u>`, `β₁ = ${F(c1, 3)}: effect of ${X.short} <u>for ${T.group.a}</u>`), body: tx(`Con interacción, β₁ ya <b>no</b> es "el efecto de ${X.short}" en general: es el efecto cuando ${T.group.v} = 0, es decir, sólo para ${T.group.a}.`, `With an interaction, β₁ is <b>no longer</b> "the effect of ${X.short}" in general: it is the effect when ${T.group.v} = 0, that is, only for ${T.group.a}.`) },
+          sgn(c2), { t: `<span class="coef">${F(Math.abs(c2), 2)}</span>·<span class="var-x">${T.group.v}</span>`, title: tx(`β₂ = ${F(c2, 2)}: diferencia entre grupos <u>cuando ${X.short} = 0</u>`, `β₂ = ${F(c2, 2)}: difference between groups <u>when ${X.short} = 0</u>`), body: tx(`¡Trampa frecuente! No es "la diferencia entre grupos" en general, sino la diferencia en el punto ${X.short} = 0${xl > 0 ? `, que en estos datos ni siquiera existe (mínimo observado: ${F(xl, 1)})` : ''}. Ver el bloque sobre centrar variables.`, `A common trap! It is not "the difference between groups" in general, but the difference at the point ${X.short} = 0${xl > 0 ? `, which does not even exist in these data (observed minimum: ${F(xl, 1)})` : ''}. See the block on centering variables.`) },
+          sgn(c3), { t: `<span class="coef">${F(Math.abs(c3), 3)}</span>·<span class="var-x">${X.v}</span>×<span class="var-x">${T.group.v}</span>`, title: tx(`β₃ = ${F(c3, 3)}: la interacción`, `β₃ = ${F(c3, 3)}: the interaction`), body: tx(`Cuánto <b>cambia la pendiente</b> de ${X.short} al pasar de ${T.group.a}${tx(' a ', ' to ')}${T.group.b}. Si β₃ = 0, las rectas son paralelas. Aquí es ${sig(M.pvals[3])}.`, `How much <b>the slope</b> of ${X.short} <b>changes</b> when moving from ${T.group.a} to ${T.group.b}. If β₃ = 0, the lines are parallel. Here it is ${sig(M.pvals[3])}.`) },
+          ' + ', { t: '<span class="err">ε</span>', title: tx('Error', 'Error'), body: tx('Lo no explicado por el modelo.', 'What the model does not explain.') }], 'eq-big'));
       }
       function drawTbl() {
         tblBox.innerHTML = '';
         const rows = [
-          ['(Intercepto)', 0, `${Y.short} esperado para ${T.group.a} con ${X.short} = 0.`],
-          [X.v, 1, `Pendiente de ${X.short} para <b>${T.group.a}</b> (${T.group.v} = 0).`],
-          [T.group.v, 2, `Diferencia ${T.group.b} − ${T.group.a} <b>cuando ${X.short} = 0</b>.`],
-          [`${X.v}:${T.group.v}`, 3, `Diferencia de pendientes: la pendiente en ${T.group.b} es β₁ + β₃ = ${F(M.beta[1] + M.beta[3], 3)}.`],
+          [tx('(Intercepto)', '(Intercept)'), 0, tx(`${Y.short} esperado para ${T.group.a}${tx(' con ', ' with ')}${X.short} = 0.`, `Expected ${Y.short} for ${T.group.a} with ${X.short} = 0.`)],
+          [X.v, 1, tx(`Pendiente de ${X.short} para <b>${T.group.a}</b> (${T.group.v} = 0).`, `Slope of ${X.short} for <b>${T.group.a}</b> (${T.group.v} = 0).`)],
+          [T.group.v, 2, tx(`Diferencia ${T.group.b} − ${T.group.a} <b>cuando ${X.short} = 0</b>.`, `Difference ${T.group.b} − ${T.group.a} <b>when ${X.short} = 0</b>.`)],
+          [`${X.v}:${T.group.v}`, 3, tx(`Diferencia de pendientes: la pendiente en ${T.group.b} es β₁ + β₃ = ${F(M.beta[1] + M.beta[3], 3)}.`, `Difference in slopes: the slope for ${T.group.b} is β₁ + β₃ = ${F(M.beta[1] + M.beta[3], 3)}.`)],
         ];
         tblBox.appendChild(h('table', { class: 'ctab coef-table' },
-          h('thead', null, h('tr', null, h('th', null, 'Término'), h('th', null, 'Coef.'), h('th', null, 'e.s.'), h('th', null, 'p'), h('th', { class: 'txt' }, 'Se interpreta como…'))),
+          h('thead', null, h('tr', null, h('th', null, tx('Término', 'Term')), h('th', null, tx('Coef.', 'Coef.')), h('th', null, 'e.s.'), h('th', null, 'p'), h('th', { class: 'txt' }, tx('Se interpreta como…', 'Interpreted as…')))),
           h('tbody', null, rows.map(([nm, j, txt]) => h('tr', null, h('th', null, h('code', null, nm)),
-            h('td', { class: 'num strong', tip: { tag: 'Coeficiente', title: F(M.beta[j], 3), body: txt } }, F(M.beta[j], 3)),
+            h('td', { class: 'num strong', tip: { tag: tx('Coeficiente', 'Coefficient'), title: F(M.beta[j], 3), body: txt } }, F(M.beta[j], 3)),
             h('td', { class: 'num' }, F(M.se[j], 3)),
-            h('td', { class: 'num', tip: { tag: 'Valor p', title: Stats.fmtP(M.pvals[j]), body: j === 3 ? (M.pvals[j] < 0.05 ? 'Hay evidencia de que la pendiente difiere entre grupos.' : 'No hay evidencia suficiente de que las pendientes difieran.') : 'Prueba H₀: coeficiente = 0.' } }, Stats.fmtP(M.pvals[j])),
+            h('td', { class: 'num', tip: { tag: tx('Valor p', 'p-value'), title: Stats.fmtP(M.pvals[j]), body: j === 3 ? (M.pvals[j] < 0.05 ? tx('Hay evidencia de que la pendiente difiere entre grupos.', 'There is evidence that the slope differs between groups.') : tx('No hay evidencia suficiente de que las pendientes difieran.', 'There is not enough evidence that the slopes differ.')) : tx('Prueba H₀: coeficiente = 0.', 'Tests H₀: coefficient = 0.') } }, Stats.fmtP(M.pvals[j])),
             h('td', { html: txt }))))));
       }
       function drawSlopes() {
@@ -76,37 +76,37 @@
         const tc = Stats.tInv(0.975, M.df);
         const all = [sA, sB].flatMap((q) => [q.est - tc * q.se, q.est + tc * q.se]).concat([0]);
         const lo = Math.min(...all), hi = Math.max(...all), pad = (hi - lo) * 0.15;
-        const c = chart({ x: [lo - pad, hi + pad], y: [0, 2], h: 150, m: { t: 10, r: 20, b: 40, l: 130 }, yTicks: [], xLabel: `efecto de 1 unidad de ${X.short} sobre ${Y.short}` });
-        c.plot.appendChild(s('line', { class: 'mean-line thin', x1: c.X(0), x2: c.X(0), y1: c.m.t, y2: c.Y(0), tip: { tag: 'Referencia', title: 'Efecto = 0', body: 'Si el intervalo de un grupo cruza esta línea, en ese grupo el efecto no es significativo.' } }));
+        const c = chart({ x: [lo - pad, hi + pad], y: [0, 2], h: 150, m: { t: 10, r: 20, b: 40, l: 130 }, yTicks: [], xLabel: tx(`efecto de 1 unidad de ${X.short} sobre ${Y.short}`, `effect of 1 unit of ${X.short} on ${Y.short}`) });
+        c.plot.appendChild(s('line', { class: 'mean-line thin', x1: c.X(0), x2: c.X(0), y1: c.m.t, y2: c.Y(0), tip: { tag: tx('Referencia', 'Reference'), title: tx('Efecto = 0', 'Effect = 0'), body: tx('Si el intervalo de un grupo cruza esta línea, en ese grupo el efecto no es significativo.', 'If the interval for a group crosses this line, the effect is not significant in that group.') } }));
         [[sA, T.group.a, 'ga', 1.4], [sB, T.group.b, 'gb', 0.6]].forEach(([q, name, cls, yy]) => {
           const p = 2 * (1 - Stats.tCdf(Math.abs(q.est / q.se), M.df));
           c.plot.appendChild(s('text', { x: 122, y: c.Y(yy) + 4, 'text-anchor': 'end', class: 'bar-label' }, name));
           c.plot.appendChild(s('line', { class: 'ci-line', x1: c.X(q.est - tc * q.se), x2: c.X(q.est + tc * q.se), y1: c.Y(yy), y2: c.Y(yy) }));
-          c.plot.appendChild(s('circle', { class: 'pt ' + cls, cx: c.X(q.est), cy: c.Y(yy), r: 8, tip: { tag: 'Pendiente simple', title: `${name}: ${F(q.est, 3)} (IC 95%: ${F(q.est - tc * q.se, 3)} a ${F(q.est + tc * q.se, 3)})`, body: `Efecto de ${X.short} dentro de ${name}: ${sig(p)}. ${name === T.group.b ? 'Su error estándar combina las varianzas de β₁ y β₃ y su covarianza.' : ''}` } }));
+          c.plot.appendChild(s('circle', { class: 'pt ' + cls, cx: c.X(q.est), cy: c.Y(yy), r: 8, tip: { tag: tx('Pendiente simple', 'Simple slope'), title: `${name}: ${F(q.est, 3)} (IC 95%: ${F(q.est - tc * q.se, 3)}${tx(' a ', ' to ')}${F(q.est + tc * q.se, 3)})`, body: tx(`Efecto de ${X.short} dentro de ${name}: ${sig(p)}. ${name === T.group.b ? 'Su error estándar combina las varianzas de β₁ y β₃ y su covarianza.' : ''}`, `Effect of ${X.short} within ${name}: ${sig(p)}. ${name === T.group.b ? 'Its standard error combines the variances of β₁ and β₃ and their covariance.' : ''}`) } }));
         });
         slopeBox.appendChild(c.svg);
       }
       function all() { refit(); drawPlot(); drawEq(); drawTbl(); drawSlopes(); }
       refit();
 
-      const modelSeg = h('div', { class: 'seg' }, [[false, 'Sin interacción (paralelas)'], [true, 'Con interacción']].map(([v, lbl]) => {
+      const modelSeg = h('div', { class: 'seg' }, [[false, tx('Sin interacción (paralelas)', 'No interaction (parallel)')], [true, tx('Con interacción', 'With interaction')]].map(([v, lbl]) => {
         const b = h('button', { type: 'button', class: v === withInt ? 'on' : '', onclick: () => { withInt = v; modelSeg.querySelectorAll('button').forEach((x2) => x2.classList.toggle('on', x2 === b)); drawPlot(); } }, lbl);
         return b;
       }));
-      el.appendChild(dcard(1, `¿El efecto de ${X.short} es igual en ${T.group.a} y ${T.group.b}?`,
-        lead(`Datos simulados de ${base.length} ${T.pop.units}. Mueve cuánto difiere <b>realmente</b> el efecto entre grupos y compara un modelo que obliga a rectas paralelas con uno que permite pendientes distintas.`),
+      el.appendChild(dcard(1, tx(`¿El efecto de ${X.short} es igual en ${T.group.a} y ${T.group.b}?`, `Is the effect of ${X.short} the same for ${T.group.a} and ${T.group.b}?`),
+        lead(tx(`Datos simulados de ${base.length} ${T.pop.units}. Mueve cuánto difiere <b>realmente</b> el efecto entre grupos y compara un modelo que obliga a rectas paralelas con uno que permite pendientes distintas.`, `Simulated data for ${base.length} ${T.pop.units}. Move how much the effect <b>really</b> differs between groups and compare a model that forces parallel lines with one that allows different slopes.`)),
         h('div', { class: 'controls' }, modelSeg,
-          slider({ label: `Efecto de ${X.short} en ${T.group.b}, relativo a ${T.group.a}`, min: -1.5, max: 1.5, step: 0.1, value: k, fmt: (v) => Math.abs(v) < 1e-9 ? 'igual' : (v > 0 ? '+' : '−') + F(Math.abs(v) * 100, 0) + '%', onInput: (v) => { k = v; all(); } })),
+          slider({ label: tx(`Efecto de ${X.short} en ${T.group.b}, relativo a ${T.group.a}`, `Effect of ${X.short} for ${T.group.b}, relative to ${T.group.a}`), min: -1.5, max: 1.5, step: 0.1, value: k, fmt: (v) => Math.abs(v) < 1e-9 ? 'igual' : (v > 0 ? '+' : '−') + F(Math.abs(v) * 100, 0) + '%', onInput: (v) => { k = v; all(); } })),
         plotBox, h('div', { class: 'legend' }, h('span', { class: 'lg ga' }, T.group.a), h('span', { class: 'lg gb' }, T.group.b)),
-        callout('tip', 'Cuando las rectas <b>no son paralelas</b>, decimos que el grupo <b>modera</b> el efecto de la variable. "Interacción" y "moderación" son lo mismo dicho desde la estadística y desde la teoría.')));
+        callout('tip', tx('Cuando las rectas <b>no son paralelas</b>, decimos que el grupo <b>modera</b> el efecto de la variable. "Interacción" y "moderación" son lo mismo dicho desde la estadística y desde la teoría.', 'When the lines are <b>not parallel</b>, we say the group <b>moderates</b> the effect of the variable. "Interaction" and "moderation" are the same thing, said from the statistical and the theoretical side.'))));
 
-      el.appendChild(dcard(1, 'Leer los coeficientes de un modelo con interacción',
-        lead('El término de interacción es el producto de las dos variables. Al incluirlo, <b>cambia el significado</b> de los demás coeficientes. Pasa el mouse sobre cada uno.'),
+      el.appendChild(dcard(1, tx('Leer los coeficientes de un modelo con interacción', 'Reading the coefficients of a model with an interaction'),
+        lead(tx('El término de interacción es el producto de las dos variables. Al incluirlo, <b>cambia el significado</b> de los demás coeficientes. Pasa el mouse sobre cada uno.', 'The interaction term is the product of the two variables. Including it <b>changes the meaning</b> of the other coefficients. Hover over each one.')),
         eqBox, h('div', { class: 'table-wrap' }, tblBox),
-        callout('warn', `<b>Regla de oro:</b> con una interacción X×D, β₁ es el efecto de X <b>sólo cuando D = 0</b>, y β₂ es la diferencia entre grupos <b>sólo cuando X = 0</b>. Ya no son efectos "generales".`)));
+        callout('warn', tx(`<b>Regla de oro:</b> con una interacción X×D, β₁ es el efecto de X <b>sólo cuando D = 0</b>, y β₂ es la diferencia entre grupos <b>sólo cuando X = 0</b>. Ya no son efectos "generales".`, `<b>Golden rule:</b> with an X×D interaction, β₁ is the effect of X <b>only when D = 0</b>, and β₂ is the difference between groups <b>only when X = 0</b>. They are no longer "general" effects.`))));
 
-      el.appendChild(dcard(1, 'Pendientes simples: el efecto dentro de cada grupo',
-        lead(`La forma más clara de reportar una interacción: el efecto de ${X.short} calculado <b>por separado</b> en cada grupo, con su intervalo de confianza.`),
+      el.appendChild(dcard(1, tx('Pendientes simples: el efecto dentro de cada grupo', 'Simple slopes: the effect within each group'),
+        lead(tx(`La forma más clara de reportar una interacción: el efecto de ${X.short} calculado <b>por separado</b> en cada grupo, con su intervalo de confianza.`, `The clearest way to report an interaction: the effect of ${X.short} calculated <b>separately</b> in each group, with its confidence interval.`)),
         slopeBox));
 
       // ---- Centrar ----
@@ -116,14 +116,14 @@
         cenBox.innerHTML = '';
         const C = fit(y, cval), A0 = fit(y, 0);
         cenBox.appendChild(h('div', { class: 'stats-row' },
-          App.stat(`β₂ con ${X.short} sin centrar`, F(A0.beta[2], 2), { tag: 'Sin centrar', title: `Diferencia entre grupos en ${X.short} = 0`, body: `${xl > 0 ? 'Un punto fuera del rango de los datos: una extrapolación.' : 'El valor 0 está dentro del rango observado.'}` }),
-          App.stat(`β₂ centrando en ${F(cval, 1)}`, F(C.beta[2], 2), { tag: 'Centrado', title: `Diferencia entre grupos en ${X.short} = ${F(cval, 1)}`, body: `Ahora β₂ responde: "¿cuánto difieren ${T.group.a} y ${T.group.b} para alguien con ${X.short} = ${F(cval, 1)}?" (${sig(C.pvals[2])}).` }),
-          App.stat('β₃ (interacción)', F(C.beta[3], 3), { tag: 'No cambia', title: 'La interacción es la misma', body: 'Centrar sólo cambia dónde se evalúan los efectos "principales". La interacción, el ajuste (R²) y las predicciones no cambian.' }),
-          App.stat('R²', F(C.r2, 3), { tag: 'No cambia', title: 'Mismo modelo', body: 'Centrar es reparametrizar: es el mismo modelo, expresado de otra forma.' })));
+          App.stat(tx(`β₂ con ${X.short} sin centrar`, `β₂ with uncentered ${X.short}`), F(A0.beta[2], 2), { tag: tx('Sin centrar', 'Uncentered'), title: tx(`Diferencia entre grupos en ${X.short} = 0`, `Difference between groups at ${X.short} = 0`), body: `${xl > 0 ? tx('Un punto fuera del rango de los datos: una extrapolación.', 'A point outside the range of the data: an extrapolation.') : tx('El valor 0 está dentro del rango observado.', 'The value 0 is within the observed range.')}` }),
+          App.stat(tx(`β₂ centrando en ${F(cval, 1)}`, `β₂ centering at ${F(cval, 1)}`), F(C.beta[2], 2), { tag: tx('Centrado', 'Centered'), title: tx(`Diferencia entre grupos en ${X.short} = ${F(cval, 1)}`, `Difference between groups at ${X.short} = ${F(cval, 1)}`), body: tx(`Ahora β₂ responde: "¿cuánto difieren ${T.group.a} y ${T.group.b} para alguien con ${X.short} = ${F(cval, 1)}?" (${sig(C.pvals[2])}).`, `Now β₂ answers: "how much do ${T.group.a} and ${T.group.b} differ for someone with ${X.short} = ${F(cval, 1)}?" (${sig(C.pvals[2])}).`) }),
+          App.stat(tx('β₃ (interacción)', 'β₃ (interaction)'), F(C.beta[3], 3), { tag: 'No cambia', title: tx('La interacción es la misma', 'The interaction is the same'), body: tx('Centrar sólo cambia dónde se evalúan los efectos "principales". La interacción, el ajuste (R²) y las predicciones no cambian.', 'Centering only changes where the "main" effects are evaluated. The interaction, the fit (R²) and the predictions do not change.') }),
+          App.stat('R²', F(C.r2, 3), { tag: 'No cambia', title: tx('Mismo modelo', 'Same model'), body: tx('Centrar es reparametrizar: es el mismo modelo, expresado de otra forma.', 'Centering is reparameterizing: it is the same model, expressed differently.') })));
       }
-      el.appendChild(dcard(2, 'Centrar variables: que β₂ tenga sentido',
-        lead(`Si restamos un valor de referencia a ${X.short} (por ejemplo, su media), β₂ pasa a ser la diferencia entre grupos <b>en ese valor</b>. Mueve el punto de centrado.`),
-        h('div', { class: 'controls' }, slider({ label: `Centrar ${X.short} en`, min: Math.floor(xl), max: Math.ceil(xh), step: 0.5, value: cval, fmt: (v) => F(v, 1), onInput: (v) => { cval = v; drawCen(); } })),
+      el.appendChild(dcard(2, tx('Centrar variables: que β₂ tenga sentido', 'Centering variables: making β₂ meaningful'),
+        lead(tx(`Si restamos un valor de referencia a ${X.short} (por ejemplo, su media), β₂ pasa a ser la diferencia entre grupos <b>en ese valor</b>. Mueve el punto de centrado.`, `If we subtract a reference value from ${X.short} (for example, its mean), β₂ becomes the difference between groups <b>at that value</b>. Move the centering point.`)),
+        h('div', { class: 'controls' }, slider({ label: tx(`Centrar ${X.short} en`, `Center ${X.short} at`), min: Math.floor(xl), max: Math.ceil(xh), step: 0.5, value: cval, fmt: (v) => F(v, 1), onInput: (v) => { cval = v; drawCen(); } })),
         cenBox));
 
       // ---- Continua × continua ----
@@ -138,43 +138,43 @@
         const ylo = Math.min(...yc), yhi = Math.max(...yc);
         const c = chart({ x: [xl, xh], y: [ylo, yhi], h: 320, xLabel: `${X.name} (${X.unit})`, yLabel: `${Y.short} (${Y.unit})` });
         x.forEach((xi, i) => c.plot.appendChild(s('circle', { class: 'pt faint ga', cx: c.X(xi), cy: c.Y(yc[i]), r: 2.6, style: { fill: '#b9b2a6' } })));
-        [[-1, 'zlo', 'bajo'], [0, 'zmid', 'promedio'], [1, 'zhi', 'alto']].forEach(([m, cls, word]) => {
+        [[-1, 'zlo', tx('bajo', 'low')], [0, 'zmid', tx('promedio', 'average')], [1, 'zhi', tx('alto', 'high')]].forEach(([m, cls, word]) => {
           const zv = m * Z.sd, slope = MC.beta[1] + MC.beta[3] * zv, a = MC.beta[0] + MC.beta[2] * zv;
           c.plot.appendChild(s('line', { class: 'zline ' + cls, x1: c.X(xl), x2: c.X(xh), y1: c.Y(a + slope * (xl - X.mean)), y2: c.Y(a + slope * (xh - X.mean)),
-            tip: { tag: 'Pendiente simple', title: `${Z.short} ${word} (${F(Z.mean + zv, 1)}): pendiente = ${F(slope, 3)}`, body: `Efecto de ${X.short} para personas con ${Z.short} ${m === 0 ? 'en su media' : m < 0 ? '1 DE bajo la media' : '1 DE sobre la media'}. Es la convención habitual para graficar interacciones entre variables continuas.` } }));
+            tip: { tag: tx('Pendiente simple', 'Simple slope'), title: `${Z.short} ${word} (${F(Z.mean + zv, 1)}): ${tx('pendiente', 'slope')} = ${F(slope, 3)}`, body: tx(`Efecto de ${X.short} para personas con ${Z.short} ${m === 0 ? 'en su media' : m < 0 ? '1 DE bajo la media' : '1 DE sobre la media'}. Es la convención habitual para graficar interacciones entre variables continuas.`, `Effect of ${X.short} for people with ${Z.short} ${m === 0 ? 'at its mean' : m < 0 ? '1 SD below the mean' : '1 SD above the mean'}. It is the usual convention for plotting interactions between continuous variables.`) } }));
         });
         ccBox.appendChild(c.svg);
-        ccBox.appendChild(h('div', { class: 'legend' }, h('span', { class: 'lg zlo' }, `${Z.short} baja (−1 DE)`), h('span', { class: 'lg zmid' }, `${Z.short} media`), h('span', { class: 'lg zhi' }, `${Z.short} alta (+1 DE)`)));
+        ccBox.appendChild(h('div', { class: 'legend' }, h('span', { class: 'lg zlo' }, tx(`${Z.short} baja (−1 DE)`, `low ${Z.short} (−1 SD)`)), h('span', { class: 'lg zmid' }, tx(`${Z.short} media`, `average ${Z.short}`)), h('span', { class: 'lg zhi' }, tx(`${Z.short} alta (+1 DE)`, `high ${Z.short} (+1 SD)`))));
         ccBox.appendChild(h('div', { class: 'stats-row' },
-          App.stat('Interacción β₃', F(MC.beta[3], 4), { tag: 'Continua × continua', title: `β₃ = ${F(MC.beta[3], 4)}`, body: `Por cada unidad adicional de ${Z.short}, la pendiente de ${X.short} cambia en ${F(MC.beta[3], 4)}. ${sig(MC.pvals[3])}.` }),
-          App.stat(`Pendiente de ${X.short} en la media`, F(MC.beta[1], 3), { tag: 'Con variables centradas', title: 'β₁', body: `Como centramos ambas variables, β₁ es el efecto de ${X.short} para alguien con ${Z.short} promedio.` })));
+          App.stat(tx('Interacción β₃', 'Interaction β₃'), F(MC.beta[3], 4), { tag: tx('Continua × continua', 'Continuous × continuous'), title: `β₃ = ${F(MC.beta[3], 4)}`, body: tx(`Por cada unidad adicional de ${Z.short}, la pendiente de ${X.short} cambia en ${F(MC.beta[3], 4)}. ${sig(MC.pvals[3])}.`, `For each additional unit of ${Z.short}, the slope of ${X.short} changes by ${F(MC.beta[3], 4)}. ${sig(MC.pvals[3])}.`) }),
+          App.stat(tx(`Pendiente de ${X.short} en la media`, `Slope of ${X.short} at the mean`), F(MC.beta[1], 3), { tag: tx('Con variables centradas', 'With centered variables'), title: 'β₁', body: tx(`Como centramos ambas variables, β₁ es el efecto de ${X.short} para alguien con ${Z.short} promedio.`, `Since we centered both variables, β₁ is the effect of ${X.short} for someone with average ${Z.short}.`) })));
       }
-      el.appendChild(dcard(2, 'Interacción entre dos variables continuas',
-        lead(`La lógica es la misma con dos variables numéricas: el efecto de ${X.short} puede depender del nivel de <b>${Z.name}</b>. Como no hay "grupos", se grafica el efecto en tres valores de referencia.`),
-        h('div', { class: 'controls' }, slider({ label: `Cuánto modera ${Z.short}`, min: -1, max: 1, step: 0.1, value: kc, fmt: (v) => F(v, 1), onInput: (v) => { kc = v; drawCC(); } })),
+      el.appendChild(dcard(2, tx('Interacción entre dos variables continuas', 'Interaction between two continuous variables'),
+        lead(tx(`La lógica es la misma con dos variables numéricas: el efecto de ${X.short} puede depender del nivel de <b>${Z.name}</b>. Como no hay "grupos", se grafica el efecto en tres valores de referencia.`, `The logic is the same with two numeric variables: the effect of ${X.short} can depend on the level of <b>${Z.name}</b>. Since there are no "groups", the effect is plotted at three reference values.`)),
+        h('div', { class: 'controls' }, slider({ label: tx(`Cuánto modera ${Z.short}`, `How much ${Z.short} moderates`), min: -1, max: 1, step: 0.1, value: kc, fmt: (v) => F(v, 1), onInput: (v) => { kc = v; drawCC(); } })),
         ccBox));
 
-      el.appendChild(dcard(3, 'Detalle técnico y software',
-        h('div', { class: 'f-caption' }, `Error estándar de la pendiente en ${T.group.b}`),
+      el.appendChild(dcard(3, tx('Detalle técnico y software', 'Technical details and software'),
+        h('div', { class: 'f-caption' }, tx(`Error estándar de la pendiente en ${T.group.b}`, `Standard error of the slope for ${T.group.b}`)),
         formula([
-          { t: 'Var(β<sub>1</sub> + β<sub>3</sub>)', title: 'Varianza de una suma de coeficientes', body: 'La pendiente de un grupo que no es el de referencia es una suma de coeficientes.' }, ' = ',
-          { t: 'Var(β<sub>1</sub>)', title: 'Varianza de β₁', body: 'Su error estándar al cuadrado.' }, ' + ',
-          { t: 'Var(β<sub>3</sub>)', title: 'Varianza de β₃', body: 'Ídem.' }, ' + ',
-          { t: '2·Cov(β<sub>1</sub>, β<sub>3</sub>)', title: 'Covarianza', body: 'Suele ser negativa y grande: por eso no basta con mirar los errores estándar de la tabla para saber si el efecto en un grupo es significativo.' }]),
+          { t: tx('Var(β<sub>1</sub> + β<sub>3</sub>)', 'Var(β<sub>1</sub> + β<sub>3</sub>)'), title: tx('Varianza de una suma de coeficientes', 'Variance of a sum of coefficients'), body: tx('La pendiente de un grupo que no es el de referencia es una suma de coeficientes.', 'The slope of a group other than the reference is a sum of coefficients.') }, ' = ',
+          { t: tx('Var(β<sub>1</sub>)', 'Var(β<sub>1</sub>)'), title: tx('Varianza de β₁', 'Variance of β₁'), body: tx('Su error estándar al cuadrado.', 'Its standard error squared.') }, ' + ',
+          { t: tx('Var(β<sub>3</sub>)', 'Var(β<sub>3</sub>)'), title: tx('Varianza de β₃', 'Variance of β₃'), body: tx('Ídem.', 'Same.') }, ' + ',
+          { t: '2·Cov(β<sub>1</sub>, β<sub>3</sub>)', title: tx('Covarianza', 'Covariance'), body: tx('Suele ser negativa y grande: por eso no basta con mirar los errores estándar de la tabla para saber si el efecto en un grupo es significativo.', 'It is usually negative and large: that is why looking at the standard errors in the table is not enough to know whether the effect in a group is significant.') }]),
         h('div', { class: 'code-pair' },
-          h('div', null, h('div', { class: 'f-caption' }, 'R'), h('pre', { class: 'code' }, `m <- lm(${Y.v} ~ ${X.v} * ${T.group.v}, data = encuesta)\n# ${X.v} * ${T.group.v} = ${X.v} + ${T.group.v} + ${X.v}:${T.group.v}\nlibrary(marginaleffects)\nslopes(m, variables = "${X.v}", by = "${T.group.v}")`)),
-          h('div', null, h('div', { class: 'f-caption' }, 'Stata'), h('pre', { class: 'code' }, `reg ${Y.v} c.${X.v}##i.${T.group.v}\nmargins ${T.group.v}, dydx(${X.v})   // pendientes simples\nmarginsplot`))),
-        callout('note', 'Incluye siempre los términos principales (X y D) junto a la interacción. Un modelo con X×D pero sin X o sin D impone restricciones que casi nunca tienen sentido teórico.')));
+          h('div', null, h('div', { class: 'f-caption' }, 'R'), h('pre', { class: 'code' }, tx(`m <- lm(${Y.v} ~ ${X.v} * ${T.group.v}, data = encuesta)\n# ${X.v} * ${T.group.v} = ${X.v} + ${T.group.v} + ${X.v}:${T.group.v}\nlibrary(marginaleffects)\nslopes(m, variables = "${X.v}", by = "${T.group.v}")`, `m <- lm(${Y.v} ~ ${X.v} * ${T.group.v}, data = survey)\n# ${X.v} * ${T.group.v} = ${X.v} + ${T.group.v} + ${X.v}:${T.group.v}\nlibrary(marginaleffects)\nslopes(m, variables = "${X.v}", by = "${T.group.v}")`))),
+          h('div', null, h('div', { class: 'f-caption' }, tx('Stata', 'Stata')), h('pre', { class: 'code' }, tx(`reg ${Y.v} c.${X.v}##i.${T.group.v}\nmargins ${T.group.v}, dydx(${X.v})   // pendientes simples\nmarginsplot`, `reg ${Y.v} c.${X.v}##i.${T.group.v}\nmargins ${T.group.v}, dydx(${X.v})   // simple slopes\nmarginsplot`)))),
+        callout('note', tx('Incluye siempre los términos principales (X y D) junto a la interacción. Un modelo con X×D pero sin X o sin D impone restricciones que casi nunca tienen sentido teórico.', 'Always include the main terms (X and D) along with the interaction. A model with X×D but without X or without D imposes restrictions that almost never make theoretical sense.'))));
 
       all(); drawCen(); drawCC();
 
       el.appendChild(exercise({
-        question: `En el modelo <code>${Y.v} ~ ${X.v} * ${T.group.v}</code>, el coeficiente de <b>${T.group.v}</b> es significativo. ¿Qué significa?`,
+        question: tx(`En el modelo <code>${Y.v} ~ ${X.v} * ${T.group.v}</code>, el coeficiente de <b>${T.group.v}</b> es significativo. ¿Qué significa?`, `In the model <code>${Y.v} ~ ${X.v} * ${T.group.v}</code>, the coefficient of <b>${T.group.v}</b> is significant. What does it mean?`),
         options: shuffle([
-          { text: `Que ${T.group.a} y ${T.group.b} difieren en ${Y.short} cuando ${X.short} = 0.`, correct: true, why: 'Con interacción, el coeficiente de la dummy es la diferencia entre grupos en el punto donde X vale 0. Por eso conviene centrar X.' },
-          { text: `Que ${T.group.a} y ${T.group.b} difieren en ${Y.short} en promedio.`, why: 'Eso sería cierto en un modelo <b>sin</b> interacción. Aquí depende del valor de X.' },
-          { text: `Que el efecto de ${X.short} es distinto entre los grupos.`, why: `Eso lo indica el coeficiente de la interacción (${X.v}:${T.group.v}), no el de la dummy.` },
-          { text: `Que ${X.short} no tiene efecto en ${T.group.b}.`, why: 'El coeficiente de la dummy no dice nada sobre pendientes.' },
+          { text: tx(`Que ${T.group.a} y ${T.group.b} difieren en ${Y.short} cuando ${X.short} = 0.`, `That ${T.group.a} and ${T.group.b} differ in ${Y.short} when ${X.short} = 0.`), correct: true, why: tx('Con interacción, el coeficiente de la dummy es la diferencia entre grupos en el punto donde X vale 0. Por eso conviene centrar X.', 'With an interaction, the dummy coefficient is the difference between groups at the point where X equals 0. That is why it helps to center X.') },
+          { text: tx(`Que ${T.group.a} y ${T.group.b} difieren en ${Y.short} en promedio.`, `That ${T.group.a} and ${T.group.b} differ in ${Y.short} on average.`), why: tx('Eso sería cierto en un modelo <b>sin</b> interacción. Aquí depende del valor de X.', 'That would be true in a model <b>without</b> an interaction. Here it depends on the value of X.') },
+          { text: tx(`Que el efecto de ${X.short} es distinto entre los grupos.`, `That the effect of ${X.short} is different between the groups.`), why: tx(`Eso lo indica el coeficiente de la interacción (${X.v}:${T.group.v}), no el de la dummy.`, `That is indicated by the interaction coefficient (${X.v}:${T.group.v}), not by the dummy's.`) },
+          { text: tx(`Que ${X.short} no tiene efecto en ${T.group.b}.`, `That ${X.short} has no effect for ${T.group.b}.`), why: tx('El coeficiente de la dummy no dice nada sobre pendientes.', 'The dummy coefficient says nothing about slopes.') },
         ], 81),
       }));
     },

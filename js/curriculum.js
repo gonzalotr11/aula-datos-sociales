@@ -11,37 +11,37 @@
   'use strict';
 
   const LEVELS = [
-    { n: 1, name: 'Fundamentos', short: 'Fundamentos', desc: 'Las ideas sobre las que se apoya todo lo demás: cómo se distribuyen los datos, qué es una muestra y qué es una probabilidad.' },
-    { n: 2, name: 'Inferencia y pruebas básicas', short: 'Inferencia', desc: 'Cómo decidir si una diferencia o una relación observada en la muestra existe también en la población.' },
-    { n: 3, name: 'Regresión lineal', short: 'Regresión', desc: 'Modelos para explicar una variable numérica a partir de una o varias variables, controlando por otras.' },
-    { n: 4, name: 'Datos categóricos', short: 'Categóricos', desc: 'Modelos para resultados sí/no o con categorías: odds, regresión logística y extensiones.' },
-    { n: 5, name: 'Modelos multinivel', short: 'Multinivel', desc: 'Datos agrupados (personas en escuelas, barrios, países): separar la variación individual de la variación entre grupos.' },
+    { n: 1, name: tx('Fundamentos', 'Foundations'), short: tx('Fundamentos', 'Foundations'), desc: tx('Las ideas sobre las que se apoya todo lo demás: cómo se distribuyen los datos, qué es una muestra y qué es una probabilidad.', 'The ideas everything else rests on: how data are distributed, what a sample is and what a probability is.') },
+    { n: 2, name: tx('Inferencia y pruebas básicas', 'Inference and basic tests'), short: tx('Inferencia', 'Inference'), desc: tx('Cómo decidir si una diferencia o una relación observada en la muestra existe también en la población.', 'How to decide whether a difference or relationship observed in the sample also exists in the population.') },
+    { n: 3, name: tx('Regresión lineal', 'Linear regression'), short: tx('Regresión', 'Regression'), desc: tx('Modelos para explicar una variable numérica a partir de una o varias variables, controlando por otras.', 'Models that explain a numeric variable from one or more variables while controlling for others.') },
+    { n: 4, name: tx('Datos categóricos', 'Categorical data'), short: tx('Categóricos', 'Categorical'), desc: tx('Modelos para resultados sí/no o con categorías: odds, regresión logística y extensiones.', 'Models for yes/no or categorical outcomes: odds, logistic regression and extensions.') },
+    { n: 5, name: tx('Modelos multinivel', 'Multilevel models'), short: tx('Multinivel', 'Multilevel'), desc: tx('Datos agrupados (personas en escuelas, barrios, países): separar la variación individual de la variación entre grupos.', 'Grouped data (people in schools, neighborhoods, countries): separating individual variation from variation between groups.') },
   ];
 
   const NODES = [
     // Nivel 1
-    { id: 'distribuciones', level: 1, title: 'Distribuciones', req: [], status: 'ready', summary: 'Histogramas, media, desviación estándar, la curva normal y el puntaje z.' },
-    { id: 'muestreo', level: 1, title: 'Población y muestra', req: ['distribuciones'], status: 'ready', summary: 'Parámetros vs. estadísticos, distribución muestral, error estándar.' },
-    { id: 'proporciones', level: 1, title: 'Probabilidades y proporciones', req: ['muestreo'], status: 'ready', summary: 'Probabilidad conjunta, marginal y condicional; intervalo para una proporción.' },
+    { id: 'distribuciones', level: 1, title: tx('Distribuciones', 'Distributions'), req: [], status: 'ready', summary: tx('Histogramas, media, desviación estándar, la curva normal y el puntaje z.', 'Histograms, mean, standard deviation, the normal curve and the z-score.') },
+    { id: 'muestreo', level: 1, title: tx('Población y muestra', 'Population and sample'), req: ['distribuciones'], status: 'ready', summary: tx('Parámetros vs. estadísticos, distribución muestral, error estándar.', 'Parameters vs. statistics, sampling distribution, standard error.') },
+    { id: 'proporciones', level: 1, title: tx('Probabilidades y proporciones', 'Probabilities and proportions'), req: ['muestreo'], status: 'ready', summary: tx('Probabilidad conjunta, marginal y condicional; intervalo para una proporción.', 'Joint, marginal and conditional probability; confidence interval for a proportion.') },
     // Nivel 2
-    { id: 'logica', level: 2, title: 'Lógica de las pruebas de hipótesis', req: ['muestreo'], status: 'ready', summary: 'H₀ y H₁, valor p, nivel de significancia, errores tipo I y II, potencia.' },
-    { id: 'ttest', level: 2, title: 't de Student', req: ['logica'], status: 'ready', summary: 'Comparar las medias de dos grupos.' },
-    { id: 'chi', level: 2, title: 'Chi cuadrado (χ²)', req: ['logica', 'proporciones'], status: 'ready', summary: 'Asociación entre dos variables categóricas.' },
-    { id: 'correlacion', level: 2, title: 'Correlación', req: ['logica'], status: 'ready', summary: 'Fuerza y dirección de la relación lineal entre dos variables numéricas.' },
-    { id: 'anova', level: 2, title: 'ANOVA', req: ['ttest'], status: 'ready', summary: 'Comparar medias de tres o más grupos.' },
+    { id: 'logica', level: 2, title: tx('Lógica de las pruebas de hipótesis', 'The logic of hypothesis testing'), req: ['muestreo'], status: 'ready', summary: tx('H₀ y H₁, valor p, nivel de significancia, errores tipo I y II, potencia.', 'H₀ and H₁, p-value, significance level, type I and II errors, power.') },
+    { id: 'ttest', level: 2, title: tx('t de Student', "Student's t-test"), req: ['logica'], status: 'ready', summary: tx('Comparar las medias de dos grupos.', 'Comparing the means of two groups.') },
+    { id: 'chi', level: 2, title: tx('Chi cuadrado (χ²)', 'Chi-square (χ²)'), req: ['logica', 'proporciones'], status: 'ready', summary: tx('Asociación entre dos variables categóricas.', 'Association between two categorical variables.') },
+    { id: 'correlacion', level: 2, title: tx('Correlación', 'Correlation'), req: ['logica'], status: 'ready', summary: tx('Fuerza y dirección de la relación lineal entre dos variables numéricas.', 'Strength and direction of the linear relationship between two numeric variables.') },
+    { id: 'anova', level: 2, title: 'ANOVA', req: ['ttest'], status: 'ready', summary: tx('Comparar medias de tres o más grupos.', 'Comparing the means of three or more groups.') },
     // Nivel 3
-    { id: 'regsimple', level: 3, title: 'Regresión lineal simple', req: ['correlacion'], status: 'ready', summary: 'La recta de mínimos cuadrados: pendiente, intercepto y residuos.' },
-    { id: 'regresion', level: 3, title: 'Regresión lineal múltiple', req: ['regsimple', 'ttest'], status: 'ready', summary: 'Varios predictores, variables dicotómicas y la idea de "controlar".' },
-    { id: 'supuestos', level: 3, title: 'Supuestos y diagnóstico', req: ['regresion'], status: 'ready', summary: 'Linealidad, homocedasticidad, normalidad de residuos, multicolinealidad.' },
-    { id: 'interacciones', level: 3, title: 'Interacciones', req: ['regresion'], status: 'ready', summary: 'Cuando el efecto de una variable depende de otra.' },
+    { id: 'regsimple', level: 3, title: tx('Regresión lineal simple', 'Simple linear regression'), req: ['correlacion'], status: 'ready', summary: tx('La recta de mínimos cuadrados: pendiente, intercepto y residuos.', 'The least squares line: slope, intercept and residuals.') },
+    { id: 'regresion', level: 3, title: tx('Regresión lineal múltiple', 'Multiple linear regression'), req: ['regsimple', 'ttest'], status: 'ready', summary: tx('Varios predictores, variables dicotómicas y la idea de "controlar".', 'Several predictors, dummy variables and the idea of "controlling".') },
+    { id: 'supuestos', level: 3, title: tx('Supuestos y diagnóstico', 'Assumptions and diagnostics'), req: ['regresion'], status: 'ready', summary: tx('Linealidad, homocedasticidad, normalidad de residuos, multicolinealidad.', 'Linearity, homoscedasticity, normality of residuals, multicollinearity.') },
+    { id: 'interacciones', level: 3, title: tx('Interacciones', 'Interactions'), req: ['regresion'], status: 'ready', summary: tx('Cuando el efecto de una variable depende de otra.', 'When the effect of one variable depends on another.') },
     // Nivel 4
-    { id: 'logit', level: 4, title: 'Regresión logística', req: ['regresion', 'proporciones'], status: 'ready', summary: 'Resultados sí/no: probabilidad, odds, log-odds y razones de odds.' },
-    { id: 'efectosmarg', level: 4, title: 'Probabilidades predichas y efectos marginales', req: ['logit'], status: 'ready', summary: 'Traducir coeficientes logit a cambios en probabilidad.' },
-    { id: 'multinomial', level: 4, title: 'Logit multinomial y ordinal', req: ['logit'], status: 'ready', summary: 'Resultados con más de dos categorías, con o sin orden.' },
+    { id: 'logit', level: 4, title: tx('Regresión logística', 'Logistic regression'), req: ['regresion', 'proporciones'], status: 'ready', summary: tx('Resultados sí/no: probabilidad, odds, log-odds y razones de odds.', 'Yes/no outcomes: probability, odds, log-odds and odds ratios.') },
+    { id: 'efectosmarg', level: 4, title: tx('Probabilidades predichas y efectos marginales', 'Predicted probabilities and marginal effects'), req: ['logit'], status: 'ready', summary: tx('Traducir coeficientes logit a cambios en probabilidad.', 'Translating logit coefficients into changes in probability.') },
+    { id: 'multinomial', level: 4, title: tx('Logit multinomial y ordinal', 'Multinomial and ordinal logit'), req: ['logit'], status: 'ready', summary: tx('Resultados con más de dos categorías, con o sin orden.', 'Outcomes with more than two categories, ordered or unordered.') },
     // Nivel 5
-    { id: 'multinivel', level: 5, title: 'Introducción a modelos multinivel', req: ['regresion'], status: 'ready', summary: 'Datos agrupados, intercepto aleatorio, correlación intraclase y "pooling parcial".' },
-    { id: 'pendientes', level: 5, title: 'Pendientes aleatorias', req: ['multinivel', 'interacciones'], status: 'ready', summary: 'Cuando el efecto de un predictor varía entre grupos.' },
-    { id: 'logitmulti', level: 5, title: 'Logit multinivel', req: ['multinivel', 'logit'], status: 'ready', summary: 'Resultados sí/no con datos agrupados.' },
+    { id: 'multinivel', level: 5, title: tx('Introducción a modelos multinivel', 'Introduction to multilevel models'), req: ['regresion'], status: 'ready', summary: tx('Datos agrupados, intercepto aleatorio, correlación intraclase y "pooling parcial".', 'Grouped data, random intercept, intraclass correlation and "partial pooling".') },
+    { id: 'pendientes', level: 5, title: tx('Pendientes aleatorias', 'Random slopes'), req: ['multinivel', 'interacciones'], status: 'ready', summary: tx('Cuando el efecto de un predictor varía entre grupos.', 'When the effect of a predictor varies across groups.') },
+    { id: 'logitmulti', level: 5, title: tx('Logit multinivel', 'Multilevel logit'), req: ['multinivel', 'logit'], status: 'ready', summary: tx('Resultados sí/no con datos agrupados.', 'Yes/no outcomes with grouped data.') },
   ];
 
   const byId = (id) => NODES.find((n) => n.id === id);
@@ -66,7 +66,7 @@
     const d = dependents(id).length;
     return d === 0 ? 1 : Math.min(5, 1 + Math.ceil(4 * d / maxDep));
   }
-  const BASAL_LABEL = ['', 'Incremental', 'Intermedio', 'Importante', 'Muy basal', 'Fundamental'];
+  const BASAL_LABEL = ['', tx('Incremental', 'Incremental'), tx('Intermedio', 'Intermediate'), tx('Importante', 'Important'), tx('Muy basal', 'Very foundational'), tx('Fundamental', 'Fundamental')];
 
   // código "nivel.posición" para los módulos
   LEVELS.forEach((L) => NODES.filter((n) => n.level === L.n).forEach((n, i) => { n.code = `${L.n}.${i + 1}`; }));

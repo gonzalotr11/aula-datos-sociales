@@ -42,3 +42,20 @@ js/modules/*.js       Un archivo por módulo (App.register({...}))
 - **Datos simulados** con semilla: reproducibles por tema, con relaciones plausibles.
 - **Nuevo módulo**: crear `js/modules/x.js` con `App.register({ id, num, group, title, render })`
   y agregarlo a `index.html`.
+- **Dos idiomas**: cada texto visible se escribe como `tx('texto en español', 'English text')`.
+  Los temas tienen además una capa en inglés (`EN` en `themes.js`) con nombres, unidades y
+  códigos de variable. Al agregar texto nuevo, escribir siempre ambas versiones.
+
+---
+
+## English
+
+**aula_datos_sociales** is an open classroom for learning statistics through the questions of the
+social sciences: an interactive, dependency-free static site (plain HTML/CSS/JS) with 18 modules
+in 5 levels, from distributions to multilevel logit, plus a glossary, a hypothesis generator and an
+R/Stata output reader. Every number, chart and term has a hover explanation, and the examples can
+be switched between 10 subject areas (education, work, health, politics, migration, and more).
+
+- Open `index.html` directly, or run `node serve.js` and go to http://localhost:5173
+- Switch language with the **ES / EN** button in the header, or add `?lang=en` to the URL.
+- The data in the examples are simulated (seeded, reproducible).
