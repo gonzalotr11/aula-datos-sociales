@@ -1050,3 +1050,11 @@ line.dag-a.zero { stroke-dasharray: 3 5; } .dag-a.zero { opacity: .35; }
 .prob-chip.c0 { border-left-color: var(--k0); } .prob-chip.c1 { border-left-color: var(--k1); } .prob-chip.c2 { border-left-color: var(--k2); }
 .ln { fill: none; stroke-width: 3.5; } .ln.s0 { stroke: var(--k0); } .ln.s1 { stroke: var(--k1); } .ln.s2 { stroke: var(--k2); }
 .win { opacity: .13; } .win.w0 { fill: var(--k0); } .win.w1 { fill: var(--k1); } .win.w2 { fill: var(--k2); }
+
+/* ---------- Falsos positivos (5.1) ---------- */
+.fp-row { display: grid; grid-template-columns: 190px minmax(0, 1fr) 52px; gap: 12px; align-items: center; margin: 10px 0; }
+.fp-track { position: relative; height: 26px; border-radius: 9px; background: var(--surface-2); overflow: hidden; }
+.fp-track i { display: block; height: 100%; border-radius: 9px; } .fp-track i.bad { background: var(--gb); } .fp-track i.good { background: #3FA796; }
+.fp-track em { position: absolute; top: 0; bottom: 0; border-left: 2px dashed var(--ink); }
+.fp-row b { text-align: right; }
+@media (max-width: 640px) { .fp-row { grid-template-columns: minmax(0, 1fr) 48px; } .fp-row > span { grid-column: 1 / -1; margin-bottom: -6px; } }
