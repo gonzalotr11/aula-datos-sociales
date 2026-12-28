@@ -507,6 +507,33 @@
     reporte: tx('"Al agregar las variables familiares, el modelo mejora (ΔR² = 0,06; F(2, 195) = 7,9; p < 0,001) y el coeficiente de horas de estudio baja de 9,1 a 7,4. Los tres modelos usan los mismos 200 casos."', '"When the family variables are added, the model improves (ΔR² = 0.06; F(2, 195) = 7.9; p < 0.001) and the coefficient of study hours falls from 9.1 to 7.4. All three models use the same 200 cases."'),
   });
 
+  C.causalidad = (T, G) => ({
+    idea: tx(`Hablar de causas es comparar lo que pasó con lo que <b>habría pasado</b>: el ${G('contrafactual', 'contrafactual')}. Como no se observa, hay que buscar una comparación justa.`, `Talking about causes means comparing what happened with what <b>would have happened</b>: the ${G('contrafactual', 'counterfactual')}. Since it is not observed, a fair comparison must be found.`),
+    para: tx('Decidir qué variables controlar, evaluar si un estudio permite hablar de efectos y no prometer más de lo que muestran los datos.', 'Decide which variables to control for, judge whether a study supports talking about effects and avoid promising more than the data show.'),
+    cuando: tx('Siempre que la pregunta sea "¿X produce Y?", y también antes de elegir los controles de una regresión.', 'Whenever the question is "does X produce Y?", and also before choosing the controls of a regression.'),
+    datos: tx('Antes que datos, conocimiento del tema: qué ocurre primero y qué influye en qué.', 'Before data, knowledge of the subject: what happens first and what influences what.'),
+    intuicion: [
+      tx(`Una ${G('confusion', 'variable de confusión')} influye en la causa y en el resultado, y crea una relación engañosa. Se corrige comparando casos parecidos.`, `A ${G('confusion', 'confounding variable')} influences the cause and the outcome, and creates a misleading relationship. It is corrected by comparing similar cases.`),
+      tx(`Controlar de más también desvía el resultado: ocurre con un ${G('mediador', 'mediador')} o un ${G('colisionador', 'colisionador')}.`, `Controlling for too much also distorts the result: it happens with a ${G('mediador', 'mediator')} or a ${G('colisionador', 'collider')}.`),
+      tx(`La ${G('asignacion', 'asignación aleatoria')} equilibra los grupos en todo, incluso en lo que nadie midió.`, `${G('asignacion', 'Random assignment')} balances the groups on everything, even on what nobody measured.`),
+    ],
+    pasos: [
+      tx('Formular la pregunta: qué causa, qué resultado y comparado con qué.', 'State the question: which cause, which outcome and compared with what.'),
+      tx('Dibujar un diagrama con flechas.', 'Draw a diagram with arrows.'),
+      tx('Identificar confusores, mediadores y colisionadores.', 'Identify confounders, mediators and colliders.'),
+      tx('Elegir el diseño o los controles.', 'Choose the design or the controls.'),
+      tx('Declarar los supuestos y qué tan sensible es el resultado.', 'State the assumptions and how sensitive the result is.'),
+    ],
+    ejemplo: tx(`Si ${T.xs[0].short} y ${T.y.short} se relacionan, hay cuatro explicaciones posibles: que lo primero influya en lo segundo, que sea al revés, que una tercera variable influya en ambos o que la muestra se haya elegido de una forma que crea la relación.`, `If ${T.xs[0].short} and ${T.y.short} are related, there are four possible explanations: the first influences the second, it is the other way around, a third variable influences both, or the sample was chosen in a way that creates the relationship.`),
+    errores: [
+      tx('Controlar por todo lo disponible.', 'Controlling for everything available.'),
+      tx('Creer que un valor p pequeño prueba una causa.', 'Believing that a small p-value proves a cause.'),
+      tx('Controlar por una consecuencia de X.', 'Controlling for a consequence of X.'),
+      tx('Usar palabras causales en las conclusiones de un estudio que sólo describe asociaciones.', 'Using causal words in the conclusions of a study that only describes associations.'),
+    ],
+    reporte: tx('"Controlando por la educación de los padres y la edad, asistir a los talleres se asocia con 4 puntos más. No se controló por horas de estudio, porque pueden ser consecuencia de los talleres. No se descartan confusores no medidos, como la motivación."', '"Controlling for parents\' education and age, attending the workshops is associated with 4 more points. Study hours were not controlled for, because they may be a consequence of the workshops. Unmeasured confounders, such as motivation, cannot be ruled out."'),
+  });
+
   // ===================== NIVEL 4 =====================
   C.logit = (T, G) => ({
     idea: tx('Cuando el resultado es <b>sí/no</b>, la regresión logística modela la <b>probabilidad</b> de que ocurra, garantizando que siempre quede entre 0% y 100%.', 'When the outcome is <b>yes/no</b>, logistic regression models the <b>probability</b> that it occurs, ensuring it always stays between 0% and 100%.'),

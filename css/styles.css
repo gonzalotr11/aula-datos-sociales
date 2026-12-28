@@ -1010,3 +1010,19 @@ body.mode-mid .card.depth-3, body.mode-mid .mod-toc li.depth-3, body.mode-mid .f
 .reg-table [data-k] { border-radius: 4px; padding: 1px 3px; transition: background .15s; }
 .reg-table .hl { background: var(--brand-soft, rgba(91,79,199,.16)); box-shadow: 0 0 0 1px var(--brand); }
 .reg-line-curve { fill: none; stroke: var(--ink); stroke-width: 3.5; }
+
+/* ---------- Diagramas causales ---------- */
+.dag { display: block; width: 100%; max-width: 560px; height: auto; margin: 14px auto; }
+.dag-n { fill: var(--surface); stroke: var(--muted); stroke-width: 1.5; }
+.dag-n.x { stroke: var(--ga); stroke-width: 2.5; }
+.dag-n.y { stroke: var(--gb); stroke-width: 2.5; }
+.dag-n.u { stroke-dasharray: 5 4; }
+.dag-n.on { fill: var(--ink); stroke: var(--ink); }
+.dag-t { fill: var(--ink); font: 600 13px var(--sans); }
+.dag-t.on { fill: var(--surface); }
+line.dag-a { stroke: var(--ink-2); } polygon.dag-a { fill: var(--ink-2); }
+line.dag-a.main { stroke: var(--ga); } polygon.dag-a.main { fill: var(--ga); }
+line.dag-a.neg { stroke: var(--red); } polygon.dag-a.neg { fill: var(--red); }
+.dag-a.off { opacity: .3; }
+line.dag-a.zero { stroke-dasharray: 3 5; } .dag-a.zero { opacity: .35; }
+.cf-q { display: inline-block; min-width: 26px; padding: 0 6px; border: 1px dashed var(--muted); border-radius: 6px; color: var(--muted); text-align: center; }
