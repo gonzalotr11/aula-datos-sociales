@@ -354,7 +354,7 @@
     idea: tx(`La regresión simple encuentra <b>la recta que mejor resume</b> cómo cambia una variable cuando cambia otra, y cuantifica ese cambio con un número: la pendiente.`, `Simple regression finds <b>the line that best summarizes</b> how one variable changes when another changes, and quantifies that change with one number: the slope.`),
     para: tx(`Estimar cuánto cambia ${T.y.short} por cada unidad de ${T.xs[0].short}, y predecir valores.`, `Estimate how much ${T.y.short} changes for each unit of ${T.xs[0].short}, and predict values.`),
     cuando: tx(`Una ${G('dependiente', 'variable dependiente')} numérica y una ${G('independiente', 'variable independiente')} (numérica o dicotómica), con relación aproximadamente lineal.`, `A numeric ${G('dependiente', 'dependent variable')} and an ${G('independiente', 'independent variable')} (numeric or dichotomous), with an approximately linear relationship.`),
-    datos: tx('Pares (x, y) por caso. Los supuestos se revisan en el módulo 3.3.', 'Pairs (x, y) per case. Assumptions are checked in module 3.3.'),
+    datos: tx('Pares (x, y) por caso. Los supuestos se revisan en el módulo 3.4.', 'Pairs (x, y) per case. Assumptions are checked in module 3.4.'),
     intuicion: [
       tx(`La recta Ŷ = b₀ + b₁X tiene dos números: el intercepto (dónde corta el eje cuando X = 0) y la pendiente o ${G('coeficiente', 'coeficiente')} (cuánto sube Y por cada unidad de X).`, `The line Ŷ = b₀ + b₁X has two numbers: the intercept (where it crosses the axis when X = 0) and the slope or ${G('coeficiente', 'coefficient')} (how much Y rises for each unit of X).`),
       tx(`Ninguna recta pasa por todos los puntos: la distancia vertical entre cada punto y la recta es su ${G('residuo', 'residuo')}. El método de ${G('mco', 'mínimos cuadrados')} elige la recta que hace la suma de residuos al cuadrado lo más pequeña posible.`, `No line passes through every point: the vertical distance between each point and the line is its ${G('residuo', 'residual')}. The ${G('mco', 'least squares')} method chooses the line that makes the sum of squared residuals as small as possible.`),
@@ -391,7 +391,7 @@
       tx('Estimar por MCO.', 'Estimate by OLS.'),
       tx('Interpretar cada coeficiente "manteniendo lo demás constante".', 'Interpret each coefficient "holding everything else constant".'),
       tx('Evaluar significancia, intervalos y R².', 'Evaluate significance, intervals and R².'),
-      tx('Revisar supuestos (módulo 3.3) y considerar interacciones (módulo 3.4).', 'Check assumptions (module 3.3) and consider interactions (module 3.4).'),
+      tx('Revisar supuestos (módulo 3.4) y considerar interacciones (módulo 3.5).', 'Check assumptions (module 3.4) and consider interactions (module 3.5).'),
     ],
     ejemplo: tx(`Si el coeficiente de ${T.group.v} es positivo, significa que, entre ${T.pop.units} con los mismos valores de ${T.xs.map((x) => x.short).join(', ')}, quienes pertenecen a ${T.group.b} tienen en promedio más ${T.y.short} que ${T.group.a}.`, `If the coefficient of ${T.group.v} is positive, it means that among ${T.pop.units} with the same values of ${T.xs.map((x) => x.short).join(', ')}, those in ${T.group.b} have on average more ${T.y.short} than ${T.group.a}.`),
     errores: [
@@ -400,6 +400,33 @@
       tx('Interpretar un coeficiente sin la cláusula "manteniendo constantes las demás variables".', 'Interpreting a coefficient without the clause "holding the other variables constant".'),
     ],
     reporte: tx('Se presenta una tabla con coeficientes, errores estándar (o IC) y estrellas de significancia, con varios modelos en columnas (por ejemplo, sin y con controles), más R² y n al pie.', 'A table is presented with coefficients, standard errors (or CIs) and significance stars, with several models in columns (for example, without and with controls), plus R² and n at the bottom.'),
+  });
+
+  C.formas = (T, G) => ({
+    idea: tx(`La regresión puede incluir <b>grupos</b>, <b>curvas</b> y <b>porcentajes</b>: basta con preparar bien las variables antes de estimar.`, `Regression can include <b>groups</b>, <b>curves</b> and <b>percentages</b>: you only need to prepare the variables well before estimating.`),
+    para: tx('Comparar tres o más categorías controlando por otras variables, describir relaciones que cambian de dirección y expresar efectos en porcentajes.', 'Compare three or more categories controlling for other variables, describe relationships that change direction and express effects in percentages.'),
+    cuando: tx('Cuando un predictor es categórico, cuando el gráfico muestra una curva o cuando los aumentos se entienden mejor como porcentajes, como en los ingresos.', 'When a predictor is categorical, when the chart shows a curve or when increases are better understood as percentages, as with income.'),
+    datos: tx('Una variable dependiente numérica. Para el logaritmo, sólo valores mayores que cero.', 'A numeric dependent variable. For the logarithm, only values greater than zero.'),
+    intuicion: [
+      tx(`Una variable con tres categorías entra como dos ${G('dummy', 'variables dicotómicas')}. La que queda fuera es la ${G('referencia', 'referencia')}, y cada coeficiente es una distancia hasta ella.`, `A variable with three categories enters as two ${G('dummy', 'dummy variables')}. The one left out is the ${G('referencia', 'reference')}, and each coefficient is a distance from it.`),
+      tx(`Al agregar X², la recta se convierte en una curva con un ${G('cuadratico', 'punto máximo o mínimo')}. El efecto de X deja de ser un solo número.`, `When X² is added, the line becomes a curve with a ${G('cuadratico', 'maximum or minimum point')}. The effect of X is no longer a single number.`),
+      tx(`Al usar el ${G('logaritmo', 'logaritmo')} de Y, los coeficientes pasan a leerse como cambios porcentuales.`, `When the ${G('logaritmo', 'logarithm')} of Y is used, the coefficients are read as percentage changes.`),
+    ],
+    pasos: [
+      tx('Graficar la relación antes de decidir su forma.', 'Plot the relationship before deciding its shape.'),
+      tx('Elegir una referencia con sentido para las categorías.', 'Choose a meaningful reference for the categories.'),
+      tx('Agregar el cuadrado o el logaritmo si el gráfico o la teoría lo justifican.', 'Add the square or the logarithm if the chart or the theory justifies it.'),
+      tx('Estimar y mostrar las predicciones en un gráfico.', 'Estimate and show the predictions in a chart.'),
+      tx('Redactar en unidades comprensibles: diferencias, punto de cambio o porcentajes.', 'Write it up in understandable units: differences, turning point or percentages.'),
+    ],
+    ejemplo: tx(`Para comparar ${T.y.short} según ${T.cat1.name}, se deja "${T.cat1.levels[0]}" como referencia. El modelo entrega dos coeficientes: la distancia de "${T.cat1.levels[1]}" y la de "${T.cat1.levels[2]}" respecto de ese grupo.`, `To compare ${T.y.short} by ${T.cat1.name}, "${T.cat1.levels[0]}" is left as the reference. The model gives two coefficients: the distance of "${T.cat1.levels[1]}" and that of "${T.cat1.levels[2]}" from that group.`),
+    errores: [
+      tx('Usar códigos de categorías sin orden (1 = norte, 2 = centro…) como si fueran números.', 'Using codes of unordered categories (1 = north, 2 = center…) as if they were numbers.'),
+      tx('Interpretar un coeficiente de categoría sin decir con quién se compara.', 'Interpreting a category coefficient without saying who it is compared with.'),
+      tx('Interpretar por separado los coeficientes de X y X².', 'Interpreting the coefficients of X and X² separately.'),
+      tx('Usar el logaritmo sin notar que se perdieron los casos con valor cero.', 'Using the logarithm without noticing that cases with a value of zero were lost.'),
+    ],
+    reporte: tx('"El ingreso aumenta con la edad hasta los 50 años y luego disminuye (edad: b = 60, p < 0,001; edad²: b = −0,6, p < 0,001). Un gráfico muestra las predicciones entre los 20 y los 75 años."', '"Income increases with age up to age 50 and then decreases (age: b = 60, p < 0.001; age²: b = −0.6, p < 0.001). A chart shows the predictions between ages 20 and 75."'),
   });
 
   C.supuestos = (T, G) => ({

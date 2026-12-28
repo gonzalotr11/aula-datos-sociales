@@ -37,6 +37,7 @@
     // Nivel 3
     { id: 'regsimple', level: 3, title: tx('Regresión lineal simple', 'Simple linear regression'), req: ['correlacion'], status: 'ready', summary: tx('La recta de mínimos cuadrados: pendiente, intercepto y residuos.', 'The least squares line: slope, intercept and residuals.') },
     { id: 'regresion', level: 3, title: tx('Regresión lineal múltiple', 'Multiple linear regression'), req: ['regsimple', 'ttest'], status: 'ready', summary: tx('Varios predictores, variables dicotómicas y la idea de "controlar".', 'Several predictors, dummy variables and the idea of "controlling".') },
+    { id: 'formas', level: 3, title: tx('Categorías, curvas y logaritmos', 'Categories, curves and logarithms'), req: ['regresion', 'anova'], status: 'ready', summary: tx('Predictores de varias categorías, relaciones que se curvan y cambios en porcentajes.', 'Predictors with several categories, relationships that curve and changes in percentages.') },
     { id: 'supuestos', level: 3, title: tx('Supuestos y diagnóstico', 'Assumptions and diagnostics'), req: ['regresion'], status: 'ready', summary: tx('Linealidad, homocedasticidad, normalidad de residuos, multicolinealidad.', 'Linearity, homoscedasticity, normality of residuals, multicollinearity.') },
     { id: 'interacciones', level: 3, title: tx('Interacciones', 'Interactions'), req: ['regresion'], status: 'ready', summary: tx('Cuando el efecto de una variable depende de otra.', 'When the effect of one variable depends on another.') },
     // Nivel 4

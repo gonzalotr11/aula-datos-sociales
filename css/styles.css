@@ -1009,3 +1009,4 @@ body.mode-mid .card.depth-3, body.mode-mid .mod-toc li.depth-3, body.mode-mid .f
 .reg-table td, .reg-table th:not(:first-child) { text-align: center; }
 .reg-table [data-k] { border-radius: 4px; padding: 1px 3px; transition: background .15s; }
 .reg-table .hl { background: var(--brand-soft, rgba(91,79,199,.16)); box-shadow: 0 0 0 1px var(--brand); }
+.reg-line-curve { fill: none; stroke: var(--ink); stroke-width: 3.5; }

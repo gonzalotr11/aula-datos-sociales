@@ -20,6 +20,7 @@
     efecto: () => tx('Con 50.000 casos, casi todo sale significativo. ¿Qué diferencias importan?', 'With 50,000 cases, almost everything is significant. Which differences matter?'),
     regsimple: (T) => tx(`¿Cuánto cambia ${T.y.short} por cada unidad de ${T.xs[0].short}?`, `How much does ${T.y.short} change for each unit of ${T.xs[0].short}?`),
     regresion: (T) => tx(`¿Qué explica ${T.y.short} cuando se controla por otras variables?`, `What explains ${T.y.short} when controlling for other variables?`),
+    formas: () => tx('¿El ingreso aumenta con la edad para siempre, o llega a un máximo?', 'Does income increase with age forever, or does it reach a maximum?'),
     supuestos: () => tx('¿Se cumplen las condiciones para confiar en una regresión?', 'Are the conditions met to trust a regression?'),
     interacciones: (T) => tx(`¿Es igual el efecto de ${T.xs[0].short} en ${T.group.a} y en ${T.group.b}?`, `Is the effect of ${T.xs[0].short} the same for ${T.group.a} and ${T.group.b}?`),
     logit: (T) => tx(`¿Qué factores se asocian con la probabilidad de ${T.cat2.event}?`, `Which factors are associated with the probability of ${T.cat2.event}?`),
@@ -29,7 +30,7 @@
     pendientes: (T) => tx(`¿Tiene ${T.xs[0].short} el mismo efecto en cada ${T.cluster.n}?`, `Does ${T.xs[0].short} have the same effect in every ${T.cluster.n}?`),
     logitmulti: (T) => tx(`¿Cambia la probabilidad de ${T.cat2.event} de ${T.cluster.f ? 'una' : 'un'} ${T.cluster.n} a otr${T.cluster.f ? 'a' : 'o'}?`, `Does the probability of ${T.cat2.event} change from one ${T.cluster.n} to another?`),
   };
-  const MINUTES = { datos: 25, intervalos: 25, distribuciones: 25, normal: 20, muestreo: 25, proporciones: 25, logica: 30, ttest: 25, chi: 25, correlacion: 25, anova: 30, noparam: 30, efecto: 30, regsimple: 30, regresion: 35, supuestos: 25, interacciones: 25, logit: 25, efectosmarg: 20, multinomial: 25, multinivel: 25, pendientes: 25, logitmulti: 25 };
+  const MINUTES = { datos: 25, intervalos: 25, distribuciones: 25, normal: 20, muestreo: 25, proporciones: 25, logica: 30, ttest: 25, chi: 25, correlacion: 25, anova: 30, noparam: 30, efecto: 30, regsimple: 30, regresion: 35, formas: 30, supuestos: 30, interacciones: 25, logit: 25, efectosmarg: 20, multinomial: 25, multinivel: 25, pendientes: 25, logitmulti: 25 };
   const question = (id, T) => (QUESTION[id] ? QUESTION[id](T) : Curriculum.byId(id).summary);
 
   // ---------- Selector de área (carrusel) ----------
