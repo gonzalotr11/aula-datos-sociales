@@ -82,7 +82,7 @@
     ],
     ejemplo: tx(`Con 400 ${T.pop.units} y una DE de ${n(T.y.sd)}, el error estándar de la media de ${T.y.short} es ${n(T.y.sd)}/√400 = ${(T.y.sd / 20).toFixed(1).replace('.', ',')}. El IC 95% sería la media ± ${(1.96 * T.y.sd / 20).toFixed(1).replace('.', ',')} ${T.y.unit}.`, `With 400 ${T.pop.units} and an SD of ${n(T.y.sd)}, the standard error of the mean of ${T.y.short} is ${n(T.y.sd)}/√400 = ${(T.y.sd / 20).toFixed(1)}. The 95% CI would be the mean ± ${(1.96 * T.y.sd / 20).toFixed(1)} ${T.y.unit}.`),
     errores: [
-      tx('Creer que una muestra grande pero sesgada (por ejemplo, una encuesta online voluntaria) representa a la población: el tamaño no corrige el sesgo.', 'Believing that a large but biased sample (for example, a voluntary online survey) represents the population: size does not correct bias.'),
+      tx(`Creer que una muestra grande pero ${G('sesgo', 'sesgada')} (por ejemplo, una encuesta online voluntaria) representa a la población: el tamaño no corrige el sesgo.`, `Believing that a large but ${G('sesgo', 'biased')} sample (for example, a voluntary online survey) represents the population: size does not correct bias.`),
       tx('Interpretar un IC 95% como "hay 95% de probabilidad de que μ esté aquí" para un intervalo ya calculado (la probabilidad se refiere al método).', 'Interpreting a 95% CI as "there is a 95% probability that μ is here" for an interval already calculated (the probability refers to the method).'),
       tx('Pensar que para reducir el error a la mitad basta duplicar n (hay que cuadruplicarlo).', 'Thinking that doubling n is enough to cut the error in half (you need to quadruple it).'),
     ],

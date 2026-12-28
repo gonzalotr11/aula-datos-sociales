@@ -952,3 +952,13 @@ body.mode-mid .card.depth-3, body.mode-mid .mod-toc li.depth-3, body.mode-mid .f
 .pr-nav { display: flex; justify-content: space-between; margin-top: 16px; }
 @media (max-width: 640px) { .two-col { grid-template-columns: 1fr; } .hook-q { font-size: 22px; } .mini-table { font-size: 14px; } .mini-table th, .mini-table td { padding: 8px; } .st-item { padding-left: 48px; } .fi-body { padding: 2px 12px 14px; } }
 @media (prefers-reduced-motion: reduce) { .fi-chev { transition: none; } }
+
+/* ---------- 1.3 y 1.4 ---------- */
+.hook-segs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.hook-card .seg { background: #fff; } .hook-card .seg button.on { background: var(--ink); color: #fff; }
+.seg.wrap { flex-wrap: wrap; }
+.rng { fill: var(--blue); } .rng.g1 { fill: var(--accent); }
+.sm-box { fill: var(--surface-2); stroke: var(--line); } .sm-box.st0 { fill: var(--blue-soft); } .sm-box.st1 { fill: var(--accent-soft); }
+.sm-dot { fill: #C9C5DA; } .sm-dot.on { fill: var(--accent); }
+.wf { fill: #E3E0EC; transition: opacity .2s; } .wf.y { fill: var(--accent); } .wf.k { stroke: var(--ink); stroke-width: 2.5; } .wf.off { opacity: .22; } .wf.off:not(.y) { opacity: .55; }
+.mo { fill: #E3E0EC; } .mo.on { fill: var(--blue); } .mo-t { font-size: 14px; font-weight: 700; fill: var(--ink-2); pointer-events: none; } .mo-t.on { fill: #fff; } .mo-c { font-size: 13px; fill: var(--ink-2); }
