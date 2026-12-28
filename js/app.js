@@ -245,7 +245,9 @@
   let panelLevel = null;
   let navCollapsed = store.get('ecs-nav') === 'min';
   function applyNavMode() { document.body.classList.toggle('nav-min', navCollapsed); }
-  function currentNode() { return Curriculum.byId(location.hash.slice(1)); }
+  // La dirección puede llevar un lugar dentro de la página: #modulo/f3 (ficha), #modulo/s2 (sección), #glosario/icc (término)
+  const hashParts = () => location.hash.slice(1).split('/');
+  function currentNode() { return Curriculum.byId(hashParts()[0]); }
 
   function renderNav() {
     const nav = document.getElementById('nav');
@@ -292,12 +294,13 @@
       h('a', { href: '#inicio', class: 'tn-link', 'data-id': 'inicio' }, tx('Programa', 'Program')),
       dd,
       h('a', { href: '#autor', class: 'tn-link', 'data-id': 'autor' }, tx('Sobre el autor', 'About the author')),
+      h('button', { type: 'button', class: 'search-btn', onclick: () => Buscador.open(), title: tx('Buscar (Ctrl + K)', 'Search (Ctrl + K)'), 'aria-label': tx('Buscar en el sitio', 'Search the site') }, ico('search', 19), h('span', null, tx('Buscar', 'Search'))),
       h('button', { type: 'button', class: 'area-chip', onclick: openThemePicker, 'aria-label': tx(`Área de los ejemplos: ${T.name}. Cambiar`, `Area of the examples: ${T.name}. Change`) },
         ico(Icons.theme(T.id), 18), h('span', { class: 'ac-text' }, tx('Área: ', 'Area: '), h('strong', null, T.name)), ico('chevDown', 14)),
       h('a', { href: '#' + nx.id, class: 'btn-continue' }, h('span', { class: 'bc-label' }, tx('Continuar', 'Continue')), h('span', { class: 'bc-mod' }, `: ${nx.code} ${nx.title}`), ico('arrowRight', 16)));
     top.appendChild(h('div', { class: 'lang-switch', role: 'group', 'aria-label': tx('Idioma', 'Language') },
       [['es', 'ES', 'Español'], ['en', 'EN', 'English']].map(([l, lbl, full]) => h('button', { type: 'button', class: LANG === l ? 'on' : '', 'aria-pressed': LANG === l ? 'true' : 'false', title: full, onclick: () => { if (LANG !== l) setLang(l); } }, lbl))));
-    const id = location.hash.slice(1) || 'inicio';
+    const id = hashParts()[0] || 'inicio';
     top.querySelectorAll('.tn-link').forEach((a) => a.classList.toggle('on', a.dataset.id === id));
   }
   document.addEventListener('click', (e) => {
@@ -350,8 +353,30 @@
       node.status === 'ready' ? h('div', { class: 'read-mode' }, h('span', { class: 'meta-label', tip: { tag: tx('Cómo leer este módulo', 'How to read this module'), title: tx('Capas de profundidad', 'Depth layers'), body: tx('Cada bloque está marcado como <b>● Esencial</b>, <b>◆ Profundiza</b> o <b>▲ Detalle técnico</b>. En una primera lectura puedes quedarte con lo esencial y volver después por el resto.', 'Each block is marked as <b>● Essential</b>, <b>◆ Go deeper</b> or <b>▲ Technical detail</b>. On a first read you can stick to the essentials and come back for the rest later.') } }, tx('Ver:', 'View:')), readSeg) : null);
   }
 
+  /** Lleva al lugar indicado en la dirección, lo abre y lo destaca un momento. */
+  function jump() {
+    const sub = hashParts()[1], body = document.querySelector('.mod-body');
+    if (!sub || !body) { window.scrollTo(0, 0); return; }
+    const m = sub.match(/^([fs])(\d+)$/);
+    const el = m && currentNode() ? (m[1] === 'f' ? body.querySelectorAll('.ficha')[+m[2]] : body.querySelector(`[data-sec="${m[2]}"]`)) : [...body.querySelectorAll('[data-key]')].find((x) => x.dataset.key === sub);
+    if (!el) { window.scrollTo(0, 0); return; }
+    // si el modo de lectura lo oculta, se muestra todo el módulo
+    if (!el.getClientRects().length) { const all = document.querySelector('.read-mode .seg button:last-child'); if (all) all.click(); }
+    if (el.tagName === 'DETAILS') el.open = true;
+    el.classList.add('found');
+    setTimeout(() => { el.scrollIntoView({ block: 'start' }); const sm = el.querySelector(':scope > summary'); if (sm) sm.focus({ preventScroll: true }); }, 60);
+    setTimeout(() => el.classList.remove('found'), 2600);
+  }
+
+  let shownId = null;
+  function onHash() {
+    const id = hashParts()[0] || 'inicio';
+    if (id === shownId) { document.body.classList.remove('nav-open'); jump(); } else { route(); if (hashParts()[1]) jump(); }
+  }
+
   function route() {
-    const id = location.hash.slice(1) || 'inicio';
+    const id = hashParts()[0] || 'inicio';
+    shownId = id;
     const node = Curriculum.byId(id);
     let mod = MODULES.find((m) => m.id === id);
     if (!mod && !node) mod = MODULES[0];
@@ -376,6 +401,7 @@
     main.appendChild(body);
     if (mod) mod.render(body, T);
     else body.appendChild(soonPage(node));
+    [...body.children].filter((c) => c.classList.contains('card')).forEach((c, i) => { c.dataset.sec = i; });
     if (mod && window.Learn) Learn.decorate(body, node, T, mod);
     if (node && node.status === 'ready') wireSections(body);
     else if (onScroll) { window.removeEventListener('scroll', onScroll); onScroll = null; }
@@ -454,13 +480,13 @@
     mb.setAttribute('aria-label', tx('Abrir el índice', 'Open the index'));
     mb.innerHTML = Icons.svg('menu', 22);
     mb.addEventListener('click', () => document.body.classList.toggle('nav-open'));
-    window.addEventListener('hashchange', route);
-    route();
+    window.addEventListener('hashchange', onHash);
+    onHash();
   }
 
   window.App = {
     h, s, tip, formula, scale, niceTicks, chart, pathFrom, card, lead, callout, slider, select, button, stat,
-    exercise, shuffle, register, theme, setTheme, themeGrid, openThemePicker, start, store,
+    exercise, shuffle, register, modules: () => MODULES, jump, theme, setTheme, themeGrid, openThemePicker, start, store,
     depth, dcard, DEPTH, basalDots, visited, nodeChip, continueNode, levelStatus, ico,
     get themeChosen() { return !!store.get('ecs-theme'); },
   };

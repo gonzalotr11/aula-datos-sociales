@@ -290,7 +290,7 @@
           return !q || txt.includes(q);
         }).forEach((k) => {
           const e = GLOSSARY[k];
-          listBox.appendChild(h('details', { class: 'gl-entry' }, h('summary', null, e.t),
+          listBox.appendChild(h('details', { class: 'gl-entry', 'data-key': k }, h('summary', null, e.t),
             h('div', { class: 'gl-text', html: glossaryBody(k, T) }),
             e.see ? h('div', { class: 'gl-see' }, h('span', null, tx('Se trabaja en: ', 'Covered in: ')), e.see.map((id) => App.nodeChip(id))) : null));
         });
@@ -315,7 +315,7 @@
         el.appendChild(h('section', { class: 'card' }, h('h3', null, label),
           h('ul', { class: 'ref-list bib' }, keys.map((k) => {
             const r = Refs.REFS[k], mods = usedIn(k);
-            return h('li', { class: 'ref-item' },
+            return h('li', { class: 'ref-item', 'data-key': k },
               h('div', { class: 'ref-cite' }, h('span', { html: Refs.cite(r) }), ' ', accessBadge(r.access)),
               h('div', { class: 'ref-why' }, r.about),
               h('div', { class: 'ref-foot' },

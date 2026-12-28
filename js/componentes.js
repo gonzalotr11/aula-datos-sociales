@@ -106,6 +106,7 @@
       h('h3', null, tx('Para saber más', 'To learn more')),
       App.lead(tx('Nada de esto es necesario para avanzar. Abre la pregunta que te interese: <b>◆</b> profundiza y <b>▲</b> es detalle técnico.', 'None of this is required to move on. Open whichever question interests you: <b>◆</b> goes deeper and <b>▲</b> is technical detail.')),
       h('div', { class: 'fi-list' }, items));
+    card.fichas = list; // lo usa el buscador
     return card;
   }
   const p = (html) => h('p', { html });

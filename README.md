@@ -20,6 +20,7 @@ js/app.js             Núcleo: tooltips explicativos, fórmulas, gráficos SVG, 
 js/modules/guia.js    Herramienta "¿Qué prueba uso?": árbol de preguntas y tabla de técnicas
 js/content.js         Introducciones conceptuales ("Antes de empezar") de cada módulo
 js/learn.js           Glosario, términos clicables, índice del módulo, lecturas y checklist de calidad
+js/buscador.js        Buscador (Ctrl + K): arma el índice en el navegador a partir del contenido real de los módulos
 js/references.js      Bibliografía de referencia, lecturas por módulo y checklists (APA JARS–Quant, ASA)
 js/modules/autor.js   Página "Sobre el autor"
 js/modules/*.js       Un archivo por módulo (App.register({...}))
@@ -47,6 +48,9 @@ js/modules/*.js       Un archivo por módulo (App.register({...}))
 - **Estructura común de los módulos** (todos los módulos): `hook` (para qué sirve), intro, tarjetas
   esenciales, paso a paso, fichas "Para saber más" y práctica. Las piezas están en `js/componentes.js`
   y las fichas extensas en `js/fichas/`. Ver `js/modules/distribuciones.js` como modelo.
+- **Buscador**: no hay índice que mantener; recorre los módulos, fichas, términos y lecturas. Las fichas y
+  términos tienen dirección propia: `#modulo/f3`, `#modulo/s2` (sección), `#glosario/icc`. El número de la ficha
+  es su posición: conviene agregar las nuevas al final. Los sinónimos están en `ALIAS`.
 - **Dos idiomas**: cada texto visible se escribe como `tx('texto en español', 'English text')`.
   Los temas tienen además una capa en inglés (`EN` en `themes.js`) con nombres, unidades y
   códigos de variable. Al agregar texto nuevo, escribir siempre ambas versiones.
@@ -57,7 +61,7 @@ js/modules/*.js       Un archivo por módulo (App.register({...}))
 
 **aula_datos_sociales** is an open classroom for learning statistics through the questions of the
 social sciences: an interactive, dependency-free static site (plain HTML/CSS/JS) with 26 modules
-in 5 levels, from types of variables to multilevel logit, plus a glossary, a "which test should I use?" guide, a hypothesis generator and an
+in 5 levels, from types of variables to multilevel logit, plus a site search, a glossary, a "which test should I use?" guide, a hypothesis generator and an
 R/Stata output reader. Every number, chart and term has a hover explanation, and the examples can
 be switched between 10 subject areas (education, work, health, politics, migration, and more).
 
