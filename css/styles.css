@@ -1055,6 +1055,7 @@ line.dag-a.zero { stroke-dasharray: 3 5; } .dag-a.zero { opacity: .35; }
 .fp-row { display: grid; grid-template-columns: 190px minmax(0, 1fr) 52px; gap: 12px; align-items: center; margin: 10px 0; }
 .fp-track { position: relative; height: 26px; border-radius: 9px; background: var(--surface-2); overflow: hidden; }
 .fp-track i { display: block; height: 100%; border-radius: 9px; } .fp-track i.bad { background: var(--gb); } .fp-track i.good { background: #3FA796; }
+.fp-track i.nb { background: var(--k0); } .fp-row.slim { margin: 6px 0; } .fp-row.slim .fp-track { height: 18px; }
 .fp-track em { position: absolute; top: 0; bottom: 0; border-left: 2px dashed var(--ink); }
 .fp-row b { text-align: right; }
 @media (max-width: 640px) { .fp-row { grid-template-columns: minmax(0, 1fr) 48px; } .fp-row > span { grid-column: 1 / -1; margin-bottom: -6px; } }

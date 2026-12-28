@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  const { h, s, chart, card, lead, slider, formula, exercise, shuffle, register, callout, dcard } = App;
+  const { h, s, chart, lead, slider, formula, shuffle, register, callout, dcard, hook, steps, fichas, practice } = App;
   const F = Stats.fmt;
 
   const SIZES = [6, 40, 12, 9, 25, 60, 7, 15, 30, 10, 18, 8, 50, 20, 35, 11];
@@ -35,17 +35,42 @@
     return { s2, g00: A.gam, tau0: Math.sqrt(A.tau2), g10: B.gam, tau1: Math.sqrt(B.tau2), rho: isFinite(rho) ? rho : 0, bCommon: sxy / sxx };
   }
 
+  // ---------- Para qué sirve ----------
+  function hookCard() {
+    const Q = [-1.3, 0.9, -0.4, 1.4, 0.2, -0.8], N = [250, 236, 262, 256, 241, 247], host = h('div'), say = h('p', { class: 'hook-a' });
+    const draw = (t) => { const b = Q.map((q) => 8 + t * q), hi = Math.max(...b), lo = Math.min(...b), c = chart({ x: [0, 10], y: [170, 330], h: 280, xLabel: tx('horas de estudio por semana', 'hours of study per week'), yLabel: tx('puntaje', 'score') });
+      b.forEach((k, j) => c.plot.appendChild(s('line', { class: 'ml-line', x1: c.X(0.5), x2: c.X(9.5), y1: c.Y(N[j] - 4.5 * k), y2: c.Y(N[j] + 4.5 * k), style: { stroke: t && k === hi ? 'var(--gb)' : t && k === lo ? 'var(--ga)' : '#9a97ad', strokeWidth: t && (k === hi || k === lo) ? 5 : 3 } })));
+      host.innerHTML = ''; host.appendChild(c.svg); say.innerHTML = t ? tx(`En el colegio donde más rinde, cada hora agrega <b style="color:var(--gb)">${F(hi, 0)} puntos</b>; donde menos, <b style="color:var(--ga)">${F(lo, 0)}</b>. El promedio entre colegios es ${F(Stats.mean(b), 0)}.`, `In the school where it pays off most, each hour adds <b style="color:var(--gb)">${F(hi, 0)} points</b>; where it pays off least, <b style="color:var(--ga)">${F(lo, 0)}</b>. The average across schools is ${F(Stats.mean(b), 0)}.`) : tx('Cada hora agrega <b>8 puntos en todos los colegios</b>. Difieren en su nivel, no en cuánto rinde estudiar: las rectas son paralelas.', 'Each hour adds <b>8 points in every school</b>. They differ in level, not in how much studying pays off: the lines are parallel.'); }; draw(4);
+    return hook({ question: tx('¿Estudiar rinde más en unos colegios que en otros?', 'Does studying pay off more in some schools than in others?'), lead: tx('Cada línea es un colegio. Su inclinación indica cuántos puntos se asocian con cada hora de estudio.', 'Each line is a school. Its slope shows how many points are associated with each hour of study.'),
+      visual: h('div', null, App.seg([[0, tx('Igual en todos', 'Same in all')], [2, tx('Algo distinto', 'Somewhat different')], [4, tx('Muy distinto', 'Very different')]], 4, (v) => draw(+v), 'wrap'), host, say),
+      others: [tx('¿La brecha salarial de género es igual en todas las empresas?', 'Is the gender pay gap the same in every company?'), tx('¿La educación influye en la confianza por igual en todos los países?', 'Does education influence trust equally in every country?'), tx('¿Todos los niños aprenden a leer al mismo ritmo?', 'Do all children learn to read at the same pace?')] });
+  }
+
+  const stepsCard = () => steps({ lead: tx('Con puntajes de estudiantes en colegios.', 'With scores of students in schools.'), tabs: [
+    { label: tx('Rango de efectos', 'Range of effects'), intro: tx('El modelo estima una pendiente promedio de <b>8</b> puntos por hora y una desviación estándar entre colegios de <b>3</b>.', 'The model estimates an average slope of <b>8</b> points per hour and a standard deviation across schools of <b>3</b>.'), steps: [
+      { t: tx('Calcula 2 desviaciones estándar.', 'Calculate 2 standard deviations.'), r: '2 × 3 = <b>6</b>' }, { t: tx('Réstalas y súmalas al promedio.', 'Subtract them from and add them to the mean.'), r: tx('8 − 6 = <b>2</b> y 8 + 6 = <b>14</b>', '8 − 6 = <b>2</b> and 8 + 6 = <b>14</b>') },
+      { t: tx('Interpreta.', 'Interpret.'), r: tx('En cerca del 95% de los colegios, cada hora se asocia con entre 2 y 14 puntos más. El efecto es positivo casi siempre, pero su tamaño cambia mucho.', 'In about 95% of schools, each hour is associated with between 2 and 14 more points. The effect is almost always positive, but its size changes a lot.') }] },
+    { label: tx('¿Cambia de signo?', 'Does it change sign?'), intro: tx('Ahora la pendiente promedio es <b>4</b> y la desviación estándar entre colegios también es <b>4</b>.', 'Now the average slope is <b>4</b> and the standard deviation across schools is also <b>4</b>.'), steps: [
+      { t: tx('¿A cuántas desviaciones estándar del promedio está el 0?', 'How many standard deviations from the mean is 0?'), r: '(0 − 4) / 4 = <b>−1</b>' }, { t: tx('Busca qué parte de una normal queda bajo −1.', 'Find what share of a normal distribution lies below −1.'), r: tx('Cerca del <b>16%</b>', 'About <b>16%</b>') },
+      { t: tx('Interpreta.', 'Interpret.'), r: tx('En 16 de cada 100 colegios estudiar más no se asocia con mejor puntaje, o se asocia con uno peor. El promedio por sí solo no lo mostraba.', 'In 16 out of 100 schools, studying more is not associated with a better score, or is associated with a worse one. The average alone did not show this.') }] },
+    { label: tx('Explicar la variación', 'Explain the variation'), intro: tx('Se agrega una característica del colegio: el número de tutores (W). La pendiente queda en <b>12 − 2 × W</b>.', 'A school characteristic is added: the number of tutors (W). The slope becomes <b>12 − 2 × W</b>.'), steps: [
+      { t: tx('Colegio sin tutores: W = 0.', 'School with no tutors: W = 0.'), r: tx('12 − 0 = <b>12</b> puntos por hora', '12 − 0 = <b>12</b> points per hour') }, { t: tx('Colegio con 4 tutores: W = 4.', 'School with 4 tutors: W = 4.'), r: tx('12 − 8 = <b>4</b> puntos por hora', '12 − 8 = <b>4</b> points per hour') },
+      { t: tx('Interpreta el −2.', 'Interpret the −2.'), r: tx('Por cada tutor adicional, una hora de estudio propio se asocia con 2 puntos menos de ventaja. Donde hay más apoyo, el puntaje depende menos de cuánto estudia cada uno.', 'For each additional tutor, an hour of individual study is associated with 2 fewer points of advantage. Where there is more support, the score depends less on how much each student studies.') }] }] });
+
   register({
+    hook: hookCard,
     id: 'pendientes',
     subtitle: (T) => tx(`En el modelo de intercepto aleatorio, cada ${T.cluster.n} tiene su propio nivel, pero el efecto de ${T.xs[0].short} es igual en todos. Con <b>pendientes aleatorias</b>, el efecto también puede <b>variar entre ${T.cluster.p}</b>.`, `In the random intercept model, each ${T.cluster.n} has its own level, but the effect of ${T.xs[0].short} is the same in all of them. With <b>random slopes</b>, the effect can also <b>vary across ${T.cluster.p}</b>.`),
     render(el, T) {
       const Y = T.y, X = T.xs[0], C = T.cluster, fem = !!C.f, fy = (v) => F(v, Math.max(1, Y.dec));
       const G = { un: fem ? 'una' : 'un', cada: 'cada', los: fem ? 'las' : 'los', Los: fem ? tx('Las', 'The') : tx('Los', 'The'), distintos: fem ? 'distintas' : 'distintos', pequenos: fem ? tx('pequeñas', 'small') : tx('pequeños', 'small'), el: fem ? 'la' : 'el', del: fem ? 'de la' : 'del', este: fem ? 'esta' : 'este', simulados: fem ? 'simuladas' : 'simulados' };
       const r = Stats.rng(Stats.hashStr(T.id + 'rs'));
-      const U = SIZES.map(() => [r.normal(), r.normal()]);
+      // desviaciones de los grupos: media 0, DE 1 y sin correlación, para que la muestra refleje lo que indican los controles
+      const U = (() => { const std = (v) => { const m = Stats.mean(v), d = Math.sqrt(Stats.mean(v.map((q) => (q - m) ** 2))); return v.map((q) => (q - m) / d); }, raw = SIZES.map(() => [r.normal(), r.normal()]), a = std(raw.map((q) => q[0])), b = std(raw.map((q) => q[1])), k = Stats.mean(a.map((v, i) => v * b[i])), c = std(b.map((v, i) => v - k * a[i])); return a.map((v, i) => [v, c[i]]); })();
       const Z = SIZES.map((n) => Array.from({ length: n }, () => [r.normal(), r.normal()]));
       const sigE = Y.sd * 0.7, beta = X.beta;
-      let tau0f = 0.5, tau1f = 0.7, rho = 0, view = 'rs';
+      const rho = 0;
+      let tau0f = 0.5, tau1f = 0.7, view = 'rs';
       const hue = (j) => `hsl(${(j * 137.5) % 360} 55% 45%)`;
       let groups, est;
 
@@ -65,7 +90,7 @@
         plotBox.innerHTML = '';
         const allx = groups.flatMap((g) => g.x), ally = groups.flatMap((g) => g.y);
         const xl = Math.min(...allx), xh = Math.max(...allx);
-        const c = chart({ x: [xl, xh], y: [Math.min(...ally), Math.max(...ally)], h: 380, xLabel: `${X.name} (${X.unit})`, yLabel: `${Y.short} (${Y.unit})` });
+        const c = chart({ x: [xl, xh], y: [Math.min(...ally), Math.max(...ally)], h: 380, xLabel: X.name.includes('(') ? X.name : `${X.name} (${X.unit})`, yLabel: `${Y.short} (${Y.unit})` });
         groups.forEach((g) => g.x.forEach((x, i) => c.plot.appendChild(s('circle', { class: 'pt ml', cx: c.X(x), cy: c.Y(g.y[i]), r: 2.6, style: { fill: hue(g.j) } }))));
         groups.forEach((g) => {
           let a, b, tag, body;
@@ -85,7 +110,7 @@
         catBox.innerHTML = '';
         const sorted = [...groups].sort((p, q) => p.b - q.b);
         const vals = groups.flatMap((g) => [g.b, g.bStar]), lo = Math.min(...vals, 0), hi = Math.max(...vals, 0), pad = (hi - lo) * 0.08;
-        const c = chart({ x: [-0.5, sorted.length - 0.5], y: [lo - pad, hi + pad], h: 280, xTicks: [], yLabel: tx(`pendiente de ${X.short}`, `slope of ${X.short}`), xLabel: tx(`${C.p}, ordenados por su pendiente propia`, `${C.p}, sorted by their own slope`) });
+        const c = chart({ x: [-0.5, sorted.length - 0.5], y: [lo - pad, hi + pad], h: 280, xTicks: [], yLabel: tx(`pendiente de ${X.short}`, `slope of ${X.short}`), xLabel: tx(`${C.p}, según su pendiente propia`, `${C.p}, sorted by their own slope`) });
         c.plot.appendChild(s('line', { class: 'mean-line thin', x1: c.X(-0.5), x2: c.X(sorted.length - 0.5), y1: c.Y(0), y2: c.Y(0), tip: { tag: tx('Referencia', 'Reference'), title: tx('Pendiente = 0', 'Slope = 0'), body: tx(`${C.p.charAt(0).toUpperCase() + C.p.slice(1)} bajo esta línea tendrían un efecto de signo contrario al promedio.`, `${C.p.charAt(0).toUpperCase() + C.p.slice(1)} below this line would have an effect of the opposite sign to the average.`) } }));
         c.plot.appendChild(s('line', { class: 'grand-line', x1: c.X(-0.5), x2: c.X(sorted.length - 0.5), y1: c.Y(est.g10), y2: c.Y(est.g10), tip: { tag: tx('Efecto fijo', 'Fixed effect'), title: `γ₁₀ = ${F(est.g10, 3)}`, body: tx('La pendiente promedio, hacia la que se encogen las demás.', 'The average slope, toward which the others shrink.') } }));
         if (est.tau1 > 0) c.plot.appendChild(s('rect', { class: 'tau-band', x: c.X(-0.5), width: c.X(sorted.length - 0.5) - c.X(-0.5), y: c.Y(est.g10 + 1.96 * est.tau1), height: c.Y(est.g10 - 1.96 * est.tau1) - c.Y(est.g10 + 1.96 * est.tau1),
@@ -106,19 +131,19 @@
             [tx('γ₁₀ (pendiente promedio)', 'γ₁₀ (average slope)'), F(est.g10, 3), F(beta, 3), tx(`Efecto fijo de ${X.short}: el promedio entre ${C.p}.`, `Fixed effect of ${X.short}: the average across ${C.p}.`)],
             [tx('τ₀ (DE de los interceptos)', 'τ₀ (SD of the intercepts)'), F(est.tau0, 2), F(tau0f * sigE, 2), tx(`Cuánto varía el nivel de ${Y.short} entre ${C.p} (en la media de ${X.short}).`, `How much the level of ${Y.short} varies across ${C.p} (at the mean of ${X.short}).`)],
             [tx('τ₁ (DE de las pendientes)', 'τ₁ (SD of the slopes)'), F(est.tau1, 3), F(tau1f * Math.abs(beta), 3), tx(`Cuánto varía el efecto de ${X.short} entre ${C.p}. Si es ~0, basta con intercepto aleatorio.`, `How much the effect of ${X.short} varies across ${C.p}. If it is ~0, a random intercept is enough.`)],
-            [tx('ρ₀₁ (correlación intercepto–pendiente)', 'ρ₀₁ (intercept–slope correlation)'), F(est.rho, 2) + ' (aprox.)', F(rho, 2), rho > 0.2 ? tx('Positiva: donde el nivel es más alto, el efecto también es mayor (las rectas se abren en abanico).', 'Positive: where the level is higher, the effect is also larger (the lines fan out).') : rho < -0.2 ? tx('Negativa: donde el nivel es más alto, el efecto es menor (las rectas convergen).', 'Negative: where the level is higher, the effect is smaller (the lines converge).') : tx('Cercana a 0: nivel y efecto varían de forma independiente.', 'Close to 0: level and effect vary independently.')],
+            [tx('ρ₀₁ (correlación intercepto–pendiente)', 'ρ₀₁ (intercept–slope correlation)'), F(est.rho, 2) + tx(' (aprox.)', ' (approx.)'), F(rho, 2), tx(`Si es positiva, el efecto es mayor donde el nivel es más alto. Con sólo ${SIZES.length} ${C.p} se estima con muy poca precisión: puede salir lejos del valor real.`, `If positive, the effect is larger where the level is higher. With only ${SIZES.length} ${C.p} it is estimated very imprecisely: it may land far from the true value.`)],
             [tx('σ (DE residual)', 'σ (residual SD)'), F(Math.sqrt(est.s2), 2), F(sigE, 2), tx(`Variación de las personas alrededor de la recta de su ${C.n}.`, `Variation of people around the line of their ${C.n}.`)],
           ].map(([a, b, c2, d]) => h('tr', null, h('th', null, a), h('td', { class: 'num strong' }, b), h('td', { class: 'num muted' }, c2), h('td', null, d))))));
       }
       function all() { simulate(); drawPlot(); drawCat(); drawVC(); }
       simulate();
 
-      const seg = h('div', { class: 'seg' }, [['ri', tx('Sólo intercepto aleatorio', 'Random intercept only')], ['rs', tx('Pendientes aleatorias', 'Random slopes')], ['np', tx('Sin pooling', 'No pooling')]].map(([k, lbl]) => {
+      const seg = h('div', { class: 'seg' }, [['ri', tx('Rectas paralelas', 'Parallel lines')], ['rs', tx('Pendientes aleatorias', 'Random slopes')], ['np', tx('Por separado', 'Separately')]].map(([k, lbl]) => {
         const b = h('button', { type: 'button', class: k === view ? 'on' : '', onclick: () => { view = k; seg.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); drawPlot(); } }, lbl);
         return b;
       }));
       el.appendChild(dcard(1, tx(`¿El efecto de ${X.short} es igual en ${G.cada} ${C.n}?`, `Is the effect of ${X.short} the same in every ${C.n}?`),
-        lead(tx(`${SIZES.length} ${C.p} ${G.simulados}. Ajusta cuánto varía realmente el efecto entre ${C.p} y compara un modelo que obliga a rectas paralelas con uno que permite pendientes ${G.distintos}.`, `${SIZES.length} simulated ${C.p}. Adjust how much the effect really varies across ${C.p} and compare a model that forces parallel lines with one that allows different slopes.`)),
+        lead(tx(`${SIZES.length} ${C.p} ${G.simulados}. Ajusta cuánto varía realmente el efecto entre ${C.p} y compara un modelo que obliga a rectas paralelas (sólo intercepto aleatorio) con uno que permite pendientes distintas.`, `${SIZES.length} simulated ${C.p}. Adjust how much the effect really varies across ${C.p} and compare a model that forces parallel lines (random intercept only) with one that allows different slopes.`)),
         h('div', { class: 'controls' }, seg,
           slider({ label: tx(`Variación de las pendientes (τ₁)`, `Variation of the slopes (τ₁)`), min: 0, max: 1.5, step: 0.05, value: tau1f, fmt: (v) => F(v * 100, 0) + tx('% de |β|', '% of |β|'), onInput: (v) => { tau1f = v; all(); } }),
           slider({ label: tx('Variación de los interceptos (τ₀)', 'Variation of the intercepts (τ₀)'), min: 0, max: 1, step: 0.05, value: tau0f, fmt: (v) => F(v, 2) + '·σ', onInput: (v) => { tau0f = v; all(); } })),
@@ -130,15 +155,7 @@
         catBox,
         callout('note', tx(`Las pendientes se encogen <b>más</b> que los interceptos: estimar una pendiente requiere más información que estimar un promedio, sobre todo en ${C.p} ${G.pequenos} o con poca variación en ${X.short}.`, `Slopes shrink <b>more</b> than intercepts: estimating a slope requires more information than estimating an average, especially in small ${C.p} or with little variation in ${X.short}.`))));
 
-      el.appendChild(dcard(2, tx('La correlación entre interceptos y pendientes', 'The correlation between intercepts and slopes'),
-        lead(tx(`¿${G.Los} ${C.p} con niveles más altos de ${Y.short} también tienen efectos más fuertes de ${X.short}? Mueve ρ₀₁ y mira el gráfico de arriba (vista "Pendientes aleatorias").`, `Do ${C.p} with higher levels of ${Y.short} also have stronger effects of ${X.short}? Move ρ₀₁ and look at the chart above ("Random slopes" view).`)),
-        h('div', { class: 'controls' }, slider({ label: tx('Correlación intercepto–pendiente (ρ₀₁)', 'Intercept–slope correlation (ρ₀₁)'), min: -0.9, max: 0.9, step: 0.05, value: rho, fmt: (v) => F(v, 2), onInput: (v) => { rho = v; all(); } })),
-        h('div', { class: 'two-col' },
-          h('div', { class: 'concept', tip: { tag: 'ρ₀₁ > 0', title: tx('Abanico que se abre', 'Fan opening out'), body: tx(`${G.Los} ${C.p} que parten más alto tienen pendientes más pronunciadas: las diferencias entre ${C.p} <b>crecen</b> a medida que aumenta ${X.short}.`, `${C.p.charAt(0).toUpperCase() + C.p.slice(1)} that start higher have steeper slopes: the differences between ${C.p} <b>grow</b> as ${X.short} increases.`) } }, h('strong', null, 'ρ₀₁ positiva'), h('span', null, tx('las rectas se abren (abanico)', 'the lines fan out'))),
-          h('div', { class: 'concept', tip: { tag: 'ρ₀₁ < 0', title: tx('Rectas que convergen', 'Converging lines'), body: tx(`${G.Los} ${C.p} que parten más alto tienen pendientes más suaves: las diferencias entre ${C.p} se <b>achican</b> a medida que aumenta ${X.short}.`, `${C.p.charAt(0).toUpperCase() + C.p.slice(1)} that start higher have flatter slopes: the differences between ${C.p} <b>shrink</b> as ${X.short} increases.`) } }, h('strong', null, 'ρ₀₁ negativa'), h('span', null, tx('las rectas convergen', 'the lines converge')))),
-        callout('warn', tx(`La correlación depende de <b>dónde</b> se mide el intercepto. Aquí ${X.short} está centrado en su media; si se centrara en otro valor, ρ₀₁ cambiaría. Por eso centrar los predictores es especialmente importante en estos modelos.`, `The correlation depends on <b>where</b> the intercept is measured. Here ${X.short} is centered at its mean; if it were centered at another value, ρ₀₁ would change. That is why centering predictors is especially important in these models.`))));
-
-      el.appendChild(dcard(2, tx('La ecuación y los componentes de varianza', 'The equation and the variance components'),
+      const EQ = () => [
         h('div', { class: 'f-caption' }, tx('Nivel 1: personas', 'Level 1: people')),
         formula([
           { t: 'y<sub>ij</sub>', title: tx('Resultado de la persona i en el grupo j', 'Outcome of person i in group j'), body: Y.name }, ' = ',
@@ -150,38 +167,25 @@
         formula([
           { t: 'β<sub>0j</sub> = γ<sub>00</sub> + u<sub>0j</sub>', title: tx('Interceptos', 'Intercepts'), body: tx('Promedio + desviación aleatoria del grupo (varianza τ₀²).', 'Average + random deviation of the group (variance τ₀²).') }, '&nbsp;&nbsp;&nbsp;&nbsp;',
           { t: 'β<sub>1j</sub> = γ<sub>10</sub> + u<sub>1j</sub>', title: tx('Pendientes', 'Slopes'), body: tx('Pendiente promedio + desviación aleatoria del grupo (varianza τ₁²). u₀ⱼ y u₁ⱼ pueden estar correlacionados (ρ₀₁).', 'Average slope + random deviation of the group (variance τ₁²). u₀ⱼ and u₁ⱼ can be correlated (ρ₀₁).') }]),
-        h('div', { class: 'table-wrap' }, vcBox)));
-
-      el.appendChild(dcard(2, tx('Explicar por qué varían las pendientes: interacción entre niveles', 'Explaining why slopes vary: cross-level interaction'),
-        lead(tx(`Si el efecto de ${X.short} varía entre ${C.p}, la pregunta natural es <b>por qué</b>. Podemos agregar una característica ${G.del} ${C.n} (W) que explique esa variación:`, `If the effect of ${X.short} varies across ${C.p}, the natural question is <b>why</b>. We can add a characteristic of the ${C.n} (W) that explains that variation:`)),
-        formula([
-          { t: 'β<sub>1j</sub>', title: tx(`Pendiente ${G.del} ${C.n} j`, `Slope of ${C.n} j`), body: tx('Ahora se modela con un predictor.', 'Now it is modeled with a predictor.') }, ' = ',
-          { t: 'γ<sub>10</sub>', title: tx('Pendiente base', 'Baseline slope'), body: tx('Efecto de X cuando W = 0.', 'Effect of X when W = 0.') }, ' + ',
-          { t: 'γ<sub>11</sub>W<sub>j</sub>', title: tx('Interacción entre niveles', 'Cross-level interaction'), body: tx(`Cuánto cambia el efecto de ${X.short} por cada unidad de W (una característica ${G.del} ${C.n}, por ejemplo su nivel socioeconómico promedio). Es una interacción X×W como las del <a href="#interacciones">módulo 3.5</a>, pero con W medido a nivel de grupo.`, `How much the effect of ${X.short} changes for each unit of W (a characteristic of the ${C.n}, for example its average socioeconomic status). It is an X×W interaction like those in <a href="#interacciones">module 3.5</a>, but with W measured at the group level.`) }, ' + ',
-          { t: 'u<sub>1j</sub>', title: tx('Variación no explicada', 'Unexplained variation'), body: tx('Lo que W no logra explicar de las diferencias en pendientes.', 'What W cannot explain about the differences in slopes.') }]),
-        callout('note', tx('Buena práctica: incluir la pendiente aleatoria de X cuando se estima una interacción entre niveles con X. Sin ella, los errores estándar de γ₁₁ suelen quedar subestimados.', 'Good practice: include the random slope of X when estimating a cross-level interaction with X. Without it, the standard errors of γ₁₁ tend to be underestimated.'))));
-
-      el.appendChild(dcard(3, tx('Estimación, comparación de modelos y software', 'Estimation, model comparison and software'),
-        h('ul', { class: 'tech-list' },
-          h('li', { tip: { tag: tx('Comparación', 'Comparison'), title: tx('Prueba de razón de verosimilitudes (LRT)', 'Likelihood ratio test (LRT)'), body: tx('Compara el modelo con pendiente aleatoria contra el de sólo intercepto aleatorio. Como τ₁² = 0 está en el borde del espacio de parámetros, el valor p habitual es conservador; una corrección común es dividirlo por 2.', 'Compares the model with a random slope against the random intercept only model. Since τ₁² = 0 lies on the boundary of the parameter space, the usual p-value is conservative; a common correction is to divide it by 2.') } }, tx('¿Hace falta la pendiente aleatoria? Comparar modelos con una prueba de razón de verosimilitudes (LRT) o con AIC/BIC.', 'Is the random slope needed? Compare models with a likelihood ratio test (LRT) or with AIC/BIC.')),
-          h('li', { tip: { tag: tx('Centrado', 'Centering'), title: tx('Centrado en la media del grupo', 'Group-mean centering'), body: tx('Restar a x la media de su grupo separa el efecto "dentro" del grupo del efecto "entre" grupos. Muy recomendable cuando X tiene variación entre grupos.', 'Subtracting the group mean from x separates the "within"-group effect from the "between"-group effect. Highly recommended when X varies across groups.') } }, tx('Centrar X (en la media general o en la del grupo) cambia la interpretación del intercepto y de ρ₀₁.', 'Centering X (at the grand mean or the group mean) changes the interpretation of the intercept and of ρ₀₁.')),
-          h('li', { tip: { tag: tx('Convergencia', 'Convergence'), title: tx('Modelos que no convergen', 'Models that do not converge'), body: tx('Con pocos grupos o poca variación, el software puede advertir de "singular fit": suele indicar que τ₁ o ρ₀₁ no se pueden estimar bien. Simplificar el modelo es una opción razonable.', 'With few groups or little variation, the software may warn of a "singular fit": it usually indicates that τ₁ or ρ₀₁ cannot be estimated well. Simplifying the model is a reasonable option.') } }, tx('Con pocos grupos (< 20–30), las varianzas aleatorias se estiman con mucha incertidumbre.', 'With few groups (< 20–30), the random variances are estimated with a lot of uncertainty.'))),
-        callout('note', tx('Aquí estimamos por momentos y encogemos interceptos y pendientes por separado, ignorando su covarianza. El software real (REML) los estima en conjunto; los resultados son parecidos pero no idénticos.', 'Here we estimate by moments and shrink intercepts and slopes separately, ignoring their covariance. Real software (REML) estimates them jointly; the results are similar but not identical.')),
-        h('div', { class: 'code-pair' },
-          h('div', null, h('div', { class: 'f-caption' }, 'R (lme4)'), h('pre', { class: 'code' }, tx(`m0 <- lmer(${Y.v} ~ ${X.v} + (1 | ${C.v}), data)\nm1 <- lmer(${Y.v} ~ ${X.v} + (1 + ${X.v} | ${C.v}), data)\nanova(m0, m1)          # LRT\nVarCorr(m1)            # τ0, τ1, ρ01, σ\nranef(m1)              # u0j, u1j (encogidos)`, `m0 <- lmer(${Y.v} ~ ${X.v} + (1 | ${C.v}), data)\nm1 <- lmer(${Y.v} ~ ${X.v} + (1 + ${X.v} | ${C.v}), data)\nanova(m0, m1)          # LRT\nVarCorr(m1)            # τ0, τ1, ρ01, σ\nranef(m1)              # u0j, u1j (shrunken)`))),
-          h('div', null, h('div', { class: 'f-caption' }, tx('Stata', 'Stata')), h('pre', { class: 'code' }, `mixed ${Y.v} ${X.v} || ${C.v}:, reml\nestimates store m0\nmixed ${Y.v} ${X.v} || ${C.v}: ${X.v}, cov(unstructured) reml\nlrtest m0 .\npredict u1 u0, reffects`)))));
+        h('div', { class: 'table-wrap' }, vcBox)];
 
       drawPlot(); drawCat(); drawVC();
-
-      el.appendChild(exercise({
+      el.appendChild(stepsCard());
+      const EX = { type: 'opt', title: tx('Leer una pendiente aleatoria', 'Read a random slope'),
         question: tx(`Un modelo de ${Y.short} con pendiente aleatoria para ${X.short} estima γ₁₀ = 2,0 y τ₁ = 0,5. ¿Cuál es la interpretación correcta?`, `A model of ${Y.short} with a random slope for ${X.short} estimates γ₁₀ = 2.0 and τ₁ = 0.5. What is the correct interpretation?`),
         options: shuffle([
           { text: tx(`En promedio, cada unidad de ${X.short} se asocia con +2,0 en ${Y.short}, pero ese efecto varía entre ${C.p}: en ~95% de ${G.los} ${C.p} estaría aproximadamente entre 1,0 y 3,0.`, `On average, each unit of ${X.short} is associated with +2.0 in ${Y.short}, but that effect varies across ${C.p}: in ~95% of ${C.p} it would be roughly between 1.0 and 3.0.`), correct: true, why: tx('γ₁₀ ± 1,96·τ₁ ≈ 2,0 ± 1,0. τ₁ es la desviación estándar de las pendientes entre grupos.', 'γ₁₀ ± 1.96·τ₁ ≈ 2.0 ± 1.0. τ₁ is the standard deviation of the slopes across groups.') },
           { text: tx(`El efecto de ${X.short} es 2,0 con un error estándar de 0,5.`, `The effect of ${X.short} is 2.0 with a standard error of 0.5.`), why: tx('τ₁ no es un error estándar: describe variación real entre grupos, no incertidumbre de la estimación.', 'τ₁ is not a standard error: it describes real variation across groups, not uncertainty of the estimate.') },
-          { text: tx(`El efecto de ${X.short} es 2,0 en todos ${G.los} ${C.p}.`, `The effect of ${X.short} is 2.0 in all ${C.p}.`), why: tx('Eso sería un modelo sin pendiente aleatoria (τ₁ = 0).', 'That would be a model without a random slope (τ₁ = 0).') },
+          { text: tx(`El efecto de ${X.short} es 2,0 en ${fem ? 'todas las' : 'todos los'} ${C.p}.`, `The effect of ${X.short} is 2.0 in all ${C.p}.`), why: tx('Eso sería un modelo sin pendiente aleatoria (τ₁ = 0).', 'That would be a model without a random slope (τ₁ = 0).') },
           { text: tx(`El 50% de ${G.los} ${C.p} tiene un efecto significativo.`, `50% of the ${C.p} have a significant effect.`), why: tx('τ₁ no es un porcentaje ni dice nada sobre significancia por grupo.', 'τ₁ is not a percentage and says nothing about significance by group.') },
-        ], 111),
-      }));
+        ], 111) };
+      el.append(fichas(Fichas.pendientes(T, { EQ, get: () => ({ est, groups }) })), practice([
+        EX,
+        { type: 'num', title: tx('Rango de efectos', 'Range of effects'), question: tx('En un modelo de puntaje, cada hora de estudio agrega en promedio <b>6</b> puntos y la desviación estándar de las pendientes entre colegios es <b>1,5</b>. ¿Cuál es el efecto en los colegios donde más rinde? Usa el promedio más 2 desviaciones estándar.', 'In a model of scores, each hour of study adds <b>6</b> points on average and the standard deviation of the slopes across schools is <b>1.5</b>. What is the effect in the schools where it pays off most? Use the mean plus 2 standard deviations.'), answer: 9, unit: tx('puntos', 'points'), hint: tx('Suma dos veces 1,5 al efecto promedio.', 'Add 1.5 twice to the average effect.'), why: '6 + 2 × ' + F(1.5, 1) + ' = 9. ' + tx('Con el mismo cálculo hacia abajo, donde menos rinde agrega 3.', 'With the same calculation downward, where it pays off least it adds 3.'), wrong: [[7.5, tx('Sumaste una sola desviación estándar.', 'You added only one standard deviation.')], [3, tx('Ese es el extremo inferior.', 'That is the lower end.')]] },
+        { type: 'opt', title: tx('¿Puede tener pendiente aleatoria?', 'Can it have a random slope?'), question: tx('Datos de estudiantes en colegios. ¿El efecto de cuál de estas variables <b>no</b> puede variar entre colegios?', 'Data on students in schools. The effect of which of these variables <b>cannot</b> vary across schools?'), options: shuffle([{ text: tx('El tamaño del colegio.', 'School size.'), correct: true, why: tx('Todos los estudiantes de un colegio tienen el mismo valor, así que dentro de él no hay nada que comparar.', 'All students in a school have the same value, so there is nothing to compare within it.') }, { text: tx('Las horas de estudio.', 'Study hours.'), why: tx('Varían entre estudiantes de un mismo colegio: se puede estimar una pendiente en cada uno.', 'They vary between students in the same school: a slope can be estimated in each one.') }, { text: tx('El género del estudiante.', "The student's gender."), why: tx('Si hay hombres y mujeres en cada colegio, la brecha se puede calcular en cada uno.', 'If there are men and women in each school, the gap can be calculated in each one.') }], 112) },
+        { type: 'num', title: tx('Interacción entre niveles', 'Cross-level interaction'), question: tx('El efecto de cada hora de estudio en un colegio es <b>10 − 2 × apoyo</b>, donde "apoyo" va de 0 a 4 tutores. ¿Cuántos puntos agrega una hora en un colegio con <b>3</b> tutores?', 'The effect of each hour of study in a school is <b>10 − 2 × support</b>, where "support" goes from 0 to 4 tutors. How many points does an hour add in a school with <b>3</b> tutors?'), answer: 4, unit: tx('puntos', 'points'), hint: tx('Reemplaza "apoyo" por 3.', 'Replace "support" with 3.'), why: '10 − 2 × 3 = 4. ' + tx('Con más apoyo, el resultado depende menos de cuánto estudia cada uno.', 'With more support, the result depends less on how much each student studies.'), wrong: [[24, tx('Primero multiplica 2 × 3 y luego resta.', 'First multiply 2 × 3, then subtract.')], [16, tx('El signo es negativo: hay que restar.', 'The sign is negative: you need to subtract.')]] },
+        { type: 'opt', title: tx('Leer una correlación', 'Read a correlation'), question: tx('La correlación entre interceptos y pendientes de los colegios es −0,6. X son las horas de estudio, centradas en su promedio. ¿Qué indica?', 'The correlation between the intercepts and slopes of the schools is −0.6. X is study hours, centered at its mean. What does it indicate?'), options: shuffle([{ text: tx('En los colegios con mejor puntaje, estudiar más hace menos diferencia.', 'In schools with better scores, studying more makes less of a difference.'), correct: true, why: tx('Nivel alto y pendiente suave van juntos.', 'A high level and a gentle slope go together.') }, { text: tx('Estudiar más baja el puntaje.', 'Studying more lowers the score.'), why: tx('Eso lo diría una pendiente promedio negativa, no esta correlación.', 'That would be shown by a negative average slope, not by this correlation.') }, { text: tx('Los estudiantes con mejor puntaje estudian menos.', 'Students with better scores study less.'), why: tx('La correlación describe a los colegios, no a los estudiantes.', 'The correlation describes schools, not students.') }], 113) },
+      ]));
     },
   });
 })();

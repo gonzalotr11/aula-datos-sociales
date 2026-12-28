@@ -639,7 +639,7 @@
 
   C.pendientes = (T, G) => ({
     idea: tx(`Las pendientes aleatorias permiten que el <b>efecto</b> de una variable también <b>varíe entre grupos</b>, no sólo el nivel.`, `Random slopes allow the <b>effect</b> of a variable to <b>vary across groups</b> too, not just the level.`),
-    para: tx(`Responder preguntas como: ¿el efecto de ${T.xs[0].short} sobre ${T.y.short} es igual en todos los ${T.cluster.p}, o es más fuerte en algunos?`, `Answer questions such as: is the effect of ${T.xs[0].short} on ${T.y.short} the same in all ${T.cluster.p}, or is it stronger in some?`),
+    para: tx(`Responder preguntas como: ¿el efecto de ${T.xs[0].short} sobre ${T.y.short} es igual en ${T.cluster.f ? 'todas las' : 'todos los'} ${T.cluster.p}, o es más fuerte en ${T.cluster.f ? 'algunas' : 'algunos'}?`, `Answer questions such as: is the effect of ${T.xs[0].short} on ${T.y.short} the same in all ${T.cluster.p}, or is it stronger in some?`),
     cuando: tx('Cuando la teoría sugiere que el contexto modifica el efecto de una variable individual, y hay suficientes grupos y casos por grupo.', 'When theory suggests that context modifies the effect of an individual variable, and there are enough groups and cases per group.'),
     datos: tx('Datos agrupados, con variación del predictor dentro de cada grupo.', 'Clustered data, with variation of the predictor within each group.'),
     intuicion: [
@@ -664,7 +664,7 @@
 
   C.logitmulti = (T, G) => ({
     idea: tx('El logit multinivel combina un <b>resultado sí/no</b> con <b>datos agrupados</b>: cada grupo puede tener una probabilidad de base distinta.', 'The multilevel logit combines a <b>yes/no outcome</b> with <b>clustered data</b>: each group can have a different baseline probability.'),
-    para: tx(`Explicar ${T.cat2.event} considerando que ${T.pop.units} de un mismo ${T.cluster.n} se parecen entre sí.`, `Explain ${T.cat2.event} taking into account that ${T.pop.units} in the same ${T.cluster.n} resemble each other.`),
+    para: tx(`Explicar ${T.cat2.event} considerando que ${T.pop.units} de ${T.cluster.f ? 'una misma' : 'un mismo'} ${T.cluster.n} se parecen entre sí.`, `Explain ${T.cat2.event} taking into account that ${T.pop.units} in the same ${T.cluster.n} resemble each other.`),
     cuando: tx('Resultado dicotómico y estructura jerárquica.', 'A dichotomous outcome and a hierarchical structure.'),
     datos: tx('Variable 0/1, predictores e identificador de grupo.', 'A 0/1 variable, predictors and a group identifier.'),
     intuicion: [
@@ -678,7 +678,7 @@
       tx('Interpretar los OR como efectos dentro de un grupo.', 'Interpret the ORs as effects within a group.'),
       tx('Si interesa el efecto poblacional, calcular efectos marginales promedio.', 'If the population effect is of interest, calculate average marginal effects.'),
     ],
-    ejemplo: tx(`Una MOR de 2,5 significa que dos ${T.pop.units} idénticos de dos ${T.cluster.p} al azar difieren, en mediana, en odds 2,5 veces mayores de ${T.cat2.event} por el solo hecho de estar en ${T.cluster.p} distintos.`, `A MOR of 2.5 means that two identical ${T.pop.units} from two random ${T.cluster.p} differ, in the median, by odds of ${T.cat2.event} 2.5 times higher simply because they are in different ${T.cluster.p}.`),
+    ejemplo: tx(`Una MOR de 2,5 significa que dos ${T.pop.units} idénticos de dos ${T.cluster.p} al azar difieren, en mediana, en odds 2,5 veces mayores de ${T.cat2.event} por el solo hecho de estar en ${T.cluster.p} ${T.cluster.f ? 'distintas' : 'distintos'}.`, `A MOR of 2.5 means that two identical ${T.pop.units} from two random ${T.cluster.p} differ, in the median, by odds of ${T.cat2.event} 2.5 times higher simply because they are in different ${T.cluster.p}.`),
     errores: [
       tx('Comparar directamente los OR de un logit multinivel con los de un logit común.', 'Comparing the ORs of a multilevel logit directly with those of an ordinary logit.'),
       tx('Calcular el ICC con la fórmula del modelo lineal.', 'Calculating the ICC with the formula of the linear model.'),

@@ -44,7 +44,7 @@ js/modules/*.js       Un archivo por módulo (App.register({...}))
 - **Datos simulados** con semilla: reproducibles por tema, con relaciones plausibles.
 - **Nuevo módulo**: crear `js/modules/x.js` con `App.register({ id, num, group, title, render })`
   y agregarlo a `index.html`.
-- **Estructura común de los módulos** (niveles 1 a 4 y módulo 5.1): `hook` (para qué sirve), intro, tarjetas
+- **Estructura común de los módulos** (todos los módulos): `hook` (para qué sirve), intro, tarjetas
   esenciales, paso a paso, fichas "Para saber más" y práctica. Las piezas están en `js/componentes.js`
   y las fichas extensas en `js/fichas/`. Ver `js/modules/distribuciones.js` como modelo.
 - **Dos idiomas**: cada texto visible se escribe como `tx('texto en español', 'English text')`.
