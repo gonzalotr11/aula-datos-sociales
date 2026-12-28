@@ -1004,3 +1004,8 @@ body.mode-mid .card.depth-3, body.mode-mid .mod-toc li.depth-3, body.mode-mid .f
 .gd-tab h4 { margin: 20px 0 6px; }
 .ex-input.wide { width: 100%; box-sizing: border-box; } .calc-l { display: grid; gap: 4px; margin: 10px 0; font-weight: 600; font-size: 15px; }
 .tool-grid { grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); }
+
+/* Tabla de regresión de un artículo: destaca la parte que se explica */
+.reg-table td, .reg-table th:not(:first-child) { text-align: center; }
+.reg-table [data-k] { border-radius: 4px; padding: 1px 3px; transition: background .15s; }
+.reg-table .hl { background: var(--brand-soft, rgba(91,79,199,.16)); box-shadow: 0 0 0 1px var(--brand); }
