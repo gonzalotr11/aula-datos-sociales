@@ -193,5 +193,27 @@
     if (label) c.plot.appendChild(s('text', { class: 'vl-label', x: px + (right ? 6 : -6), y: c.m.t + 12 + dy, 'text-anchor': right ? 'start' : 'end' }, label));
   }
 
+  /** Afirmaciones para juzgar: [[texto, esCorrecta, porqué]] */
+  function judge(list, labels = [tx('Correcta', 'Correct'), tx('Incorrecta', 'Incorrect')]) {
+    return h('div', { class: 'q-list' }, list.map(([text, ok, why]) => {
+      const fb = h('p', { class: 'q-fb', role: 'status' });
+      const bs = labels.map((l, i) => h('button', { type: 'button', onclick: () => {
+        const right = (i === 0) === ok;
+        bs.forEach((b, j) => { b.className = j === i ? 'on ' + (right ? 'ok' : 'no') : ''; });
+        fb.innerHTML = (right ? tx('<b>Así es.</b> ', '<b>That is right.</b> ') : tx('<b>Míralo de nuevo.</b> ', '<b>Look again.</b> ')) + why;
+      } }, l));
+      return h('div', { class: 'q-row' }, h('div', { class: 'q-name', html: text }), h('div', { class: 'q-btns' }, bs), fb);
+    }));
+  }
+  /** Curva de una función en un chart ya creado. */
+  const curveOf = (c, fn, a, b, cls = 'curve strong', n = 160) => c.plot.appendChild(s('path', { class: cls, d: App.pathFrom(Array.from({ length: n + 1 }, (_, i) => { const x = a + (b - a) * i / n; return [c.X(x), c.Y(fn(x))]; })) }));
+  /** Área bajo una función. */
+  const areaOf = (c, fn, a, b, cls, n = 80) => c.plot.appendChild(s('path', { class: 'region ' + cls, d: App.pathFrom([[c.X(a), c.Y(0)], ...Array.from({ length: n + 1 }, (_, i) => { const x = a + (b - a) * i / n; return [c.X(x), c.Y(fn(x))]; }), [c.X(b), c.Y(0)]]) + 'Z' }));
+  /** n valores normales con media 0 y DE 1 exactas. */
+  const zExact = (n, seed) => { const r = Stats.rng(seed), v = Array.from({ length: n }, () => r.normal()), m = Stats.mean(v), d = Stats.sd(v); return v.map((x) => (x - m) / d); };
+  /** Fila de resultados que se puede volver a llenar. */
+  const statRow = () => { const el = h('div', { class: 'stats-row' }); return { el, set: (...xs) => { el.innerHTML = ''; el.append(...xs.map(([l, v]) => App.stat(l, v))); } }; };
+
+  Object.assign(App, { judge, curveOf, areaOf, zExact, statRow });
   Object.assign(App, { seg, table, code, hook, steps, fichas, para: p, mistake, numeric, practice, drawHist, drawBox, vline });
 })();

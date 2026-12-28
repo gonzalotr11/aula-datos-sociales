@@ -979,3 +979,13 @@ body.mode-mid .card.depth-3, body.mode-mid .mod-toc li.depth-3, body.mode-mid .f
 .fi-list, .code-pair { grid-template-columns: minmax(0, 1fr); } .ficha, .code-pair > div { min-width: 0; }
 /* El nombre de cada módulo se lee aunque pase la línea del recorrido por detrás */
 .pn-label { text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 4px #fff, 0 0 5px #fff, 0 0 6px #fff, 0 0 6px #fff; }
+
+/* ---------- Nivel 2 ---------- */
+.card:not(.hook-card) > .q-list .q-row { border: 1px solid var(--line); } .card:not(.hook-card) > .q-list .q-name { font-size: 16px; }
+.p-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; margin: 12px 0; } .p-grid span { background: var(--surface-2); border-radius: 8px; padding: 7px 8px; font: 13px var(--mono); text-align: center; } .p-grid .hit { background: var(--accent-soft); font-weight: 700; }
+.pair-l { stroke: #A79BEB; stroke-width: 2.5; } .pair-l.down { stroke: var(--accent); }
+.eq-zone { fill: #D5F0E0; opacity: .6; }
+.int-l { fill: none; stroke-width: 3.5; stroke: var(--blue); } .int-l.i1 { stroke: var(--accent); }
+.leg { display: flex; gap: 18px; font-size: 15px; font-weight: 600; margin-top: 10px; } .leg span::before { content: ''; display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 7px; background: var(--blue); } .leg .lg-b::before { background: var(--accent); }
+.gallery.two { grid-template-columns: repeat(2, minmax(0, 1fr)); } @media (max-width: 640px) { .gallery.two { grid-template-columns: 1fr; } }
+.gallery.two figcaption { font: 500 15px/1.45 var(--sans, inherit); font-family: inherit; padding: 4px 8px 6px; }

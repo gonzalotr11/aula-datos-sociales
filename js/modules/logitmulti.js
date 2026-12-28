@@ -158,7 +158,7 @@
         lead(tx('La verosimilitud requiere integrar sobre los efectos aleatorios, y esa integral no tiene solución cerrada. El software la aproxima numéricamente (Laplace o cuadratura de Gauss-Hermite adaptativa).', 'The likelihood requires integrating over the random effects, and that integral has no closed-form solution. Software approximates it numerically (Laplace or adaptive Gauss-Hermite quadrature).')),
         h('div', { class: 'stats-row' },
           App.stat('γ₀₀', F(M.b0, 3), { tag: tx('Estimación', 'Estimation'), title: `e.s. = ${F(M.se[0], 3)}`, body: tx(`Simulado: ${F(b0True, 3)}.`, `Simulated: ${F(b0True, 3)}.`) }),
-          App.stat('γ₁₀', F(M.b1, 4), { tag: tx('Estimación', 'Estimation'), title: `e.s. = ${F(M.se[1], 4)}, p = ${Stats.fmtP(M.p[1])}`, body: tx(`Simulado: ${F(b1True, 4)}.`, `Simulated: ${F(b1True, 4)}.`) }),
+          App.stat('γ₁₀', F(M.b1, 4), { tag: tx('Estimación', 'Estimation'), title: `e.s. = ${F(M.se[1], 4)}, p ${Stats.eqP(M.p[1])}`, body: tx(`Simulado: ${F(b1True, 4)}.`, `Simulated: ${F(b1True, 4)}.`) }),
           App.stat('log-verosimilitud', F(M.ll, 2), { tag: tx('Ajuste', 'Fit'), title: tx('log L marginal', 'Marginal log L'), body: tx('Integrando sobre los efectos aleatorios.', 'Integrating over the random effects.') })),
         callout('note', tx('Este sitio estima el modelo de verdad (máxima verosimilitud con cuadratura numérica), así que los resultados deberían coincidir de cerca con los de glmer o melogit.', 'This site actually estimates the model (maximum likelihood with numerical quadrature), so the results should closely match those of glmer or melogit.')),
         h('div', { class: 'code-pair' },

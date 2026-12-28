@@ -333,18 +333,21 @@
   // ---------- Formato ----------
   function fmt(x, d = 2) {
     if (!isFinite(x)) return '—';
+    if (Math.abs(x) < 0.5 * 10 ** -d) x = 0; // evita "-0"
     return x.toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d });
   }
   function fmtP(p) {
     if (p < 0.001) return tx('< 0,001', '< 0.001');
     return fmt(p, 3);
   }
+  // Para escribir «p = 0,030» o «p < 0,001» sin que queden los dos signos juntos
+  function eqP(p) { const q = fmtP(p); return q.startsWith('<') ? q : '= ' + q; }
   function stars(p) { return p < 0.001 ? '***' : p < 0.01 ? '**' : p < 0.05 ? '*' : p < 0.1 ? '.' : ''; }
   function pctFmt(x, d = 1) { return fmt(x * 100, d) + '%'; }
 
   window.Stats = { boxStats, moments, lorenz,
     rng, hashStr, sum, mean, variance, sd, quantile, corr,
     normPdf, normCdf, normInv, tPdf, tCdf, tInv, chi2Pdf, chi2Cdf, chi2Inv, fCdf, fPdf, fInv,
-    tTestWelch, chiSquare, propCI, ols, logit, logistic, mle, mlogit, ologit, fmt, fmtP, stars, pctFmt,
+    tTestWelch, chiSquare, propCI, ols, logit, logistic, mle, mlogit, ologit, fmt, fmtP, eqP, stars, pctFmt,
   };
 })();
