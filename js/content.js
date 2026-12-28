@@ -480,6 +480,33 @@
     reporte: tx('"La interacción entre horas de estudio y tipo de establecimiento fue significativa (b = −5,8, p = 0,04): el efecto de las horas fue de 8,8 puntos en establecimientos públicos y de 3,0 en privados."', '"The interaction between study hours and type of school was significant (b = −5.8, p = 0.04): the effect of hours was 8.8 points in public schools and 3.0 in private ones."'),
   });
 
+  C.modelos = (T, G) => ({
+    idea: tx('Un buen modelo no es el que tiene más variables ni el R² más alto: es el que <b>responde tu pregunta</b> con las variables necesarias.', 'A good model is not the one with the most variables or the highest R²: it is the one that <b>answers your question</b> with the variables it needs.'),
+    para: tx('Decidir qué variables incluir, saber si un grupo de variables aporta algo y elegir entre modelos alternativos.', 'Decide which variables to include, find out whether a set of variables contributes something and choose between alternative models.'),
+    cuando: tx('Siempre que tengas más variables disponibles de las que conviene usar, o que presentes varios modelos en una misma tabla.', 'Whenever you have more variables available than you should use, or present several models in the same table.'),
+    datos: tx('Los mismos casos en todos los modelos que vas a comparar.', 'The same cases in all the models you are going to compare.'),
+    intuicion: [
+      tx(`Agregar variables siempre mejora el ajuste a tus datos, aunque sean inútiles. Si el modelo aprende el azar de la muestra, hay ${G('sobreajuste', 'sobreajuste')} y falla con datos nuevos.`, `Adding variables always improves the fit to your data, even if they are useless. If the model learns the randomness of the sample, there is ${G('sobreajuste', 'overfitting')} and it fails with new data.`),
+      tx(`Por eso los criterios de comparación, como el ${G('aic', 'AIC y el BIC')}, descuentan puntos por cada variable.`, `That is why comparison criteria, such as ${G('aic', 'AIC and BIC')}, deduct points for each variable.`),
+      tx(`Si un modelo contiene a otro, son ${G('modanidados', 'modelos anidados')} y se pueden comparar con una prueba F.`, `If one model contains another, they are ${G('modanidados', 'nested models')} and can be compared with an F-test.`),
+    ],
+    pasos: [
+      tx('Definir si el objetivo es explicar o predecir.', 'Define whether the aim is to explain or to predict.'),
+      tx('Elegir las variables con teoría, antes de mirar resultados.', 'Choose the variables with theory, before looking at results.'),
+      tx('Fijar una muestra común para todos los modelos.', 'Set a common sample for all the models.'),
+      tx('Agregar bloques y ver cómo cambian el coeficiente de interés y el ajuste.', 'Add blocks and see how the coefficient of interest and the fit change.'),
+      tx('Comprobar si la conclusión se mantiene con otras decisiones razonables.', 'Check whether the conclusion holds under other reasonable decisions.'),
+    ],
+    ejemplo: tx(`Para estudiar la relación entre ${T.xs[0].short} y ${T.y.short}, el modelo 1 incluye sólo ${T.xs[0].short}; el modelo 2 agrega ${T.xs[1].short} y ${T.xs[2].short}; el modelo 3 agrega ${T.group.name}.`, `To study the relationship between ${T.xs[0].short} and ${T.y.short}, model 1 includes only ${T.xs[0].short}; model 2 adds ${T.xs[1].short} and ${T.xs[2].short}; model 3 adds ${T.group.name}.`),
+    errores: [
+      tx('Elegir el modelo con el R² más alto.', 'Choosing the model with the highest R².'),
+      tx('Sacar un control importante porque su valor p es mayor que 0,05.', 'Removing an important control because its p-value is above 0.05.'),
+      tx('Comparar modelos estimados con distinto número de casos.', 'Comparing models estimated with different numbers of cases.'),
+      tx('Probar muchos modelos e informar sólo el que "funcionó".', 'Trying many models and reporting only the one that "worked".'),
+    ],
+    reporte: tx('"Al agregar las variables familiares, el modelo mejora (ΔR² = 0,06; F(2, 195) = 7,9; p < 0,001) y el coeficiente de horas de estudio baja de 9,1 a 7,4. Los tres modelos usan los mismos 200 casos."', '"When the family variables are added, the model improves (ΔR² = 0.06; F(2, 195) = 7.9; p < 0.001) and the coefficient of study hours falls from 9.1 to 7.4. All three models use the same 200 cases."'),
+  });
+
   // ===================== NIVEL 4 =====================
   C.logit = (T, G) => ({
     idea: tx('Cuando el resultado es <b>sí/no</b>, la regresión logística modela la <b>probabilidad</b> de que ocurra, garantizando que siempre quede entre 0% y 100%.', 'When the outcome is <b>yes/no</b>, logistic regression models the <b>probability</b> that it occurs, ensuring it always stays between 0% and 100%.'),
