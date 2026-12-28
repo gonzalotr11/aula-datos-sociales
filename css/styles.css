@@ -1026,3 +1026,19 @@ line.dag-a.neg { stroke: var(--red); } polygon.dag-a.neg { fill: var(--red); }
 .dag-a.off { opacity: .3; }
 line.dag-a.zero { stroke-dasharray: 3 5; } .dag-a.zero { opacity: .35; }
 .cf-q { display: inline-block; min-width: 26px; padding: 0 6px; border: 1px dashed var(--muted); border-radius: 6px; color: var(--muted); text-align: center; }
+
+/* ---------- Personas de cada 100 ---------- */
+.people { display: block; width: 100%; max-width: 620px; height: auto; margin: 14px 0; }
+.pp.on { fill: var(--ga); } .pp.off { fill: #1D1B31; fill-opacity: .14; } .pp.new { fill: var(--gb); }
+.pp.lost { fill: var(--surface); stroke: var(--gb); stroke-width: 1.5; }
+.profile { background: var(--surface-2); border-radius: 14px; padding: 14px 16px; display: grid; gap: 10px; min-width: 0; }
+.report { margin: 14px 0; padding: 14px 18px; border-left: 4px solid var(--ga); background: var(--surface-2); border-radius: 0 14px 14px 0; line-height: 1.6; }
+
+/* ---------- Sobre el autor ---------- */
+.author { max-width: 720px; line-height: 1.65; }
+.author .btn-continue { max-width: none; }
+.topnav .tn-link { white-space: nowrap; }
+.area-chip { white-space: nowrap; }
+@media (max-width: 1360px) { .area-chip .ac-text { display: none; } }
+@media (max-width: 1100px) { .topnav .tn-link, .topnav .tools-dd > summary { padding: 9px 8px; } }
+@media (max-width: 980px) { .topnav .tn-link[data-id="inicio"] { display: none; } }

@@ -21,6 +21,7 @@ js/modules/guia.js    Herramienta "¿Qué prueba uso?": árbol de preguntas y ta
 js/content.js         Introducciones conceptuales ("Antes de empezar") de cada módulo
 js/learn.js           Glosario, términos clicables, índice del módulo, lecturas y checklist de calidad
 js/references.js      Bibliografía de referencia, lecturas por módulo y checklists (APA JARS–Quant, ASA)
+js/modules/autor.js   Página "Sobre el autor"
 js/modules/*.js       Un archivo por módulo (App.register({...}))
 ```
 
@@ -43,7 +44,7 @@ js/modules/*.js       Un archivo por módulo (App.register({...}))
 - **Datos simulados** con semilla: reproducibles por tema, con relaciones plausibles.
 - **Nuevo módulo**: crear `js/modules/x.js` con `App.register({ id, num, group, title, render })`
   y agregarlo a `index.html`.
-- **Estructura común de los módulos** (niveles 1 y 2 por ahora): `hook` (para qué sirve), intro, tarjetas
+- **Estructura común de los módulos** (niveles 1 a 3, y 4.1 y 4.2): `hook` (para qué sirve), intro, tarjetas
   esenciales, paso a paso, fichas "Para saber más" y práctica. Las piezas están en `js/componentes.js`
   y las fichas extensas en `js/fichas/`. Ver `js/modules/distribuciones.js` como modelo.
 - **Dos idiomas**: cada texto visible se escribe como `tx('texto en español', 'English text')`.

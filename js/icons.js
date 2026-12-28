@@ -5,6 +5,7 @@
 (function () {
   'use strict';
   const P = {
+    user: 'M12 4a4 4 0 1 0 0 8a4 4 0 1 0 0-8z M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7',
     home: 'M4 11l8-7 8 7v9h-5v-6h-6v6H4z',
     cap: 'M3 9l9-5 9 5-9 5-9-5z M7 11v5c3 2 7 2 10 0v-5',
     briefcase: 'M3 8h18v12H3z M9 8V5h6v3 M3 13h18',

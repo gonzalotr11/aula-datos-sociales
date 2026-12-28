@@ -274,7 +274,7 @@
       })),
       h('a', { class: 'lp-foot', href: '#inicio' }, tx('Ver el programa completo', 'See the full program'), ico('arrowRight', 16)),
       h('div', { class: 'lp-tools' }, h('span', { class: 'lp-kicker' }, tx('Herramientas', 'Tools')),
-        MODULES.filter((m) => m.group === 'tools').map((m) => h('a', { href: '#' + m.id }, ico(m.icon, 18), m.title))));
+        MODULES.filter((m) => m.group === 'tools').map((m) => h('a', { href: '#' + m.id }, ico(m.icon, 18), m.title)), h('a', { href: '#autor' }, ico('user', 18), tx('Sobre el autor', 'About the author'))));
     nav.append(bar, panel);
   }
 
@@ -291,13 +291,14 @@
     top.append(
       h('a', { href: '#inicio', class: 'tn-link', 'data-id': 'inicio' }, tx('Programa', 'Program')),
       dd,
+      h('a', { href: '#autor', class: 'tn-link', 'data-id': 'autor' }, tx('Sobre el autor', 'About the author')),
       h('button', { type: 'button', class: 'area-chip', onclick: openThemePicker, 'aria-label': tx(`Área de los ejemplos: ${T.name}. Cambiar`, `Area of the examples: ${T.name}. Change`) },
         ico(Icons.theme(T.id), 18), h('span', { class: 'ac-text' }, tx('Área: ', 'Area: '), h('strong', null, T.name)), ico('chevDown', 14)),
       h('a', { href: '#' + nx.id, class: 'btn-continue' }, h('span', { class: 'bc-label' }, tx('Continuar', 'Continue')), h('span', { class: 'bc-mod' }, `: ${nx.code} ${nx.title}`), ico('arrowRight', 16)));
     top.appendChild(h('div', { class: 'lang-switch', role: 'group', 'aria-label': tx('Idioma', 'Language') },
       [['es', 'ES', 'Español'], ['en', 'EN', 'English']].map(([l, lbl, full]) => h('button', { type: 'button', class: LANG === l ? 'on' : '', 'aria-pressed': LANG === l ? 'true' : 'false', title: full, onclick: () => { if (LANG !== l) setLang(l); } }, lbl))));
     const id = location.hash.slice(1) || 'inicio';
-    top.querySelector('.tn-link').classList.toggle('on', id === 'inicio');
+    top.querySelectorAll('.tn-link').forEach((a) => a.classList.toggle('on', a.dataset.id === id));
   }
   document.addEventListener('click', (e) => {
     document.querySelectorAll('details.tools-dd[open]').forEach((d) => { if (!d.contains(e.target)) d.open = false; });
@@ -443,6 +444,8 @@
     if (!themeId) themeId = 'educacion';
     const fn = document.getElementById('foot-note');
     if (fn) fn.textContent = tx('Recurso educativo abierto. Los datos de los ejemplos son simulados.', 'Open educational resource. The data in the examples are simulated.');
+    const fa = document.getElementById('foot-author');
+    if (fa) fa.textContent = tx('Sobre el autor', 'About the author');
     document.querySelector('meta[name=description]')?.setAttribute('content', tx('Un aula abierta para aprender estadística desde las preguntas de las ciencias sociales.', 'An open classroom for learning statistics through the questions of the social sciences.'));
     document.getElementById('topnav')?.setAttribute('aria-label', tx('Principal', 'Main'));
     document.getElementById('nav')?.setAttribute('aria-label', tx('Módulos', 'Modules'));
