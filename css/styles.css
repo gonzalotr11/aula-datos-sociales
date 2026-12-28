@@ -1042,3 +1042,11 @@ line.dag-a.zero { stroke-dasharray: 3 5; } .dag-a.zero { opacity: .35; }
 @media (max-width: 1360px) { .area-chip .ac-text { display: none; } }
 @media (max-width: 1100px) { .topnav .tn-link, .topnav .tools-dd > summary { padding: 9px 8px; } }
 @media (max-width: 980px) { .topnav .tn-link[data-id="inicio"] { display: none; } }
+
+/* ---------- Tres o más categorías (4.3) ---------- */
+:root { --k0: #6A5FCB; --k1: #3FA796; --k2: #E98A5B; --k3: #B9B4D8; }
+.area0, .pp.s0 { fill: var(--k0); } .area1, .pp.s1 { fill: var(--k1); } .area2, .pp.s2 { fill: var(--k2); } .pp.s3 { fill: var(--k3); }
+.lg.k0::before { background: var(--k0); } .lg.k1::before { background: var(--k1); } .lg.k2::before { background: var(--k2); } .lg.k3::before { background: var(--k3); }
+.prob-chip.c0 { border-left-color: var(--k0); } .prob-chip.c1 { border-left-color: var(--k1); } .prob-chip.c2 { border-left-color: var(--k2); }
+.ln { fill: none; stroke-width: 3.5; } .ln.s0 { stroke: var(--k0); } .ln.s1 { stroke: var(--k1); } .ln.s2 { stroke: var(--k2); }
+.win { opacity: .13; } .win.w0 { fill: var(--k0); } .win.w1 { fill: var(--k1); } .win.w2 { fill: var(--k2); }
