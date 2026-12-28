@@ -35,7 +35,7 @@
         if (showOLS) c.plot.appendChild(s('line', { class: 'reg-simple', x1: c.X(xl - px), x2: c.X(xh + px), y1: c.Y(M.beta[0] + M.beta[1] * (xl - px)), y2: c.Y(M.beta[0] + M.beta[1] * (xh + px)),
           tip: { tag: tx('Recta de MCO', 'OLS line'), title: `Ŷ = ${F(M.beta[0], 2)} + ${F(M.beta[1], 3)}·X`, body: tx('La recta de mínimos cuadrados ordinarios: ninguna otra recta tiene una suma de residuos al cuadrado menor.', 'The ordinary least squares line: no other line has a smaller sum of squared residuals.') } }));
         c.plot.appendChild(s('line', { class: 'reg-line user', x1: c.X(xl - px), x2: c.X(xh + px), y1: c.Y(b0 + b1 * (xl - px)), y2: c.Y(b0 + b1 * (xh + px)),
-          tip: { tag: 'Tu recta', title: `Ŷ = ${F(b0, 2)} + ${F(b1, 3)}·X`, body: tx('Ajusta la pendiente y la altura para que los residuos (líneas verticales) sean lo más cortos posible.', 'Adjust the slope and the height so that the residuals (vertical lines) are as short as possible.') } }));
+          tip: { tag: tx('Tu recta', 'Your line'), title: `Ŷ = ${F(b0, 2)} + ${F(b1, 3)}·X`, body: tx('Ajusta la pendiente y la altura para que los residuos (líneas verticales) sean lo más cortos posible.', 'Adjust the slope and the height so that the residuals (vertical lines) are as short as possible.') } }));
         xs.forEach((x, i) => {
           const pred = b0 + b1 * x, e = ys[i] - pred;
           c.plot.appendChild(s('circle', { class: 'pt ga', cx: c.X(x), cy: c.Y(ys[i]), r: 4,

@@ -27,7 +27,7 @@
       function drawP() {
         pBox.innerHTML = '';
         const z = diff / se, p = 2 * (1 - Stats.normCdf(Math.abs(z)));
-        const c = chart({ x: [-4.2, 4.2], y: [0, 0.45], h: 250, xLabel: tx('estadístico z (diferencia ÷ error estándar)', 'z statistic (difference ÷ standard error)'), yLabel: 'densidad', yFmt: () => '' });
+        const c = chart({ x: [-4.2, 4.2], y: [0, 0.45], h: 250, xLabel: tx('estadístico z (diferencia ÷ error estándar)', 'z statistic (difference ÷ standard error)'), yLabel: tx('densidad', 'density'), yFmt: () => '' });
         const area = (a, b, cls, t) => { const pts = [[c.X(a), c.Y(0)]]; for (let i = 0; i <= 80; i++) { const x = a + (b - a) * i / 80; pts.push([c.X(x), c.Y(Stats.normPdf(x))]); } pts.push([c.X(b), c.Y(0)]); c.plot.appendChild(s('path', { d: pathFrom(pts) + 'Z', class: 'region ' + cls, tip: t })); };
         const az = Math.min(Math.abs(z), 4.2);
         area(-az, az, 'r-accept', { tag: tx('Bajo H₀', 'Under H₀'), title: tx('Resultados menos extremos que el nuestro', 'Results less extreme than ours'), body: tx(`Si no hubiera diferencia real, el ${F((1 - p) * 100, 1)}% de las muestras daría una diferencia más pequeña que la nuestra.`, `If there were no real difference, ${F((1 - p) * 100, 1)}% of samples would give a smaller difference than ours.`) });
@@ -64,7 +64,7 @@
         const delta = d * Math.sqrt(nn / 2), crit = Stats.normInv(1 - alpha / 2);
         const power = 1 - Stats.normCdf(crit - delta) + Stats.normCdf(-crit - delta), beta = 1 - power;
         const xlo = -4, xhi = Math.max(5, delta + 4);
-        const c = chart({ x: [xlo, xhi], y: [0, 0.45], h: 260, xLabel: tx('estadístico z', 'z statistic'), yLabel: 'densidad', yFmt: () => '' });
+        const c = chart({ x: [xlo, xhi], y: [0, 0.45], h: 260, xLabel: tx('estadístico z', 'z statistic'), yLabel: tx('densidad', 'density'), yFmt: () => '' });
         const area = (mu, a, b, cls, t) => { const pts = [[c.X(a), c.Y(0)]]; for (let i = 0; i <= 80; i++) { const x = a + (b - a) * i / 80; pts.push([c.X(x), c.Y(Stats.normPdf(x, mu))]); } pts.push([c.X(b), c.Y(0)]); c.plot.appendChild(s('path', { d: pathFrom(pts) + 'Z', class: 'region ' + cls, tip: t })); };
         area(delta, crit, xhi, 'r-power', { tag: tx('Potencia', 'Power'), title: `1 − β = ${F(power * 100, 1)}%`, body: tx(`Si la diferencia real es de ${F(d, 2)} DE, detectaríamos el efecto en el ${F(power * 100, 0)}% de los estudios con n = ${nn} por grupo.`, `If the real difference is ${F(d, 2)} SD, we would detect the effect in ${F(power * 100, 0)}% of studies with n = ${nn} per group.`) });
         area(delta, xlo, crit, 'r-beta', { tag: tx('Error tipo II', 'Type II error'), title: `β = ${F(beta * 100, 1)}%`, body: tx('Parte de la curva H₁ que cae en la zona de "no rechazo": hay efecto, pero no lo vemos.', 'The part of the H₁ curve that falls in the "do not reject" zone: there is an effect, but we do not see it.') });

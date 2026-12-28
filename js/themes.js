@@ -286,6 +286,31 @@
   }
   if (window.LANG === 'en') THEMES.forEach((t) => { mergeText(t, EN[t.id]); if (t.cluster) t.cluster.f = false; });
 
+  // Variable asimétrica de cada área (log-normal): sirve para mediana, boxplot, atípicos y desigualdad
+  const SKEW = {
+    educacion: { es: { name: 'ingreso mensual del hogar', short: 'ingreso del hogar', v: 'ingreso_hogar', unit: 'miles de $', q: '¿Cuánto gana al mes un hogar "típico"?' },
+      en: { name: 'monthly household income', short: 'household income', v: 'hh_income', unit: 'thousands of $', q: 'How much does a "typical" household earn per month?' }, median: 900, sigma: 0.6, dec: 0 },
+    trabajo: { es: { name: 'antigüedad en el empleo actual', short: 'antigüedad', v: 'antiguedad', unit: 'años', q: '¿Cuánto tiempo lleva en su empleo una persona "típica"?' },
+      en: { name: 'time in current job', short: 'job tenure', v: 'tenure', unit: 'years', q: 'How long has a "typical" person been in their job?' }, median: 4, sigma: 0.75, dec: 1 },
+    salud: { es: { name: 'gasto mensual de bolsillo en salud', short: 'gasto en salud', v: 'gasto_salud', unit: 'miles de $', q: '¿Cuánto gasta al mes en salud una persona "típica"?' },
+      en: { name: 'monthly out-of-pocket health spending', short: 'health spending', v: 'health_spend', unit: 'thousands of $', q: 'How much does a "typical" person spend on health per month?' }, median: 30, sigma: 0.7, dec: 0 },
+    politica: { es: { name: 'minutos semanales siguiendo noticias políticas', short: 'minutos de noticias', v: 'min_noticias', unit: 'minutos', q: '¿Cuánto tiempo dedica a las noticias políticas una persona "típica"?' },
+      en: { name: 'weekly minutes following political news', short: 'news minutes', v: 'news_minutes', unit: 'minutes', q: 'How much time does a "typical" person spend on political news?' }, median: 60, sigma: 0.7, dec: 0 },
+    migracion: { es: { name: 'remesas enviadas al mes', short: 'remesas', v: 'remesas', unit: 'miles de $', q: '¿Cuánto dinero envía al mes una persona "típica"?' },
+      en: { name: 'remittances sent per month', short: 'remittances', v: 'remittances', unit: 'thousands of $', q: 'How much money does a "typical" person send per month?' }, median: 120, sigma: 0.65, dec: 0 },
+    genero: { es: { name: 'ingreso mensual propio', short: 'ingreso propio', v: 'ingreso_propio', unit: 'miles de $', q: '¿Cuál es el ingreso propio de una persona "típica"?' },
+      en: { name: 'own monthly income', short: 'own income', v: 'own_income', unit: 'thousands of $', q: 'What is the own income of a "typical" person?' }, median: 550, sigma: 0.65, dec: 0 },
+    ambiente: { es: { name: 'consumo mensual de electricidad', short: 'consumo eléctrico', v: 'consumo_kwh', unit: 'kWh', q: '¿Cuánta electricidad consume una persona "típica"?' },
+      en: { name: 'monthly electricity use', short: 'electricity use', v: 'kwh_use', unit: 'kWh', q: 'How much electricity does a "typical" person use?' }, median: 180, sigma: 0.55, dec: 0 },
+    seguridad: { es: { name: 'gasto anual en seguridad del hogar', short: 'gasto en seguridad', v: 'gasto_seg', unit: 'miles de $', q: '¿Cuánto gasta en proteger su hogar una persona "típica"?' },
+      en: { name: 'yearly spending on home security', short: 'security spending', v: 'security_spend', unit: 'thousands of $', q: 'How much does a "typical" person spend on protecting their home?' }, median: 90, sigma: 0.7, dec: 0 },
+    redes: { es: { name: 'número de seguidores', short: 'seguidores', v: 'seguidores', unit: 'seguidores', q: '¿Cuántos seguidores tiene una persona "típica"?' },
+      en: { name: 'number of followers', short: 'followers', v: 'followers', unit: 'followers', q: 'How many followers does a "typical" person have?' }, median: 300, sigma: 0.75, dec: 0 },
+    ciudad: { es: { name: 'gasto mensual en transporte', short: 'gasto en transporte', v: 'gasto_transp', unit: 'miles de $', q: '¿Cuánto gasta al mes en transporte una persona "típica"?' },
+      en: { name: 'monthly transport spending', short: 'transport spending', v: 'transport_spend', unit: 'thousands of $', q: 'How much does a "typical" person spend on transport per month?' }, median: 45, sigma: 0.6, dec: 0 },
+  };
+  THEMES.forEach((t) => { const k = SKEW[t.id]; t.skew = { ...k[window.LANG === 'en' ? 'en' : 'es'], median: k.median, sigma: k.sigma, dec: k.dec }; });
+
   const clamp = (v, lo, hi) => Math.max(lo ?? -Infinity, Math.min(hi ?? Infinity, v));
   const roundTo = (v, d) => { const f = 10 ** d; return Math.round(v * f) / f; };
 
@@ -314,6 +339,17 @@
     return rows;
   }
 
+  /** Primer predictor con cero real (horas, años, km…), no un índice en puntos. */
+  const ratioX = (T) => { const i = T.xs.findIndex((x) => !/^(puntos|points)$/.test(x.unit)); return { ...T.xs[i], i }; };
+
+  /** Muestra simulada de la variable asimétrica del tema. */
+  function skewed(T, n, seed) {
+    const r = Stats.rng(seed ?? Stats.hashStr(T.id + '-asim')), S = T.skew;
+    // se descartan los valores más allá de ±2,7 DE, para que un solo caso no aplaste el gráfico
+    const z = () => { let v = r.normal(); while (Math.abs(v) > 2.7) v = r.normal(); return v; };
+    return Array.from({ length: n }, () => roundTo(S.median * Math.exp(S.sigma * z()), S.dec));
+  }
+
   /** Lista de variables (para el generador de hipótesis). */
   function variables(T) {
     return [
@@ -325,5 +361,5 @@
     ];
   }
 
-  window.Themes = { list: THEMES, byId: (id) => THEMES.find((t) => t.id === id) || THEMES[0], generate, variables };
+  window.Themes = { list: THEMES, byId: (id) => THEMES.find((t) => t.id === id) || THEMES[0], generate, skewed, ratioX, variables };
 })();

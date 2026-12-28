@@ -53,6 +53,7 @@
   // Qué leer en cada módulo (temas, no números de capítulo)
   const BY_MODULE = {
     distribuciones: [['agresti-ssm', tx('Los capítulos sobre estadística descriptiva y distribuciones de probabilidad.', 'The chapters on descriptive statistics and probability distributions.')], ['openintro', tx('La introducción a los datos y la sección sobre la distribución normal.', 'The introduction to data and the section on the normal distribution.')]],
+    normal: [['agresti-ssm', tx('El capítulo sobre distribuciones de probabilidad.', 'The chapter on probability distributions.')], ['openintro', tx('La sección sobre la distribución normal.', 'The section on the normal distribution.')]],
     muestreo: [['agresti-ssm', tx('Los capítulos sobre muestreo, distribuciones muestrales y estimación por intervalos.', 'The chapters on sampling, sampling distributions and interval estimation.')], ['openintro', tx('Los fundamentos de la inferencia: variabilidad muestral e intervalos de confianza.', 'The foundations of inference: sampling variability and confidence intervals.')], ['ros', tx('La primera parte, sobre incertidumbre y simulación.', 'The first part, on uncertainty and simulation.')]],
     proporciones: [['agresti-ssm', tx('La probabilidad y la estimación de proporciones.', 'Probability and the estimation of proportions.')], ['openintro', tx('Probabilidad condicional e inferencia para datos categóricos.', 'Conditional probability and inference for categorical data.')]],
     logica: [['agresti-ssm', tx('El capítulo sobre pruebas de significancia (errores tipo I y II, potencia).', 'The chapter on significance tests (type I and II errors, power).')], ['asa2016', tx('Los seis principios sobre qué es y qué no es un valor p.', 'The six principles on what a p-value is and is not.')], ['asa2019', tx('Las recomendaciones para ir "más allá de p < 0,05".', 'The recommendations for going "beyond p < 0.05".')]],
@@ -120,7 +121,7 @@
     ],
   };
   const CHECKLISTS = {
-    distribuciones: CK.desc, muestreo: CK.desc, proporciones: CK.desc,
+    distribuciones: CK.desc, normal: CK.desc, muestreo: CK.desc, proporciones: CK.desc,
     logica: CK.test, ttest: CK.test, chi: CK.test, correlacion: CK.test, anova: CK.test,
     regsimple: CK.reg, regresion: CK.reg, supuestos: CK.reg, interacciones: CK.inter,
     logit: CK.cat, efectosmarg: CK.cat,

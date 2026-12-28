@@ -318,9 +318,9 @@
     document.body.appendChild(ov);
   }
 
-  // Modo de lectura: 'all' (todo) o 'core' (sólo lo esencial)
+  // Modo de lectura: 'core' (esencial), 'mid' (esencial + profundizar) o 'all' (todo)
   let readMode = store.get('ecs-read') || 'all';
-  function applyReadMode() { document.body.classList.toggle('mode-core', readMode === 'core'); }
+  function applyReadMode() { document.body.classList.toggle('mode-core', readMode === 'core'); document.body.classList.toggle('mode-mid', readMode === 'mid'); }
 
   function nodeChip(id) {
     const n = Curriculum.byId(id);
@@ -331,7 +331,7 @@
   function moduleHead(mod, node, T) {
     const L = Curriculum.LEVELS[node.level - 1];
     const deps = Curriculum.dependents(node.id), b = Curriculum.basal(node.id);
-    const readSeg = h('div', { class: 'seg small' }, [['core', tx('● Sólo lo esencial', '● Essentials only')], ['all', tx('Todo el contenido', 'All content')]].map(([k, lbl]) => {
+    const readSeg = h('div', { class: 'seg small' }, [['core', tx('● Lo esencial', '● Essentials')], ['mid', tx('◆ + Profundizar', '◆ + Go deeper')], ['all', tx('▲ Todo', '▲ Everything')]].map(([k, lbl]) => {
       const btn = h('button', { type: 'button', class: readMode === k ? 'on' : '', onclick: () => { readMode = k; store.set('ecs-read', k); applyReadMode(); readSeg.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === btn)); } }, lbl);
       return btn;
     }));
@@ -375,7 +375,7 @@
     main.appendChild(body);
     if (mod) mod.render(body, T);
     else body.appendChild(soonPage(node));
-    if (mod && window.Learn) Learn.decorate(body, node, T);
+    if (mod && window.Learn) Learn.decorate(body, node, T, mod);
     if (node && node.status === 'ready') wireSections(body);
     else if (onScroll) { window.removeEventListener('scroll', onScroll); onScroll = null; }
     // navegación anterior / siguiente en la ruta (sólo módulos disponibles)

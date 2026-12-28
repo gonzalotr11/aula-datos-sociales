@@ -42,6 +42,9 @@ js/modules/*.js       Un archivo por módulo (App.register({...}))
 - **Datos simulados** con semilla: reproducibles por tema, con relaciones plausibles.
 - **Nuevo módulo**: crear `js/modules/x.js` con `App.register({ id, num, group, title, render })`
   y agregarlo a `index.html`.
+- **Estructura común de los módulos** (en 1.1 y 1.2 por ahora): `hook` (para qué sirve), intro, tarjetas
+  esenciales, paso a paso, fichas "Para saber más" y práctica. Las piezas están en `js/componentes.js`
+  y las fichas extensas en `js/fichas/`. Ver `js/modules/distribuciones.js` como modelo.
 - **Dos idiomas**: cada texto visible se escribe como `tx('texto en español', 'English text')`.
   Los temas tienen además una capa en inglés (`EN` en `themes.js`) con nombres, unidades y
   códigos de variable. Al agregar texto nuevo, escribir siempre ambas versiones.
@@ -51,7 +54,7 @@ js/modules/*.js       Un archivo por módulo (App.register({...}))
 ## English
 
 **aula_datos_sociales** is an open classroom for learning statistics through the questions of the
-social sciences: an interactive, dependency-free static site (plain HTML/CSS/JS) with 18 modules
+social sciences: an interactive, dependency-free static site (plain HTML/CSS/JS) with 19 modules
 in 5 levels, from distributions to multilevel logit, plus a glossary, a hypothesis generator and an
 R/Stata output reader. Every number, chart and term has a hover explanation, and the examples can
 be switched between 10 subject areas (education, work, health, politics, migration, and more).

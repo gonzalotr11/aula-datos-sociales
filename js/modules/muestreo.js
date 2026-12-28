@@ -29,7 +29,7 @@
       function drawPop() {
         popBox.innerHTML = '';
         const bins = App.histogram(pop, lo, hi, 40), maxN = Math.max(...bins.map((b) => b.n));
-        const c = chart({ x: [lo, hi], y: [0, maxN * 1.1], h: 200, xLabel: `${Y.short} (${Y.unit})`, yLabel: 'frecuencia', yFmt: () => '' });
+        const c = chart({ x: [lo, hi], y: [0, maxN * 1.1], h: 200, xLabel: `${Y.short} (${Y.unit})`, yLabel: tx('frecuencia', 'frequency'), yFmt: () => '' });
         bins.forEach((b) => c.plot.appendChild(s('rect', { class: 'bar pop', x: c.X(b.x0), width: c.X(b.x1) - c.X(b.x0) - 0.5, y: c.Y(b.n), height: c.Y(0) - c.Y(b.n) })));
         c.plot.appendChild(s('line', { class: 'mean-line', x1: c.X(mu), x2: c.X(mu), y1: c.m.t, y2: c.Y(0), tip: { tag: tx('Parámetro', 'Parameter'), title: `μ = ${fy(mu)}`, body: tx(`La media <b>verdadera</b> de la población. En la vida real casi nunca la conocemos: es justamente lo que queremos estimar.`, `The <b>true</b> mean of the population. In real life we almost never know it: it is precisely what we want to estimate.`) } }));
         // puntos de la muestra

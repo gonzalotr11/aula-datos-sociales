@@ -93,7 +93,7 @@
               { tag: tx('SC dentro', 'SS within'), title: `Σ (yᵢ − ȳⱼ)² = ${F(A.ssw, 1)}`, body: tx('Cada persona respecto de la media de su grupo.', 'Each person relative to their group mean.') },
               { tag: tx('gl dentro', 'df within'), title: `N − k = ${A.N} − ${A.k} = ${A.dfw}`, body: tx('Observaciones menos grupos.', 'Observations minus groups.') },
               { tag: tx('MC dentro', 'MS within'), title: `${F(A.msw, 1)}`, body: tx(`Estimación de la varianza común dentro de los grupos (DE ≈ ${fy(Math.sqrt(A.msw))}).`, `Estimate of the common variance within groups (SD ≈ ${fy(Math.sqrt(A.msw))}).`) }, null, null]),
-            row(tx('Total', 'Total'), A.sst, A.N - 1, null, null, null, [{ tag: tx('Fuente', 'Source'), title: tx('Total', 'Total'), body: tx('SC entre + SC dentro.', 'SS between + SS within.') }, { tag: 'SC total', title: `Σ (yᵢ − ȳ)² = ${F(A.sst, 1)}`, body: tx('Variación de todos alrededor de la media general.', 'Variation of everyone around the grand mean.') }, null, null, null, null]))));
+            row(tx('Total', 'Total'), A.sst, A.N - 1, null, null, null, [{ tag: tx('Fuente', 'Source'), title: tx('Total', 'Total'), body: tx('SC entre + SC dentro.', 'SS between + SS within.') }, { tag: tx('SC total', 'Total SS'), title: `Σ (yᵢ − ȳ)² = ${F(A.sst, 1)}`, body: tx('Variación de todos alrededor de la media general.', 'Variation of everyone around the grand mean.') }, null, null, null, null]))));
       }
       function drawF() {
         fBox.innerHTML = '';
@@ -106,7 +106,7 @@
         postBox.appendChild(h('table', { class: 'ctab coef-table' },
           h('thead', null, h('tr', null, h('th', null, tx('Comparación', 'Comparison')), h('th', null, tx('Diferencia', 'Difference')),
             h('th', { tip: { tag: tx('Columna', 'Column'), title: tx('IC ajustado por Bonferroni', 'Bonferroni-adjusted CI'), body: tx(`Intervalo al ${F(100 - 5 / m, 1)}% para que el conjunto de ${m} intervalos tenga 95% de confianza global.`, `${F(100 - 5 / m, 1)}% interval so that the set of ${m} intervals has 95% overall confidence.`) } }, 'IC 95% (ajustado)'),
-            h('th', { tip: { tag: tx('Columna', 'Column'), title: 'p ajustado (Bonferroni)', body: tx(`p de cada prueba t × ${m} (número de comparaciones), con tope en 1. Controla la tasa de error del conjunto.`, `p of each t-test × ${m} (number of comparisons), capped at 1. It controls the error rate of the set.`) } }, 'p ajustado'))),
+            h('th', { tip: { tag: tx('Columna', 'Column'), title: tx('p ajustado (Bonferroni)', 'Adjusted p (Bonferroni)'), body: tx(`p de cada prueba t × ${m} (número de comparaciones), con tope en 1. Controla la tasa de error del conjunto.`, `p of each t-test × ${m} (number of comparisons), capped at 1. It controls the error rate of the set.`) } }, 'p ajustado'))),
           h('tbody', null, pairs.map(([a, b]) => {
             const d = A.means[b] - A.means[a], se = Math.sqrt(A.msw * (1 / A.ns[a] + 1 / A.ns[b])), t = d / se;
             const p = Math.min(1, 2 * (1 - Stats.tCdf(Math.abs(t), A.dfw)) * m);

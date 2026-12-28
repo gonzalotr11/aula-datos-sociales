@@ -20,8 +20,9 @@
 
   const NODES = [
     // Nivel 1
-    { id: 'distribuciones', level: 1, title: tx('Distribuciones', 'Distributions'), req: [], status: 'ready', summary: tx('Histogramas, media, desviación estándar, la curva normal y el puntaje z.', 'Histograms, mean, standard deviation, the normal curve and the z-score.') },
-    { id: 'muestreo', level: 1, title: tx('Población y muestra', 'Population and sample'), req: ['distribuciones'], status: 'ready', summary: tx('Parámetros vs. estadísticos, distribución muestral, error estándar.', 'Parameters vs. statistics, sampling distribution, standard error.') },
+    { id: 'distribuciones', level: 1, title: tx('Describir una variable', 'Describing a variable'), req: [], status: 'ready', summary: tx('Histograma, centro, dispersión, percentiles, boxplot, asimetría y valores atípicos.', 'Histogram, center, spread, percentiles, boxplot, skewness and outliers.') },
+    { id: 'normal', level: 1, title: tx('La curva normal y el puntaje z', 'The normal curve and the z-score'), req: ['distribuciones'], status: 'ready', summary: tx('La regla 68–95–99,7, el puntaje z y cómo pasar de z a percentil.', 'The 68–95–99.7 rule, the z-score and how to go from z to percentile.') },
+    { id: 'muestreo', level: 1, title: tx('Población y muestra', 'Population and sample'), req: ['normal'], status: 'ready', summary: tx('Parámetros vs. estadísticos, distribución muestral, error estándar.', 'Parameters vs. statistics, sampling distribution, standard error.') },
     { id: 'proporciones', level: 1, title: tx('Probabilidades y proporciones', 'Probabilities and proportions'), req: ['muestreo'], status: 'ready', summary: tx('Probabilidad conjunta, marginal y condicional; intervalo para una proporción.', 'Joint, marginal and conditional probability; confidence interval for a proportion.') },
     // Nivel 2
     { id: 'logica', level: 2, title: tx('Lógica de las pruebas de hipótesis', 'The logic of hypothesis testing'), req: ['muestreo'], status: 'ready', summary: tx('H₀ y H₁, valor p, nivel de significancia, errores tipo I y II, potencia.', 'H₀ and H₁, p-value, significance level, type I and II errors, power.') },

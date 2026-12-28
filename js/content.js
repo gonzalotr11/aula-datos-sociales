@@ -13,28 +13,54 @@
 
   // ===================== NIVEL 1 =====================
   C.distribuciones = (T, G) => ({
-    idea: tx(`Antes de cualquier prueba o modelo, hay que <b>mirar cómo se reparten los datos</b>: dónde está el centro, cuánto varían y qué forma tienen.`, `Before any test or model, you need to <b>look at how the data are spread out</b>: where the center is, how much they vary and what shape they have.`),
-    para: tx(`Describir una ${G('variable', 'variable')} de forma resumida y detectar rarezas (valores extremos, asimetrías, errores de digitación).`, `Describe a ${G('variable', 'variable')} in summary form and spot oddities (extreme values, skewness, data-entry errors).`),
-    cuando: tx('Siempre, como primer paso de cualquier análisis. Toda técnica posterior se apoya en estas ideas.', 'Always, as the first step of any analysis. Every later technique builds on these ideas.'),
-    datos: tx(`Una variable numérica medida en un conjunto de casos (aquí, ${T.y.name}).`, `A numeric variable measured on a set of cases (here, ${T.y.name}).`),
+    idea: tx(`Una lista con cientos de valores no se entiende a simple vista. Describir es <b>resumirla sin deformarla</b>: dónde está el centro, cuánto varían los casos, qué lugar ocupa cada uno y qué forma tiene el conjunto.`, `A list with hundreds of values cannot be understood at a glance. Describing it means <b>summarizing it without distorting it</b>: where the center is, how much the cases vary, where each one stands and what shape the whole has.`),
+    para: tx(`Conocer una ${G('variable', 'variable')} antes de analizarla, resumirla en una tabla y detectar rarezas o errores.`, `Get to know a ${G('variable', 'variable')} before analyzing it, summarize it in a table and spot oddities or errors.`),
+    cuando: tx('Siempre, como primer paso de cualquier análisis.', 'Always, as the first step of any analysis.'),
+    datos: tx(`Una variable numérica medida en un conjunto de casos. Aquí usamos dos: ${T.y.name} y ${T.skew.name}.`, `A numeric variable measured on a set of cases. Here we use two: ${T.y.name} and ${T.skew.name}.`),
     intuicion: [
-      tx(`Si ordenáramos a todos los ${T.pop.units} según su ${T.y.short}, veríamos que la mayoría se concentra en ciertos valores y unos pocos quedan en los extremos. Esa "silueta" es la ${G('distribucion', 'distribución')}.`, `If we lined up all ${T.pop.units} by their ${T.y.short}, we would see that most are concentrated around certain values and a few sit at the extremes. That "silhouette" is the ${G('distribucion', 'distribution')}.`),
-      tx(`Para resumirla usamos dos tipos de números: uno de <b>centro</b> (la ${G('media', 'media')} o la ${G('mediana', 'mediana')}) y uno de <b>dispersión</b> (la ${G('desviacion', 'desviación estándar')}). Dos grupos pueden tener la misma media y ser muy distintos si uno es mucho más heterogéneo.`, `To summarize it we use two kinds of numbers: one for the <b>center</b> (the ${G('media', 'mean')} or the ${G('mediana', 'median')}) and one for <b>spread</b> (the ${G('desviacion', 'standard deviation')}). Two groups can have the same mean and be very different if one is much more heterogeneous.`),
-      tx(`Muchas variables sociales se parecen a una campana: la ${G('normal', 'distribución normal')}. Conocer su forma permite calcular qué tan "raro" es un valor, usando el ${G('z', 'puntaje z')}.`, `Many social variables look like a bell: the ${G('normal', 'normal distribution')}. Knowing its shape lets us calculate how "unusual" a value is, using the ${G('z', 'z-score')}.`),
+      tx(`Imagina a todos los casos ordenados según su valor. Muchos se concentran en ciertos valores y pocos quedan en los extremos. Esa silueta es la ${G('distribucion', 'distribución')}, y el ${G('histograma', 'histograma')} la dibuja.`, `Picture all the cases sorted by their value. Many cluster around certain values and few sit at the extremes. That silhouette is the ${G('distribucion', 'distribution')}, and the ${G('histograma', 'histogram')} draws it.`),
+      tx(`Para resumirla respondemos cuatro preguntas. ¿Dónde está el <b>centro</b>? (${G('media', 'media')}, ${G('mediana', 'mediana')}, ${G('moda', 'moda')}). ¿Cuánto se <b>dispersan</b>? (${G('desviacion', 'desviación estándar')}, ${G('ric', 'rango intercuartílico')}). ¿Qué <b>posición</b> ocupa un caso? (${G('percentil', 'percentiles')}). ¿Qué <b>forma</b> tiene? (${G('asimetria', 'asimetría')}).`, `To summarize it we answer four questions. Where is the <b>center</b>? (${G('media', 'mean')}, ${G('mediana', 'median')}, ${G('moda', 'mode')}). How much do cases <b>spread</b>? (${G('desviacion', 'standard deviation')}, ${G('ric', 'interquartile range')}). What <b>position</b> does a case hold? (${G('percentil', 'percentiles')}). What <b>shape</b> does it have? (${G('asimetria', 'skewness')}).`),
+      tx(`El ${G('boxplot', 'boxplot')} reúne casi todo en un dibujo pequeño, ideal para comparar grupos.`, `The ${G('boxplot', 'boxplot')} brings almost everything together in a small drawing, ideal for comparing groups.`),
     ],
     pasos: [
-      tx('Mirar un histograma: ¿es simétrico?, ¿tiene una cola larga?, ¿hay valores imposibles?', 'Look at a histogram: is it symmetric? does it have a long tail? are there impossible values?'),
-      tx('Calcular centro (media y mediana). Si difieren mucho, la distribución es asimétrica.', 'Calculate the center (mean and median). If they differ a lot, the distribution is skewed.'),
-      tx('Calcular dispersión (desviación estándar, rango).', 'Calculate the spread (standard deviation, range).'),
-      tx('Si la forma es aproximadamente normal, usar la regla 68–95–99,7 para interpretar valores.', 'If the shape is approximately normal, use the 68–95–99.7 rule to interpret values.'),
+      tx('Mirar un histograma: ¿una o más concentraciones?, ¿cola larga?, ¿valores imposibles?', 'Look at a histogram: one or more concentrations? a long tail? impossible values?'),
+      tx('Calcular la media y la mediana, y compararlas.', 'Calculate the mean and the median, and compare them.'),
+      tx('Elegir la pareja de resumen: media y desviación estándar si es simétrica; mediana y rango intercuartílico si es asimétrica.', 'Choose the summary pair: mean and standard deviation if symmetric; median and interquartile range if skewed.'),
+      tx('Revisar los valores atípicos uno por uno.', 'Check the outliers one by one.'),
+      tx('Informar cuántos casos hay y cuántos datos faltan.', 'Report how many cases there are and how many values are missing.'),
     ],
-    ejemplo: tx(`Supón que la media de ${T.y.name} es ${n(T.y.mean)} ${T.y.unit} y la desviación estándar ${n(T.y.sd)}. Un caso con ${n(T.y.mean + T.y.sd)} ${T.y.unit} está 1 DE sobre la media (z = 1): aproximadamente el 84% de ${T.pop.units} tiene un valor menor.`, `Suppose the mean of ${T.y.name} is ${n(T.y.mean)} ${T.y.unit} and the standard deviation is ${n(T.y.sd)}. A case with ${n(T.y.mean + T.y.sd)} ${T.y.unit} is 1 SD above the mean (z = 1): about 84% of ${T.pop.units} have a lower value.`),
     errores: [
-      tx('Reportar sólo la media en variables muy asimétricas (como el ingreso): la mediana suele representar mejor al caso típico.', 'Reporting only the mean for very skewed variables (such as income): the median usually represents the typical case better.'),
-      tx('Confundir desviación estándar (variación entre personas) con error estándar (precisión de una estimación).', 'Confusing the standard deviation (variation between people) with the standard error (precision of an estimate).'),
-      tx('Suponer que todo es normal sin mirar el gráfico.', 'Assuming everything is normal without looking at the plot.'),
+      tx('Informar sólo la media en variables muy asimétricas, como el ingreso.', 'Reporting only the mean for very skewed variables, such as income.'),
+      tx('Confundir percentil con porcentaje de logro.', 'Confusing a percentile with a percent score.'),
+      tx('Borrar los valores atípicos sin averiguar qué son.', 'Deleting outliers without finding out what they are.'),
+      tx('Confundir desviación estándar (variación entre casos) con error estándar (precisión de una estimación).', 'Confusing the standard deviation (variation between cases) with the standard error (precision of an estimate).'),
     ],
-    reporte: tx(`"El puntaje promedio fue de 500 puntos (DE = 100; mediana = 504)." En tablas descriptivas se reportan media, DE, mínimo, máximo y n de cada variable.`, `"The average score was 500 points (SD = 100; median = 504)." Descriptive tables report the mean, SD, minimum, maximum and n of each variable.`),
+    reporte: tx('"El ingreso mensual mediano fue de $620 mil (RIC: 430–910; n = 1.204). El puntaje promedio fue de 500 puntos (DE = 100)." Se usa mediana y RIC para la variable asimétrica, y media y DE para la simétrica.', '"The median monthly income was $620 thousand (IQR: 430–910; n = 1,204). The average score was 500 points (SD = 100)." The median and IQR are used for the skewed variable, and the mean and SD for the symmetric one.'),
+  });
+
+  C.normal = (T, G) => ({
+    idea: tx(`Un valor suelto no dice si es alto o bajo. La ${G('normal', 'curva normal')} y el ${G('z', 'puntaje z')} permiten ubicarlo <b>respecto de todos los demás</b>, en cualquier escala.`, `A single value does not tell you whether it is high or low. The ${G('normal', 'normal curve')} and the ${G('z', 'z-score')} let you place it <b>relative to everyone else</b>, on any scale.`),
+    para: tx('Saber qué tan usual es un valor y comparar variables con unidades distintas.', 'Know how usual a value is and compare variables with different units.'),
+    cuando: tx('Cuando la variable tiene forma de campana. Es también la base de los intervalos y las pruebas que vienen después.', 'When the variable is bell-shaped. It is also the basis of the intervals and tests that come later.'),
+    datos: tx('La media y la desviación estándar de la variable.', 'The mean and standard deviation of the variable.'),
+    intuicion: [
+      tx(`En muchas variables, como ${T.y.short}, la mayoría de los casos está cerca de la ${G('media', 'media')} y cada vez hay menos hacia los extremos, por igual en ambos lados. Esa es la campana.`, `In many variables, such as ${T.y.short}, most cases are close to the ${G('media', 'mean')} and there are fewer and fewer toward the extremes, equally on both sides. That is the bell.`),
+      tx(`La ${G('desviacion', 'desviación estándar')} funciona como un paso de tamaño fijo. A un paso de la media ya está el 68% de los casos; a dos pasos, el 95%.`, `The ${G('desviacion', 'standard deviation')} works like a step of fixed size. Within one step of the mean you already find 68% of the cases; within two steps, 95%.`),
+      tx('El puntaje z cuenta esos pasos. Como ya no tiene unidades, sirve para comparar puntos con horas, o kilos con pesos.', 'The z-score counts those steps. Since it no longer has units, it can compare points with hours, or kilos with dollars.'),
+    ],
+    pasos: [
+      tx('Mirar el histograma y confirmar que la forma es parecida a una campana.', 'Look at the histogram and confirm that the shape resembles a bell.'),
+      tx('Restar la media al valor y dividir por la desviación estándar.', 'Subtract the mean from the value and divide by the standard deviation.'),
+      tx('Interpretar el signo (sobre o bajo la media) y el tamaño (más de 2 es poco usual).', 'Interpret the sign (above or below the mean) and the size (more than 2 is unusual).'),
+      tx('Si hace falta, convertir el z en percentil.', 'If needed, convert the z into a percentile.'),
+    ],
+    ejemplo: tx(`Si ${T.y.name} tiene media ${n(T.y.mean)} y desviación estándar ${n(T.y.sd)}, un caso con ${n(T.y.mean + T.y.sd)} ${T.y.unit} tiene z = 1: supera a cerca del 84% de los casos.`, `If ${T.y.name} has mean ${n(T.y.mean)} and standard deviation ${n(T.y.sd)}, a case with ${n(T.y.mean + T.y.sd)} ${T.y.unit} has z = 1: it is above about 84% of the cases.`),
+    errores: [
+      tx('Suponer que toda variable es normal sin mirar el gráfico.', 'Assuming every variable is normal without looking at the plot.'),
+      tx('Convertir z en percentil cuando la distribución es asimétrica.', 'Converting z into a percentile when the distribution is skewed.'),
+      tx('Creer que estandarizar vuelve normal a una variable: cambia la escala, no la forma.', 'Thinking that standardizing makes a variable normal: it changes the scale, not the shape.'),
+    ],
+    reporte: tx('"Su puntaje estuvo 1,5 desviaciones estándar sobre la media nacional (z = 1,5; percentil 93)."', '"Their score was 1.5 standard deviations above the national mean (z = 1.5; 93rd percentile)."'),
   });
 
   C.muestreo = (T, G) => ({

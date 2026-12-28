@@ -21,10 +21,18 @@
     'distribucion': { t: tx('Distribución', 'Distribution'), b: tx('La forma en que se reparten los valores de una variable: cuáles son frecuentes, cuáles raros, dónde está el centro y cuánto se dispersan. Se suele mirar con un histograma.', 'How the values of a variable are spread out: which are common, which are rare, where the center is and how dispersed they are. It is usually examined with a histogram.'), see: ['distribuciones'] },
     'media': { t: tx('Media (promedio)', 'Mean (average)'), b: tx('Suma de todos los valores dividida por el número de casos. Es el "centro de gravedad" de la distribución. Es sensible a valores extremos: unos pocos ingresos muy altos pueden subirla mucho.', 'The sum of all values divided by the number of cases. It is the "center of gravity" of the distribution. It is sensitive to extreme values: a few very high incomes can pull it up a lot.'), see: ['distribuciones'] },
     'mediana': { t: tx('Mediana', 'Median'), b: tx('El valor que deja a la mitad de los casos por debajo y a la otra mitad por encima. Es robusta a valores extremos, por eso se prefiere para variables asimétricas como el ingreso.', 'The value that leaves half of the cases below and the other half above. It is robust to extreme values, which is why it is preferred for skewed variables such as income.'), see: ['distribuciones'] },
+    'histograma': { t: tx('Histograma', 'Histogram'), b: tx('Gráfico que divide los valores en tramos del mismo ancho y dibuja una barra por tramo. La altura indica cuántos casos hay.', 'A chart that divides the values into intervals of equal width and draws one bar per interval. The height shows how many cases there are.'), see: ['distribuciones'] },
+    'moda': { t: tx('Moda', 'Mode'), b: tx('El valor o la categoría que más se repite. Es la única medida de centro que sirve para variables nominales.', 'The value or category that appears most often. It is the only measure of center that works for nominal variables.'), see: ['distribuciones'] },
+    'percentil': { t: tx('Percentil', 'Percentile'), b: tx('El valor que deja por debajo a cierto porcentaje de los casos. El percentil 80 deja al 80% por debajo. No es un porcentaje de logro.', 'The value that leaves a certain percentage of cases below it. The 80th percentile leaves 80% below. It is not a percent score.'), see: ['distribuciones'] },
+    'cuartil': { t: tx('Cuartil', 'Quartile'), b: tx('Los tres valores que dividen los casos ordenados en cuatro partes iguales: Q1 (percentil 25), Q2 (la mediana) y Q3 (percentil 75).', 'The three values that divide the sorted cases into four equal parts: Q1 (25th percentile), Q2 (the median) and Q3 (75th percentile).'), see: ['distribuciones'] },
+    'ric': { t: tx('Rango intercuartílico (RIC)', 'Interquartile range (IQR)'), b: tx('La distancia entre Q3 y Q1: el ancho de la mitad central de los casos. No le afectan los valores extremos.', 'The distance between Q3 and Q1: the width of the middle half of the cases. It is not affected by extreme values.'), see: ['distribuciones'] },
+    'boxplot': { t: tx('Boxplot (diagrama de caja)', 'Boxplot'), b: tx('Gráfico que resume una distribución con la mediana (línea), la mitad central (caja), los casos no extremos (bigotes) y los atípicos (puntos).', 'A chart that summarizes a distribution with the median (line), the middle half (box), the non-extreme cases (whiskers) and the outliers (dots).'), see: ['distribuciones'] },
+    'asimetria': { t: tx('Asimetría', 'Skewness'), b: tx('Cuando un lado de la distribución se estira más que el otro. El nombre lo da la cola larga: a la derecha (como el ingreso) o a la izquierda.', 'When one side of the distribution stretches further than the other. The long tail gives the name: to the right (like income) or to the left.'), see: ['distribuciones'] },
+    'atipico': { t: tx('Valor atípico (outlier)', 'Outlier'), b: tx('Un caso muy alejado del resto. En un boxplot, el que queda a más de 1,5 veces el RIC de la caja. Puede ser un error o un caso real: hay que revisarlo.', 'A case far away from the rest. In a boxplot, one that lies more than 1.5 times the IQR from the box. It may be an error or a real case: it needs to be checked.'), see: ['distribuciones'] },
     'desviacion': { t: tx('Desviación estándar', 'Standard deviation'), b: tx('La distancia típica entre cada valor y la media, en las mismas unidades de la variable. Una desviación estándar pequeña indica casos parecidos entre sí; una grande, mucha heterogeneidad.', 'The typical distance between each value and the mean, in the same units as the variable. A small standard deviation means similar cases; a large one, a lot of heterogeneity.'), see: ['distribuciones'] },
     'varianza': { t: tx('Varianza', 'Variance'), b: tx('La desviación estándar al cuadrado. Es menos intuitiva (sus unidades están al cuadrado), pero es la "moneda" con la que trabajan muchas técnicas: ANOVA, R², modelos multinivel.', 'The standard deviation squared. It is less intuitive (its units are squared), but it is the "currency" many techniques work with: ANOVA, R², multilevel models.'), see: ['anova', 'multinivel'] },
-    'z': { t: tx('Puntaje z (estandarizado)', 'z-score (standardized)'), b: tx('Cuántas desviaciones estándar se aleja un caso de la media: z = (x − media) / DE. Permite comparar variables medidas en unidades distintas.', 'How many standard deviations a case lies from the mean: z = (x − mean) / SD. It allows comparing variables measured in different units.'), see: ['distribuciones'] },
-    'normal': { t: tx('Distribución normal', 'Normal distribution'), b: tx('La "campana de Gauss": simétrica, con la mayoría de los casos cerca de la media. Regla práctica: ~68% de los casos a ±1 DE, ~95% a ±2 DE. Muchas pruebas estadísticas se basan en ella.', 'The "bell curve": symmetric, with most cases near the mean. Rule of thumb: ~68% of cases within ±1 SD, ~95% within ±2 SD. Many statistical tests are based on it.'), see: ['distribuciones'] },
+    'z': { t: tx('Puntaje z (estandarizado)', 'z-score (standardized)'), b: tx('Cuántas desviaciones estándar se aleja un caso de la media: z = (x − media) / DE. Permite comparar variables medidas en unidades distintas.', 'How many standard deviations a case lies from the mean: z = (x − mean) / SD. It allows comparing variables measured in different units.'), see: ['normal'] },
+    'normal': { t: tx('Distribución normal', 'Normal distribution'), b: tx('La "campana de Gauss": simétrica, con la mayoría de los casos cerca de la media. Regla práctica: ~68% de los casos a ±1 DE, ~95% a ±2 DE. Muchas pruebas estadísticas se basan en ella.', 'The "bell curve": symmetric, with most cases near the mean. Rule of thumb: ~68% of cases within ±1 SD, ~95% within ±2 SD. Many statistical tests are based on it.'), see: ['normal'] },
     'poblacion': { t: tx('Población', 'Population'), b: (T) => tx(`El conjunto completo sobre el que queremos concluir: ${T.pop.who}. Sus características (parámetros) casi nunca se conocen directamente.`, `The complete set we want to draw conclusions about: ${T.pop.who}. Its characteristics (parameters) are almost never known directly.`), see: ['muestreo'] },
     'muestra': { t: tx('Muestra', 'Sample'), b: tx('El subconjunto de la población que efectivamente observamos. Si es aleatoria, permite estimar la población y cuantificar el error de esa estimación.', 'The subset of the population we actually observe. If it is random, it allows us to estimate the population and quantify the error of that estimate.'), see: ['muestreo'] },
     'parametro': { t: tx('Parámetro', 'Parameter'), b: tx('Una característica de la población (μ, σ, π, β...). Es fijo pero desconocido. Se escribe con letras griegas.', 'A characteristic of the population (μ, σ, π, β...). It is fixed but unknown. It is written with Greek letters.'), see: ['muestreo'] },
@@ -170,7 +178,7 @@
 
   // ---------- Índice del módulo ----------
   function moduleToc(body) {
-    const cards = [...body.querySelectorAll(':scope > .card:not(.intro-card)')];
+    const cards = [...body.querySelectorAll(':scope > .card:not(.intro-card):not(.hook-card)')];
     if (cards.length < 3) return null;
     const items = cards.map((c, i) => {
       const t = c.querySelector('h3');
@@ -183,12 +191,13 @@
     return h('nav', { class: 'mod-toc' }, h('span', { class: 'toc-title' }, tx('En este módulo', 'In this module')), h('ol', null, items));
   }
 
-  function decorate(body, node, T) {
+  function decorate(body, node, T, mod) {
     if (!node || node.status !== 'ready') return;
     const intro = introCard(node.id, T);
     const toc = moduleToc(body);
     if (toc) body.insertBefore(toc, body.firstChild);
     if (intro) body.insertBefore(intro, body.firstChild);
+    if (mod && mod.hook) body.insertBefore(mod.hook(T), body.firstChild);
   }
 
   // ---------- Página de glosario ----------

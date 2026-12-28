@@ -7,7 +7,7 @@
   function testPlot({ pdf, xlo, xhi, crit, obs, twoTailed, label, statName, p, df, ctx }) {
     let ymax = 0; const N = 240, xs = [];
     for (let i = 0; i <= N; i++) { const x = xlo + (xhi - xlo) * i / N; const y = pdf(x); xs.push([x, y]); if (isFinite(y)) ymax = Math.max(ymax, y); }
-    const c = chart({ x: [xlo, xhi], y: [0, ymax * 1.12], h: 240, xLabel: label, yLabel: 'densidad', yFmt: () => '' });
+    const c = chart({ x: [xlo, xhi], y: [0, ymax * 1.12], h: 240, xLabel: label, yLabel: tx('densidad', 'density'), yFmt: () => '' });
     const area = (a, b, cls, t) => {
       const pts = [[c.X(a), c.Y(0)]];
       xs.filter(([x]) => x >= a && x <= b).forEach(([x, y]) => pts.push([c.X(x), c.Y(Math.min(y, ymax * 1.1))]));
@@ -40,7 +40,7 @@
 
       el.appendChild(App.dcard(1, tx('Las hipótesis', 'The hypotheses'),
         h('div', { class: 'hyp' },
-          h('div', { class: 'hyp-item', tip: { tag: tx('Hipótesis nula', 'Null hypothesis'), title: 'H₀: independencia', body: tx(`Supone que en la población <b>no hay relación</b>: la proporción de "${T.cat2.yes}" es la misma en todos los niveles de ${T.cat1.name}. La prueba busca evidencia <i>en contra</i> de esto.`, `It assumes there is <b>no relationship</b> in the population: the proportion of "${T.cat2.yes}" is the same at every level of ${T.cat1.name}. The test looks for evidence <i>against</i> this.`) } },
+          h('div', { class: 'hyp-item', tip: { tag: tx('Hipótesis nula', 'Null hypothesis'), title: tx('H₀: independencia', 'H₀: independence'), body: tx(`Supone que en la población <b>no hay relación</b>: la proporción de "${T.cat2.yes}" es la misma en todos los niveles de ${T.cat1.name}. La prueba busca evidencia <i>en contra</i> de esto.`, `It assumes there is <b>no relationship</b> in the population: the proportion of "${T.cat2.yes}" is the same at every level of ${T.cat1.name}. The test looks for evidence <i>against</i> this.`) } },
             h('b', null, 'H₀'), tx(` ${T.cat1.name} y ${T.cat2.name} son independientes.`, ` ${T.cat1.name} and ${T.cat2.name} are independent.`)),
           h('div', { class: 'hyp-item', tip: { tag: tx('Hipótesis alternativa', 'Alternative hypothesis'), title: tx('H₁: asociación', 'H₁: association'), body: tx('Al menos un nivel tiene una proporción distinta. Ojo: χ² no dice <b>cuál</b> ni en qué dirección; para eso miramos los residuos.', 'At least one level has a different proportion. Note: χ² does not say <b>which</b> one or in what direction; for that we look at the residuals.') } },
             h('b', null, 'H₁'), tx(` ${T.cat1.name} y ${T.cat2.name} están asociadas.`, ` ${T.cat1.name} and ${T.cat2.name} are associated.`)))));

@@ -17,7 +17,7 @@
         h('div', { class: 'hyp' },
           h('div', { class: 'hyp-item', tip: { tag: tx('Hipótesis nula', 'Null hypothesis'), title: 'H₀: μ₁ = μ₂', body: tx(`En la población, ${T.pop.units} ${T.group.a} y ${T.group.b} tienen el mismo promedio de ${Y.short}. Cualquier diferencia en la muestra sería azar.`, `In the population, ${T.pop.units} in ${T.group.a} and ${T.group.b} have the same average ${Y.short}. Any difference in the sample would be chance.`) } },
             h('b', null, 'H₀'), ` μ(${T.group.a}) = μ(${T.group.b})`),
-          h('div', { class: 'hyp-item', tip: { tag: tx('Hipótesis alternativa', 'Alternative hypothesis'), title: 'H₁: μ₁ ≠ μ₂ (bilateral)', body: tx('Las medias poblacionales difieren, en cualquier dirección. Si tuviéramos una expectativa teórica de dirección, podríamos plantear una prueba unilateral (μ₁ < μ₂).', 'The population means differ, in either direction. If we had a theoretical expectation about direction, we could state a one-sided test (μ₁ < μ₂).') } },
+          h('div', { class: 'hyp-item', tip: { tag: tx('Hipótesis alternativa', 'Alternative hypothesis'), title: tx('H₁: μ₁ ≠ μ₂ (bilateral)', 'H₁: μ₁ ≠ μ₂ (two-tailed)'), body: tx('Las medias poblacionales difieren, en cualquier dirección. Si tuviéramos una expectativa teórica de dirección, podríamos plantear una prueba unilateral (μ₁ < μ₂).', 'The population means differ, in either direction. If we had a theoretical expectation about direction, we could state a one-sided test (μ₁ < μ₂).') } },
             h('b', null, 'H₁'), ` μ(${T.group.a}) ≠ μ(${T.group.b})`))));
 
       const body = h('div');

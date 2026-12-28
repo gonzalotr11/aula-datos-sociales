@@ -50,6 +50,24 @@
     const pos = (s.length - 1) * q, lo = Math.floor(pos), hi = Math.ceil(pos);
     return s[lo] + (s[hi] - s[lo]) * (pos - lo);
   }
+  /** Piezas de un boxplot (regla 1,5 × RIC; cuartiles tipo 7, como R y Excel). */
+  function boxStats(a) {
+    const s = [...a].sort((x, y) => x - y), q1 = quantile(s, 0.25), med = quantile(s, 0.5), q3 = quantile(s, 0.75), iqr = q3 - q1;
+    const fLo = q1 - 1.5 * iqr, fHi = q3 + 1.5 * iqr, ins = s.filter((v) => v >= fLo && v <= fHi);
+    return { q1, med, q3, iqr, fLo, fHi, lo: Math.min(q1, ins[0]), hi: Math.max(q3, ins[ins.length - 1]), out: s.filter((v) => v < fLo || v > fHi) };
+  }
+  /** Asimetría y exceso de curtosis (momentos, sin corrección muestral). */
+  function moments(a) {
+    const m = mean(a), k = (p) => sum(a.map((x) => (x - m) ** p)) / a.length, m2 = k(2);
+    return { skew: k(3) / m2 ** 1.5, kurt: k(4) / m2 ** 2 - 3 };
+  }
+  /** Curva de Lorenz [(p, L)] y coeficiente de Gini (valores ≥ 0). */
+  function lorenz(a) {
+    const s = [...a].sort((x, y) => x - y), tot = sum(s), pts = [[0, 0]];
+    let acc = 0, area = 0;
+    s.forEach((v, i) => { const L0 = acc / tot; acc += v; const L1 = acc / tot; area += (L0 + L1) / 2 / s.length; pts.push([(i + 1) / s.length, L1]); });
+    return { pts, gini: 1 - 2 * area };
+  }
   function corr(x, y) {
     const mx = mean(x), my = mean(y);
     let sxy = 0, sxx = 0, syy = 0;
@@ -324,7 +342,7 @@
   function stars(p) { return p < 0.001 ? '***' : p < 0.01 ? '**' : p < 0.05 ? '*' : p < 0.1 ? '.' : ''; }
   function pctFmt(x, d = 1) { return fmt(x * 100, d) + '%'; }
 
-  window.Stats = {
+  window.Stats = { boxStats, moments, lorenz,
     rng, hashStr, sum, mean, variance, sd, quantile, corr,
     normPdf, normCdf, normInv, tPdf, tCdf, tInv, chi2Pdf, chi2Cdf, chi2Inv, fCdf, fPdf, fInv,
     tTestWelch, chiSquare, propCI, ols, logit, logistic, mle, mlogit, ologit, fmt, fmtP, stars, pctFmt,
