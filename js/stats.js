@@ -374,6 +374,15 @@
     return { rr, R, Q, df: k - 1, p: 1 - chi2Cdf(Q, k - 1), W: Q / (n * (k - 1)) };
   }
 
+  // ---------- Potencia y tamaño de muestra (dos colas) ----------
+  const twoTail = (delta, za) => 1 - normCdf(za - delta) + normCdf(-za - delta);
+  /** Potencia de una t de dos grupos con n casos cada uno (aproximación normal corregida). */
+  const powerD = (d, n, a = 0.05) => { const za = normInv(1 - a / 2); return twoTail(Math.abs(d) * Math.sqrt(Math.max(0.5, n - za * za / 4) / 2), za); };
+  /** Casos por grupo para dos medias, dos proporciones; total para una correlación. */
+  const nMeans = (d, pw = 0.8, a = 0.05) => { const za = normInv(1 - a / 2); return Math.ceil(2 * ((za + normInv(pw)) / d) ** 2 + za * za / 4); };
+  const nProps = (p1, p2, pw = 0.8, a = 0.05) => { const m = (p1 + p2) / 2; return Math.ceil(((normInv(1 - a / 2) * Math.sqrt(2 * m * (1 - m)) + normInv(pw) * Math.sqrt(p1 * (1 - p1) + p2 * (1 - p2))) / (p1 - p2)) ** 2); };
+  const nCorr = (r, pw = 0.8, a = 0.05) => Math.ceil(((normInv(1 - a / 2) + normInv(pw)) / Math.atanh(r)) ** 2 + 3);
+
   // ---------- Formato ----------
   function fmt(x, d = 2) {
     if (!isFinite(x)) return '—';
@@ -392,6 +401,6 @@
   window.Stats = { boxStats, moments, lorenz,
     rng, hashStr, sum, mean, variance, sd, quantile, corr,
     normPdf, normCdf, normInv, tPdf, tCdf, tInv, chi2Pdf, chi2Cdf, chi2Inv, fCdf, fPdf, fInv,
-    ranks, mannWhitney, signedRank, kruskal, friedman, tTestWelch, chiSquare, propCI, ols, logit, logistic, mle, mlogit, ologit, fmt, fmtP, eqP, stars, pctFmt,
+    powerD, nMeans, nProps, nCorr, ranks, mannWhitney, signedRank, kruskal, friedman, tTestWelch, chiSquare, propCI, ols, logit, logistic, mle, mlogit, ologit, fmt, fmtP, eqP, stars, pctFmt,
   };
 })();

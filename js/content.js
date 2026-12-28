@@ -322,6 +322,33 @@
     reporte: tx('"Quienes participaron en el taller informaron mayor satisfacción (mediana = 4) que quienes no participaron (mediana = 2), U = 4,5; p = 0,037; probabilidad de superioridad = 0,88."', '"Those who took part in the workshop reported higher satisfaction (median = 4) than those who did not (median = 2), U = 4.5, p = 0.037, probability of superiority = 0.88."'),
   });
 
+  C.efecto = (T, G) => ({
+    idea: tx(`El ${G('efecto', 'tamaño del efecto')} mide <b>qué tan grande</b> es una diferencia o relación. La ${G('potencia', 'potencia')} indica <b>qué tan capaz</b> es un estudio de detectarla.`, `${G('efecto', 'Effect size')} measures <b>how large</b> a difference or relationship is. ${G('potencia', 'Power')} indicates <b>how capable</b> a study is of detecting it.`),
+    para: tx('Decidir si un resultado importa en la práctica, y planificar cuántos casos se necesitan antes de recoger los datos.', 'Decide whether a result matters in practice, and plan how many cases are needed before collecting the data.'),
+    cuando: tx('Siempre que se informe una prueba de hipótesis, y al diseñar cualquier estudio que compare grupos o relacione variables.', 'Whenever a hypothesis test is reported, and when designing any study that compares groups or relates variables.'),
+    datos: tx('Para el efecto: las medias y desviaciones, o los porcentajes de cada grupo. Para planificar: la diferencia mínima que importa, α y la potencia deseada.', 'For the effect: the means and standard deviations, or the percentages of each group. For planning: the smallest difference that matters, α and the desired power.'),
+    intuicion: [
+      tx('El valor p mezcla dos cosas: el tamaño de la diferencia y el número de casos. Con suficientes casos, hasta una diferencia mínima resulta significativa.', 'The p-value mixes two things: the size of the difference and the number of cases. With enough cases, even a tiny difference is significant.'),
+      tx('El tamaño del efecto separa la primera. No crece por tener más casos: sólo se estima con mayor precisión.', 'Effect size isolates the first. It does not grow with more cases: it is only estimated more precisely.'),
+      tx('Con pocos casos ocurre lo contrario: una diferencia importante puede pasar inadvertida. Un resultado no significativo con poca potencia dice muy poco.', 'With few cases the opposite happens: an important difference may go unnoticed. A non-significant result with low power says very little.'),
+    ],
+    pasos: [
+      tx('Definir la diferencia mínima que importaría.', 'Define the smallest difference that would matter.'),
+      tx('Calcular los casos necesarios para detectarla.', 'Calculate the cases needed to detect it.'),
+      tx('Recoger los datos y hacer la prueba.', 'Collect the data and run the test.'),
+      tx('Informar el efecto con su intervalo de confianza, en unidades originales y estandarizadas.', 'Report the effect with its confidence interval, in original and standardized units.'),
+      tx('Discutir si esa magnitud es relevante.', 'Discuss whether that magnitude is relevant.'),
+    ],
+    ejemplo: tx(`En ${T.y.name}, la desviación estándar es de ${T.y.sd} ${T.y.unit}. Un efecto de d = 0,2 entre ${T.group.a} y ${T.group.b} equivale a ${Stats.fmt(0.2 * T.y.sd, 1)} ${T.y.unit}. ¿Es mucho o poco? Depende de lo que esa diferencia signifique para ${T.pop.who}.`, `In ${T.y.name}, the standard deviation is ${T.y.sd} ${T.y.unit}. An effect of d = 0.2 between ${T.group.a} and ${T.group.b} is equivalent to ${Stats.fmt(0.2 * T.y.sd, 1)} ${T.y.unit}. Is that a lot or a little? It depends on what that difference means for ${T.pop.who}.`),
+    errores: [
+      tx('Usar el valor p como medida de importancia.', 'Using the p-value as a measure of importance.'),
+      tx('Concluir "no hay efecto" a partir de un estudio pequeño no significativo.', 'Concluding "there is no effect" from a small non-significant study.'),
+      tx('Aplicar las etiquetas "pequeño, mediano, grande" sin mirar el contexto.', 'Applying the labels "small, medium, large" without looking at the context.'),
+      tx('Calcular la potencia después del estudio con el efecto observado.', 'Calculating power after the study with the observed effect.'),
+    ],
+    reporte: tx('"El grupo que asistió al taller informó mayor confianza (M = 6,4; DE = 1,8) que el grupo de comparación (M = 5,5; DE = 1,8), diferencia = 0,9 puntos, IC 95% [0,1; 1,7], d = 0,50. El tamaño de la muestra se definió para detectar d = 0,65 con una potencia de 80%."', '"The group that attended the workshop reported higher trust (M = 6.4, SD = 1.8) than the comparison group (M = 5.5, SD = 1.8), difference = 0.9 points, 95% CI [0.1, 1.7], d = 0.50. The sample size was set to detect d = 0.65 with 80% power."'),
+  });
+
   // ===================== NIVEL 3 =====================
   C.regsimple = (T, G) => ({
     idea: tx(`La regresión simple encuentra <b>la recta que mejor resume</b> cómo cambia una variable cuando cambia otra, y cuantifica ese cambio con un número: la pendiente.`, `Simple regression finds <b>the line that best summarizes</b> how one variable changes when another changes, and quantifies that change with one number: the slope.`),

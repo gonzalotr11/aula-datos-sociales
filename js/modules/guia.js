@@ -112,7 +112,7 @@
       draw();
 
       const c0 = card(null, host); c0.classList.add('gd-card'); el.appendChild(c0);
-      el.appendChild(callout('note', tx('<b>Es una orientación, no una regla.</b> La técnica también depende de cómo se recogieron los datos y de lo que quieres saber. Decídela antes de ver los resultados.', '<b>This is guidance, not a rule.</b> The technique also depends on how the data were collected and on what you want to know. Decide on it before seeing the results.')));
+      el.appendChild(callout('note', tx('<b>Es una orientación, no una regla.</b> La técnica también depende de cómo se recogieron los datos y de lo que quieres saber. Decídela antes de ver los resultados. Para saber cuántos casos necesitas, usa la calculadora de <a href="#efecto">2.7</a>.', '<b>This is guidance, not a rule.</b> The technique also depends on how the data were collected and on what you want to know. Decide on it before seeing the results. To find out how many cases you need, use the calculator in <a href="#efecto">2.7</a>.')));
 
       const groups = [...new Set(Object.values(rs).map((r) => r.gr))];
       el.appendChild(card(tx('Todas las técnicas en una tabla', 'All techniques in one table'), lead(tx('Para quien ya sabe lo que busca.', 'For those who already know what they are looking for.')),
