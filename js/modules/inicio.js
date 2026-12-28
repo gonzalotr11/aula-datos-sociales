@@ -5,6 +5,8 @@
 
   // Pregunta de investigación de cada módulo (según el área elegida) y duración estimada
   const QUESTION = {
+    datos: (T) => tx(`¿Qué tipo de información tenemos sobre ${T.pop.units} y qué podemos hacer con ella?`, `What kind of information do we have about ${T.pop.units} and what can we do with it?`),
+    intervalos: (T) => tx(`¿Entre qué valores estaría la media real de ${T.y.short}?`, `Between which values would the true mean of ${T.y.short} lie?`),
     distribuciones: (T) => tx(`¿Cómo se reparte ${T.y.name} entre ${T.pop.units}?`, `How is ${T.y.name} distributed among ${T.pop.units}?`),
     normal: (T) => tx(`¿Qué tan alto o bajo es un valor de ${T.y.short} comparado con el resto?`, `How high or low is a value of ${T.y.short} compared with everyone else?`),
     muestreo: (T) => tx(`¿Qué tan bien describe una muestra de ${T.pop.units} a toda la población?`, `How well does a sample of ${T.pop.units} describe the whole population?`),
@@ -25,7 +27,7 @@
     pendientes: (T) => tx(`¿Tiene ${T.xs[0].short} el mismo efecto en cada ${T.cluster.n}?`, `Does ${T.xs[0].short} have the same effect in every ${T.cluster.n}?`),
     logitmulti: (T) => tx(`¿Cambia la probabilidad de ${T.cat2.event} de ${T.cluster.f ? 'una' : 'un'} ${T.cluster.n} a otr${T.cluster.f ? 'a' : 'o'}?`, `Does the probability of ${T.cat2.event} change from one ${T.cluster.n} to another?`),
   };
-  const MINUTES = { distribuciones: 25, normal: 20, muestreo: 25, proporciones: 25, logica: 20, ttest: 20, chi: 20, correlacion: 15, anova: 20, regsimple: 20, regresion: 25, supuestos: 25, interacciones: 25, logit: 25, efectosmarg: 20, multinomial: 25, multinivel: 25, pendientes: 25, logitmulti: 25 };
+  const MINUTES = { datos: 25, intervalos: 25, distribuciones: 25, normal: 20, muestreo: 25, proporciones: 25, logica: 20, ttest: 20, chi: 20, correlacion: 15, anova: 20, regsimple: 20, regresion: 25, supuestos: 25, interacciones: 25, logit: 25, efectosmarg: 20, multinomial: 25, multinivel: 25, pendientes: 25, logitmulti: 25 };
   const question = (id, T) => (QUESTION[id] ? QUESTION[id](T) : Curriculum.byId(id).summary);
 
   // ---------- Selector de área (carrusel) ----------

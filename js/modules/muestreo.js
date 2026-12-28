@@ -1,5 +1,5 @@
 /* =========================================================
-   1.3 Población y muestra (estructura común; fichas en js/fichas/muestreo.js)
+   1.4 Población y muestra (estructura común; fichas en js/fichas/muestreo.js)
    ========================================================= */
 (function () {
   'use strict';
@@ -218,7 +218,7 @@
   }
 
   register({
-    id: 'muestreo', num: 3, group: 'learn', title: tx('Población y muestra', 'Population and sample'),
+    id: 'muestreo', num: 4, group: 'learn', title: tx('Población y muestra', 'Population and sample'),
     subtitle: (T) => tx(`Casi nunca podemos medir a <b>todos</b> los ${T.pop.units}. Tomamos una <b>muestra</b> y la usamos para estimar lo que pasa en la <b>población</b>.`, `We can almost never measure <b>all</b> ${T.pop.units}. We take a <b>sample</b> and use it to estimate what happens in the <b>population</b>.`),
     hook: hookCard,
     render(el, T) {

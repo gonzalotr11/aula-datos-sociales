@@ -54,8 +54,8 @@ js/modules/*.js       Un archivo por módulo (App.register({...}))
 ## English
 
 **aula_datos_sociales** is an open classroom for learning statistics through the questions of the
-social sciences: an interactive, dependency-free static site (plain HTML/CSS/JS) with 19 modules
-in 5 levels, from distributions to multilevel logit, plus a glossary, a hypothesis generator and an
+social sciences: an interactive, dependency-free static site (plain HTML/CSS/JS) with 21 modules
+in 5 levels, from types of variables to multilevel logit, plus a glossary, a hypothesis generator and an
 R/Stata output reader. Every number, chart and term has a hover explanation, and the examples can
 be switched between 10 subject areas (education, work, health, politics, migration, and more).
 

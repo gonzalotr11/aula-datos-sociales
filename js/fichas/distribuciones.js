@@ -1,5 +1,5 @@
 /* =========================================================
-   Fichas "Para saber más" de 1.1 Describir una variable.
+   Fichas "Para saber más" de 1.2 Describir una variable.
    d: 2 = profundiza, 3 = detalle técnico. body se ejecuta al abrir.
    ========================================================= */
 (function () {

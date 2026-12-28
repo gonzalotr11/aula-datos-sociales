@@ -1,5 +1,5 @@
 /* =========================================================
-   1.2 La curva normal y el puntaje z
+   1.3 La curva normal y el puntaje z
    ========================================================= */
 (function () {
   'use strict';
@@ -132,7 +132,7 @@
   }
 
   register({
-    id: 'normal', num: 2, group: 'learn', title: tx('La curva normal y el puntaje z', 'The normal curve and the z-score'),
+    id: 'normal', num: 3, group: 'learn', title: tx('La curva normal y el puntaje z', 'The normal curve and the z-score'),
     subtitle: () => tx('Una forma muy común, y una regla para saber si un valor es <b>alto, bajo o extremo</b> en cualquier escala.', 'A very common shape, and a rule for knowing whether a value is <b>high, low or extreme</b> on any scale.'),
     hook: hookCard,
     render(el, T) {

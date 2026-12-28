@@ -1,5 +1,5 @@
 /* =========================================================
-   1.4 Probabilidades y proporciones (estructura común; fichas en js/fichas/proporciones.js)
+   1.5 Probabilidades y proporciones (estructura común; fichas en js/fichas/proporciones.js)
    ========================================================= */
 (function () {
   'use strict';
@@ -218,7 +218,7 @@
   }
 
   register({
-    id: 'proporciones', num: 4, group: 'learn', title: tx('Probabilidades y proporciones', 'Probabilities and proportions'),
+    id: 'proporciones', num: 5, group: 'learn', title: tx('Probabilidades y proporciones', 'Probabilities and proportions'),
     subtitle: (T) => tx(`Una <b>proporción</b> es la fracción de casos con una característica. Leída como probabilidad, responde: si elijo a una persona al azar, ¿qué tan probable es que tenga esa característica? Aquí: <b>${T.cat2.event}</b>.`, `A <b>proportion</b> is the fraction of cases with a characteristic. Read as a probability, it answers: if I pick a person at random, how likely is it that they have that characteristic? Here: <b>${T.cat2.event}</b>.`),
     hook: hookCard,
     render(el, T) {

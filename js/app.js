@@ -134,7 +134,7 @@
       gAx.appendChild(s('text', { x: m.l - 8, y: Y(t) + 4, 'text-anchor': 'end' }, yFmt ? yFmt(t) : Stats.fmt(t, Number.isInteger(t) ? 0 : 2)));
     });
     gAx.appendChild(s('line', { x1: m.l, x2: w - m.r, y1: H - m.b, y2: H - m.b, class: 'baseline' }));
-    if (xLabel) gAx.appendChild(s('text', { x: (m.l + w - m.r) / 2, y: H - 6, 'text-anchor': 'middle', class: 'axis-label' }, xLabel));
+    if (xLabel) gAx.appendChild(s('text', { x: (m.l + w - m.r) / 2, y: H - 6, 'text-anchor': 'middle', class: 'axis-label', style: xLabel.length * 7.6 > w ? `font-size:${Math.max(10, w / xLabel.length * 1.85).toFixed(1)}px` : null }, xLabel));
     if (yLabel) gAx.appendChild(s('text', { x: -(m.t + H - m.b) / 2, y: 14, transform: 'rotate(-90)', 'text-anchor': 'middle', class: 'axis-label' }, yLabel));
     svg.append(gGrid, gAx);
     const plot = s('g', { class: 'plot' });

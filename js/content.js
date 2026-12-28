@@ -12,6 +12,30 @@
   const n = (v) => Number(v).toLocaleString(LOCALE, { maximumFractionDigits: 2 });
 
   // ===================== NIVEL 1 =====================
+  C.datos = (T, G) => ({
+    idea: tx(`Antes de calcular hay que saber qué tenemos delante: qué representa cada fila y <b>qué significa cada número</b>. De eso depende todo lo que sigue.`, `Before calculating, you need to know what is in front of you: what each row represents and <b>what each number means</b>. Everything that follows depends on it.`),
+    para: tx('Entender una base de datos ajena, elegir el gráfico correcto y no hacer cálculos sin sentido.', 'Understand someone else\'s dataset, choose the right chart and avoid meaningless calculations.'),
+    cuando: tx('Al recibir o construir cualquier base de datos, antes de analizarla.', 'When receiving or building any dataset, before analyzing it.'),
+    datos: tx('Una tabla de datos y su manual de códigos, que explica cada variable.', 'A data table and its codebook, which explains each variable.'),
+    intuicion: [
+      tx(`Una base de datos es una tabla: cada fila es una ${G('unidad', 'unidad de análisis')} y cada columna, una ${G('variable', 'variable')}. Con esa imagen se entiende casi cualquier archivo.`, `A dataset is a table: each row is a ${G('unidad', 'unit of analysis')} and each column, a ${G('variable', 'variable')}. With that picture you can understand almost any file.`),
+      tx(`Las variables no son todas iguales. Algunas sólo nombran (${G('nominal', 'nominales')}), otras ordenan (${G('ordinal', 'ordinales')}) y otras miden cantidades. Es su ${G('nivel-medicion', 'nivel de medición')}.`, `Not all variables are alike. Some only name (${G('nominal', 'nominal')}), others rank (${G('ordinal', 'ordinal')}) and others measure quantities. This is their ${G('nivel-medicion', 'level of measurement')}.`),
+      tx('El software calcula lo que le pidas, tenga sentido o no. Puede promediar códigos postales sin avisar. Decidir si corresponde es tarea tuya.', 'Software calculates whatever you ask, whether it makes sense or not. It can average postal codes without any warning. Deciding whether it is appropriate is up to you.'),
+    ],
+    pasos: [
+      tx('Identificar qué representa cada fila.', 'Identify what each row represents.'),
+      tx('Leer el manual de códigos y reconocer el tipo de cada variable.', 'Read the codebook and identify the type of each variable.'),
+      tx(`Buscar ${G('perdidos', 'datos perdidos')} y valores imposibles.`, `Look for ${G('perdidos', 'missing data')} and impossible values.`),
+      tx('Hacer una tabla de frecuencias de cada categórica y un histograma de cada numérica.', 'Make a frequency table for each categorical variable and a histogram for each numeric one.'),
+    ],
+    errores: [
+      tx('Promediar códigos numéricos que sólo son etiquetas.', 'Averaging numeric codes that are only labels.'),
+      tx('Tratar los códigos 88 o 99 como valores reales.', 'Treating codes 88 or 99 as real values.'),
+      tx('Sacar conclusiones sobre personas cuando cada fila es un hogar, una escuela o un país.', 'Drawing conclusions about people when each row is a household, a school or a country.'),
+    ],
+    reporte: tx('"La muestra incluye 1.850 hogares. La satisfacción con el barrio se midió con una pregunta de cinco categorías; un 4% no respondió."', '"The sample includes 1,850 households. Satisfaction with the neighborhood was measured with a five-category question; 4% did not answer."'),
+  });
+
   C.distribuciones = (T, G) => ({
     idea: tx(`Una lista con cientos de valores no se entiende a simple vista. Describir es <b>resumirla sin deformarla</b>: dónde está el centro, cuánto varían los casos, qué lugar ocupa cada uno y qué forma tiene el conjunto.`, `A list with hundreds of values cannot be understood at a glance. Describing it means <b>summarizing it without distorting it</b>: where the center is, how much the cases vary, where each one stands and what shape the whole has.`),
     para: tx(`Conocer una ${G('variable', 'variable')} antes de analizarla, resumirla en una tabla y detectar rarezas o errores.`, `Get to know a ${G('variable', 'variable')} before analyzing it, summarize it in a table and spot oddities or errors.`),
@@ -112,6 +136,32 @@
       tx('Confundir diferencias en puntos porcentuales con diferencias relativas.', 'Confusing differences in percentage points with relative differences.'),
     ],
     reporte: tx('"El 62% de los estudiantes aspira a la universidad (IC 95%: 58%–66%); la proporción varía entre 45% en el nivel bajo y 82% en el alto."', '"62% of students aspire to go to university (95% CI: 58%–66%); the proportion ranges from 45% in the low level to 82% in the high level."'),
+  });
+
+  C.intervalos = (T, G) => ({
+    idea: tx(`Una estimación sin su incertidumbre está incompleta. El ${G('ic', 'intervalo de confianza')} responde: <b>¿qué otros valores también serían compatibles con estos datos?</b>`, `An estimate without its uncertainty is incomplete. The ${G('ic', 'confidence interval')} answers: <b>which other values would also be compatible with these data?</b>`),
+    para: tx('Comunicar cuán precisa es una estimación y evitar conclusiones apresuradas.', 'Communicate how precise an estimate is and avoid hasty conclusions.'),
+    cuando: tx('Cada vez que se usa una muestra para hablar de una población: medias, porcentajes, diferencias o coeficientes.', 'Every time a sample is used to talk about a population: means, percentages, differences or coefficients.'),
+    datos: tx(`Una muestra aleatoria, la estimación y su ${G('error-estandar', 'error estándar')}.`, `A random sample, the estimate and its ${G('error-estandar', 'standard error')}.`),
+    intuicion: [
+      tx(`En <a href="#muestreo">Población y muestra</a> vimos que cada ${G('muestra', 'muestra')} da un resultado algo distinto, y que el error estándar mide esa variación.`, `In <a href="#muestreo">Population and sample</a> we saw that each ${G('muestra', 'sample')} gives a slightly different result, and that the standard error measures that variation.`),
+      tx(`Si casi siempre nos equivocamos por menos de dos errores estándar, basta con abrir ese espacio a ambos lados de la estimación para alcanzar casi siempre el valor real. Ese espacio es el ${G('margen-error', 'margen de error')}.`, `If we are almost always off by less than two standard errors, opening up that much space on both sides of the estimate will almost always reach the true value. That space is the ${G('margen-error', 'margin of error')}.`),
+      tx('Es como lanzar una red en lugar de una flecha: una red más ancha acierta más seguido, pero informa menos sobre dónde está el pez.', 'It is like casting a net instead of shooting an arrow: a wider net succeeds more often, but tells you less about where the fish is.'),
+    ],
+    pasos: [
+      tx('Calcular la estimación (media, porcentaje o diferencia).', 'Calculate the estimate (mean, percentage or difference).'),
+      tx('Calcular su error estándar.', 'Calculate its standard error.'),
+      tx('Elegir el nivel de confianza, normalmente 95%.', 'Choose the confidence level, usually 95%.'),
+      tx('Multiplicar y sumar a ambos lados.', 'Multiply and add on both sides.'),
+      tx('Interpretar los dos extremos: ¿llevarían a la misma conclusión?', 'Interpret both ends: would they lead to the same conclusion?'),
+    ],
+    errores: [
+      tx('Decir que "el 95% de las personas" está dentro del intervalo.', 'Saying that "95% of people" are inside the interval.'),
+      tx('Usar un margen de error con una muestra que no es aleatoria.', 'Using a margin of error with a sample that is not random.'),
+      tx('Concluir que no hay diferencia porque dos intervalos se cruzan.', 'Concluding that there is no difference because two intervals overlap.'),
+      tx('Afirmar que "no hay efecto" cuando el intervalo incluye el cero y también valores grandes.', 'Claiming "there is no effect" when the interval includes zero and also large values.'),
+    ],
+    reporte: tx('"El 48% apoya la medida (IC 95%: 45–51; n = 1.050)." Para una diferencia: "4,2 puntos más (IC 95%: 1,1–7,3)".', '"48% support the measure (95% CI: 45–51; n = 1,050)." For a difference: "4.2 points higher (95% CI: 1.1–7.3)".'),
   });
 
   // ===================== NIVEL 2 =====================

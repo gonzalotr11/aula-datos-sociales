@@ -1,5 +1,5 @@
 /* =========================================================
-   1.1 Describir una variable (módulo piloto de la estructura común)
+   1.2 Describir una variable (módulo piloto de la estructura común)
    Para qué sirve → Antes de empezar → Esencial → Paso a paso →
    Para saber más (js/fichas/distribuciones.js) → Practica
    ========================================================= */
@@ -318,7 +318,7 @@
   }
 
   register({
-    id: 'distribuciones', num: 1, group: 'learn', title: tx('Describir una variable', 'Describing a variable'),
+    id: 'distribuciones', num: 2, group: 'learn', title: tx('Describir una variable', 'Describing a variable'),
     subtitle: () => tx('Cómo resumir muchos datos en pocos números sin engañarse: <b>centro, dispersión, posición y forma</b>.', 'How to summarize a lot of data in a few numbers without fooling yourself: <b>center, spread, position and shape</b>.'),
     hook: hookCard,
     render(el, T) {

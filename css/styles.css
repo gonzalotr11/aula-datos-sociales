@@ -962,3 +962,20 @@ body.mode-mid .card.depth-3, body.mode-mid .mod-toc li.depth-3, body.mode-mid .f
 .sm-dot { fill: #C9C5DA; } .sm-dot.on { fill: var(--accent); }
 .wf { fill: #E3E0EC; transition: opacity .2s; } .wf.y { fill: var(--accent); } .wf.k { stroke: var(--ink); stroke-width: 2.5; } .wf.off { opacity: .22; } .wf.off:not(.y) { opacity: .55; }
 .mo { fill: #E3E0EC; } .mo.on { fill: var(--blue); } .mo-t { font-size: 14px; font-weight: 700; fill: var(--ink-2); pointer-events: none; } .mo-t.on { fill: #fff; } .mo-c { font-size: 13px; fill: var(--ink-2); }
+
+/* ---------- 1.1 y 1.6 ---------- */
+.q-list { display: grid; gap: 10px; margin-bottom: 12px; }
+.q-row { background: #fff; border-radius: 14px; padding: 12px 16px; display: grid; grid-template-columns: 1fr auto; gap: 6px 14px; align-items: center; }
+.q-name strong { display: block; font-size: 16px; } .q-name small { color: var(--ink-2); font-size: 14px; }
+.q-btns { display: flex; gap: 6px; } .q-btns button { min-height: 38px; padding: 6px 14px; border-radius: 10px; border: 1px solid #CFCBE0; background: #fff; font: 700 14px var(--sans); color: var(--ink); cursor: pointer; }
+.q-btns button:hover { background: var(--surface-2); } .q-btns .on { color: #fff; } .q-btns .on.ok { background: #22774E; border-color: #22774E; } .q-btns .on.no { background: var(--ink-2); border-color: var(--ink-2); }
+.q-fb { grid-column: 1 / -1; margin: 0; font-size: 15px; } .q-fb:empty { display: none; }
+.mini-table .hot { background: var(--blue-soft); } .dm td:first-child { color: var(--muted); }
+.tg { fill: #fff; stroke: #CFCBE0; stroke-width: 1.5; } .tg.t2 { fill: var(--blue-soft); }
+.ci-band.alt { fill: var(--accent-soft); stroke: var(--accent); } .ci-band.good { fill: #D5F0E0; stroke: #22774E; }
+.me-l { stroke: var(--accent); stroke-width: 3; } .eb { stroke: var(--ink); stroke-width: 2.5; }
+.ci-l { stroke: #A79BEB; stroke-width: 3; } .ci-l.miss { stroke: var(--accent); stroke-width: 4; } .ci-m { fill: var(--blue); } .ci-m.miss { fill: var(--ink); }
+@media (max-width: 640px) { .q-row { grid-template-columns: 1fr; } }
+.fi-list, .code-pair { grid-template-columns: minmax(0, 1fr); } .ficha, .code-pair > div { min-width: 0; }
+/* El nombre de cada módulo se lee aunque pase la línea del recorrido por detrás */
+.pn-label { text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 4px #fff, 0 0 5px #fff, 0 0 6px #fff, 0 0 6px #fff; }

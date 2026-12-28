@@ -1,5 +1,5 @@
 /* =========================================================
-   Fichas "Para saber más" de 1.4 Probabilidades y proporciones.
+   Fichas "Para saber más" de 1.5 Probabilidades y proporciones.
    ========================================================= */
 (function () {
   'use strict';

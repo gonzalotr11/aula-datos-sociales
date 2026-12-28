@@ -52,6 +52,8 @@
 
   // Qué leer en cada módulo (temas, no números de capítulo)
   const BY_MODULE = {
+    datos: [['agresti-ssm', tx('El capítulo sobre muestreo y medición.', 'The chapter on sampling and measurement.')], ['openintro', tx('La introducción a los datos: matrices, tipos de variables y gráficos.', 'The introduction to data: matrices, types of variables and charts.')]],
+    intervalos: [['agresti-ssm', tx('El capítulo sobre estimación e intervalos de confianza.', 'The chapter on estimation and confidence intervals.')], ['openintro', tx('Los fundamentos de la inferencia y los intervalos de confianza.', 'The foundations of inference and confidence intervals.')], ['asa2016', tx('Por qué conviene acompañar o reemplazar el valor p por estimaciones con su incertidumbre.', 'Why it is advisable to complement or replace p-values with estimates and their uncertainty.')]],
     distribuciones: [['agresti-ssm', tx('Los capítulos sobre estadística descriptiva y distribuciones de probabilidad.', 'The chapters on descriptive statistics and probability distributions.')], ['openintro', tx('La introducción a los datos y la sección sobre la distribución normal.', 'The introduction to data and the section on the normal distribution.')]],
     normal: [['agresti-ssm', tx('El capítulo sobre distribuciones de probabilidad.', 'The chapter on probability distributions.')], ['openintro', tx('La sección sobre la distribución normal.', 'The section on the normal distribution.')]],
     muestreo: [['agresti-ssm', tx('Los capítulos sobre muestreo, distribuciones muestrales y estimación por intervalos.', 'The chapters on sampling, sampling distributions and interval estimation.')], ['openintro', tx('Los fundamentos de la inferencia: variabilidad muestral e intervalos de confianza.', 'The foundations of inference: sampling variability and confidence intervals.')], ['ros', tx('La primera parte, sobre incertidumbre y simulación.', 'The first part, on uncertainty and simulation.')]],
@@ -121,6 +123,20 @@
     ],
   };
   const CHECKLISTS = {
+    datos: [
+      tx('Indicar qué representa cada fila (la unidad de análisis) y cuántos casos hay.', 'State what each row represents (the unit of analysis) and how many cases there are.'),
+      tx('Explicar cómo se midió cada variable, con el texto de la pregunta si es una encuesta.', 'Explain how each variable was measured, with the question wording if it is a survey.'),
+      tx('Declarar los códigos de datos perdidos y cuántos faltan en cada variable.', 'Declare the missing data codes and how many values are missing in each variable.'),
+      tx('Documentar las recodificaciones en un archivo de código, sin modificar la base original.', 'Document recoding in a code file, without modifying the original dataset.'),
+      tx('Elegir el gráfico según el tipo de variable, y partir las barras desde cero.', 'Choose the chart according to the type of variable, and start bars at zero.'),
+    ],
+    intervalos: [
+      tx('Informar la estimación, el intervalo y el nivel de confianza.', 'Report the estimate, the interval and the confidence level.'),
+      tx('Indicar el número de casos y cómo se seleccionó la muestra.', 'State the number of cases and how the sample was selected.'),
+      tx('Interpretar los dos extremos del intervalo, no sólo si incluye el cero.', 'Interpret both ends of the interval, not only whether it includes zero.'),
+      tx('Para comparar grupos, calcular el intervalo de la diferencia.', 'To compare groups, calculate the interval of the difference.'),
+      tx('Decir qué representan las barras de error en cada gráfico.', 'State what the error bars represent in every chart.'),
+    ],
     distribuciones: CK.desc, normal: CK.desc, muestreo: CK.desc, proporciones: CK.desc,
     logica: CK.test, ttest: CK.test, chi: CK.test, correlacion: CK.test, anova: CK.test,
     regsimple: CK.reg, regresion: CK.reg, supuestos: CK.reg, interacciones: CK.inter,

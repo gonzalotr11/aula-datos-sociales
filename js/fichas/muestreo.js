@@ -1,5 +1,5 @@
 /* =========================================================
-   Fichas "Para saber más" de 1.3 Población y muestra.
+   Fichas "Para saber más" de 1.4 Población y muestra.
    ========================================================= */
 (function () {
   'use strict';
@@ -43,7 +43,7 @@
           ' · ',
           { t: '<span class="frac"><span>s</span><span>√n</span></span>', title: tx('Error estándar estimado', 'Estimated standard error'), body: tx('Como no conocemos σ, usamos la desviación estándar de la muestra (s). Dividir por √n refleja que más datos = más precisión.', 'Since we do not know σ, we use the sample standard deviation (s). Dividing by √n reflects that more data = more precision.') },
         ]),
-        para(tx('El 95% describe al <b>método</b>: si repitiéramos la encuesta muchas veces, cerca de 95 de cada 100 intervalos contendrían la media real. No sabemos si el nuestro es uno de ellos.', 'The 95% describes the <b>method</b>: if we repeated the survey many times, about 95 out of 100 intervals would contain the true mean. We do not know whether ours is one of them.')),
+        para(tx('El 95% describe al <b>método</b>: si repitiéramos la encuesta muchas veces, cerca de 95 de cada 100 intervalos contendrían la media real. No sabemos si el nuestro es uno de ellos. Continúa en <a href="#intervalos">Intervalos de confianza</a>.', 'The 95% describes the <b>method</b>: if we repeated the survey many times, about 95 out of 100 intervals would contain the true mean. We do not know whether ours is one of them. It continues in <a href="#intervalos">Confidence intervals</a>.')),
         mistake(tx('leer el margen de error como si incluyera todos los errores. Sólo mide el azar del sorteo; no incluye sesgos, preguntas mal hechas ni personas que no respondieron.', 'reading the margin of error as if it included every error. It only measures the randomness of the draw; it does not include bias, badly worded questions or people who did not respond.')),
       ] },
       { d: 2, min: 3, topic: tx('Diseños muestrales', 'Sampling designs'), q: tx('¿Qué formas hay de elegir una muestra al azar?', 'What ways are there to choose a random sample?'), body: () => [
