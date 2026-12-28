@@ -17,6 +17,7 @@ js/stats.js           Motor estadístico: RNG con semilla, normal/t/χ²/F, prue
 js/themes.js          10 temas con las mismas "ranuras" (y, group, cat1, cat2, xs, logit, cluster) + generador de datos
 js/curriculum.js      Niveles, prerrequisitos y basalidad de cada módulo
 js/app.js             Núcleo: tooltips explicativos, fórmulas, gráficos SVG, ejercicios, navegación
+js/modules/guia.js    Herramienta "¿Qué prueba uso?": árbol de preguntas y tabla de técnicas
 js/content.js         Introducciones conceptuales ("Antes de empezar") de cada módulo
 js/learn.js           Glosario, términos clicables, índice del módulo, lecturas y checklist de calidad
 js/references.js      Bibliografía de referencia, lecturas por módulo y checklists (APA JARS–Quant, ASA)
@@ -54,8 +55,8 @@ js/modules/*.js       Un archivo por módulo (App.register({...}))
 ## English
 
 **aula_datos_sociales** is an open classroom for learning statistics through the questions of the
-social sciences: an interactive, dependency-free static site (plain HTML/CSS/JS) with 21 modules
-in 5 levels, from types of variables to multilevel logit, plus a glossary, a hypothesis generator and an
+social sciences: an interactive, dependency-free static site (plain HTML/CSS/JS) with 22 modules
+in 5 levels, from types of variables to multilevel logit, plus a glossary, a "which test should I use?" guide, a hypothesis generator and an
 R/Stata output reader. Every number, chart and term has a hover explanation, and the examples can
 be switched between 10 subject areas (education, work, health, politics, migration, and more).
 

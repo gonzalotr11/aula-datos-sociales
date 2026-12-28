@@ -16,6 +16,7 @@
     chi: (T) => tx(`¿Se relaciona ${T.cat1.name}${tx(' con ', ' with ')}${T.cat2.name}?`, `Is ${T.cat1.name} related to ${T.cat2.name}?`),
     correlacion: (T) => tx(`¿Varían en conjunto ${T.xs[0].short} y ${T.y.short}?`, `Do ${T.xs[0].short} and ${T.y.short} vary together?`),
     anova: (T) => tx(`¿Difiere ${T.y.short} según ${T.cat1.name}?`, `Does ${T.y.short} differ by ${T.cat1.name}?`),
+    noparam: (T) => tx(`¿Cómo comparar ${T.group.a} y ${T.group.b} con pocos casos o una escala de 1 a 5?`, `How can ${T.group.a} and ${T.group.b} be compared with few cases or a scale from 1 to 5?`),
     regsimple: (T) => tx(`¿Cuánto cambia ${T.y.short} por cada unidad de ${T.xs[0].short}?`, `How much does ${T.y.short} change for each unit of ${T.xs[0].short}?`),
     regresion: (T) => tx(`¿Qué explica ${T.y.short} cuando se controla por otras variables?`, `What explains ${T.y.short} when controlling for other variables?`),
     supuestos: () => tx('¿Se cumplen las condiciones para confiar en una regresión?', 'Are the conditions met to trust a regression?'),
@@ -27,7 +28,7 @@
     pendientes: (T) => tx(`¿Tiene ${T.xs[0].short} el mismo efecto en cada ${T.cluster.n}?`, `Does ${T.xs[0].short} have the same effect in every ${T.cluster.n}?`),
     logitmulti: (T) => tx(`¿Cambia la probabilidad de ${T.cat2.event} de ${T.cluster.f ? 'una' : 'un'} ${T.cluster.n} a otr${T.cluster.f ? 'a' : 'o'}?`, `Does the probability of ${T.cat2.event} change from one ${T.cluster.n} to another?`),
   };
-  const MINUTES = { datos: 25, intervalos: 25, distribuciones: 25, normal: 20, muestreo: 25, proporciones: 25, logica: 30, ttest: 25, chi: 25, correlacion: 25, anova: 30, regsimple: 20, regresion: 25, supuestos: 25, interacciones: 25, logit: 25, efectosmarg: 20, multinomial: 25, multinivel: 25, pendientes: 25, logitmulti: 25 };
+  const MINUTES = { datos: 25, intervalos: 25, distribuciones: 25, normal: 20, muestreo: 25, proporciones: 25, logica: 30, ttest: 25, chi: 25, correlacion: 25, anova: 30, noparam: 30, regsimple: 20, regresion: 25, supuestos: 25, interacciones: 25, logit: 25, efectosmarg: 20, multinomial: 25, multinivel: 25, pendientes: 25, logitmulti: 25 };
   const question = (id, T) => (QUESTION[id] ? QUESTION[id](T) : Curriculum.byId(id).summary);
 
   // ---------- Selector de área (carrusel) ----------
@@ -144,8 +145,8 @@
 
       el.appendChild(h('section', { class: 'home-tools' },
         h('h2', null, tx('Herramientas', 'Tools')),
-        h('div', { class: 'tool-grid' }, [['hipotesis', 'bulb'], ['outputs', 'search'], ['glosario', 'book'], ['bibliografia', 'library']].map(([id, icon]) => {
-          const m = { hipotesis: [tx('Generador de hipótesis', 'Hypothesis generator'), tx('Formula H₀ y H₁ a partir de las variables de tu área y revísalas con datos.', 'Write H₀ and H₁ from the variables in your area and check them with data.')], outputs: [tx('Lector de outputs', 'Output reader'), tx('Aprende a leer salidas de R y Stata pasando el mouse sobre cada número.', 'Learn to read R and Stata output by hovering over each number.')], glosario: [tx('Glosario', 'Glossary'), tx('Los conceptos del sitio, con definiciones y ejemplos en tu área.', 'The concepts of the site, with definitions and examples in your area.')], bibliografia: [tx('Bibliografía', 'Bibliography'), tx('Manuales, handbooks y estándares de calidad en que se basa el sitio.', 'Handbooks, textbooks and quality standards the site is based on.')] }[id];
+        h('div', { class: 'tool-grid' }, [['guia', 'route'], ['hipotesis', 'bulb'], ['outputs', 'search'], ['glosario', 'book'], ['bibliografia', 'library']].map(([id, icon]) => {
+          const m = { guia: [tx('¿Qué prueba uso?', 'Which test should I use?'), tx('Responde unas preguntas sobre tus datos y llega a la técnica adecuada.', 'Answer a few questions about your data and arrive at the right technique.')], hipotesis: [tx('Generador de hipótesis', 'Hypothesis generator'), tx('Formula H₀ y H₁ a partir de las variables de tu área y revísalas con datos.', 'Write H₀ and H₁ from the variables in your area and check them with data.')], outputs: [tx('Lector de outputs', 'Output reader'), tx('Aprende a leer salidas de R y Stata pasando el mouse sobre cada número.', 'Learn to read R and Stata output by hovering over each number.')], glosario: [tx('Glosario', 'Glossary'), tx('Los conceptos del sitio, con definiciones y ejemplos en tu área.', 'The concepts of the site, with definitions and examples in your area.')], bibliografia: [tx('Bibliografía', 'Bibliography'), tx('Manuales, handbooks y estándares de calidad en que se basa el sitio.', 'Handbooks, textbooks and quality standards the site is based on.')] }[id];
           return h('a', { class: 'tool-tile', href: '#' + id }, ico(icon, 26), h('strong', null, m[0]), h('small', null, m[1]));
         }))));
 

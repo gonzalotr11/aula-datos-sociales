@@ -295,6 +295,33 @@
     reporte: tx('"El puntaje difirió según nivel socioeconómico, F(2, 207) = 20,9, p < 0,001, η² = 0,17. Las comparaciones de Tukey mostraron que el grupo alto superó a los otros dos."', '"The score differed by socioeconomic status, F(2, 207) = 20.9, p < 0.001, η² = 0.17. Tukey comparisons showed that the high group outperformed the other two."'),
   });
 
+  C.noparam = (T, G) => ({
+    idea: tx('Las pruebas no paramétricas comparan grupos usando <b>el orden de los datos y no sus valores</b>, por lo que sirven con escalas ordinales, pocos casos o valores muy extremos.', 'Nonparametric tests compare groups using <b>the order of the data rather than their values</b>, so they work with ordinal scales, few cases or very extreme values.'),
+    para: tx(`Saber si los casos de un grupo tienden a tener valores mayores que los de otro; por ejemplo, ${T.group.a} y ${T.group.b}.`, `Find out whether the cases in one group tend to have larger values than those in another; for example, ${T.group.a} and ${T.group.b}.`),
+    cuando: tx('Una variable ordinal, o una numérica con pocos casos y forma muy asimétrica. Son la alternativa a la prueba t y al ANOVA.', 'An ordinal variable, or a numeric one with few cases and a very skewed shape. They are the alternative to the t-test and ANOVA.'),
+    datos: tx('Datos que se puedan ordenar de menor a mayor. Los casos deben ser independientes, o estar correctamente emparejados.', 'Data that can be put in order from smallest to largest. Cases must be independent, or correctly paired.'),
+    intuicion: [
+      tx('Pon a todos en una sola fila, del menor al mayor, sin mirar de qué grupo vienen. Cada uno recibe su puesto.', 'Put everyone in a single line, from smallest to largest, without looking at which group they come from. Each one gets a rank.'),
+      tx('Si los grupos fueran iguales, estarían mezclados a lo largo de la fila. Si uno tiende a valores mayores, se concentrará al final.', 'If the groups were equal, they would be mixed along the line. If one tends to have larger values, it will be concentrated at the end.'),
+      tx(`El ${G('valor-p', 'valor p')} indica con qué frecuencia aparecería una separación así sólo por azar.`, `The ${G('valor-p', 'p-value')} shows how often a separation like this would appear by chance alone.`),
+    ],
+    pasos: [
+      tx('Identificar si los grupos son de personas distintas o de las mismas.', 'Identify whether the groups are made up of different people or the same ones.'),
+      tx('Ordenar los datos y asignar puestos; los empates comparten el promedio.', 'Put the data in order and assign ranks; ties share the average.'),
+      tx('Sumar los puestos de cada grupo y calcular el estadístico (U, W o H).', 'Add up the ranks of each group and calculate the statistic (U, W or H).'),
+      tx('Obtener el valor p.', 'Obtain the p-value.'),
+      tx('Informar un tamaño del efecto, como la probabilidad de superioridad.', 'Report an effect size, such as the probability of superiority.'),
+    ],
+    ejemplo: tx(`Doce personas responden de 1 a 5 qué tan satisfechas están. Si las seis de "${T.group.b}" ocupan en su mayoría los últimos puestos de la fila, hay indicios de que su satisfacción tiende a ser mayor.`, `Twelve people answer from 1 to 5 how satisfied they are. If most of the six from "${T.group.b}" take up the last places in the line, there are signs that their satisfaction tends to be higher.`),
+    errores: [
+      tx('Creer que no tienen ningún supuesto: la independencia de los casos sigue siendo necesaria.', 'Thinking they have no assumptions: independence of cases is still necessary.'),
+      tx('Afirmar siempre que comparan medianas.', 'Always claiming that they compare medians.'),
+      tx('Confundir la suma de rangos de Wilcoxon (grupos distintos) con la de rangos con signo (datos pareados).', 'Confusing the Wilcoxon rank-sum test (different groups) with the signed-rank test (paired data).'),
+      tx('Usar Mann-Whitney con las mismas personas medidas dos veces.', 'Using Mann-Whitney with the same people measured twice.'),
+    ],
+    reporte: tx('"Quienes participaron en el taller informaron mayor satisfacción (mediana = 4) que quienes no participaron (mediana = 2), U = 4,5; p = 0,037; probabilidad de superioridad = 0,88."', '"Those who took part in the workshop reported higher satisfaction (median = 4) than those who did not (median = 2), U = 4.5, p = 0.037, probability of superiority = 0.88."'),
+  });
+
   // ===================== NIVEL 3 =====================
   C.regsimple = (T, G) => ({
     idea: tx(`La regresión simple encuentra <b>la recta que mejor resume</b> cómo cambia una variable cuando cambia otra, y cuantifica ese cambio con un número: la pendiente.`, `Simple regression finds <b>the line that best summarizes</b> how one variable changes when another changes, and quantifies that change with one number: the slope.`),

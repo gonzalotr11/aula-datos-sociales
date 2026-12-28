@@ -989,3 +989,18 @@ body.mode-mid .card.depth-3, body.mode-mid .mod-toc li.depth-3, body.mode-mid .f
 .leg { display: flex; gap: 18px; font-size: 15px; font-weight: 600; margin-top: 10px; } .leg span::before { content: ''; display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 7px; background: var(--blue); } .leg .lg-b::before { background: var(--accent); }
 .gallery.two { grid-template-columns: repeat(2, minmax(0, 1fr)); } @media (max-width: 640px) { .gallery.two { grid-template-columns: 1fr; } }
 .gallery.two figcaption { font: 500 15px/1.45 var(--sans, inherit); font-family: inherit; padding: 4px 8px 6px; }
+
+/* ---------- Guía "¿Qué prueba uso?" ---------- */
+.gd-path { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 6px; }
+.gd-path li { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; background: var(--surface-2); border-radius: 10px; padding: 8px 12px; font-size: 15px; } .gd-path span { color: var(--ink-2); }
+.gd-path button { margin-left: auto; border: 0; background: none; color: var(--blue); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; padding: 2px 4px; }
+.gd-q { font-size: 23px; margin: 4px 0 6px; outline: none; } .gd-help { color: var(--ink-2); margin: 0 0 12px; }
+.gd-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 10px; margin-top: 14px; }
+.gd-opt { text-align: left; background: var(--surface, #fff); border: 1.5px solid var(--line); border-radius: 14px; padding: 14px 16px; font: inherit; color: var(--ink); cursor: pointer; display: grid; gap: 4px; align-content: start; } .gd-opt strong { font-size: 17px; } .gd-opt small { color: var(--ink-2); font-size: 14.5px; }
+.gd-opt:hover, .gd-opt:focus-visible { border-color: var(--blue); background: var(--surface-2); }
+.gd-res { border: 2px solid var(--blue); border-radius: 16px; padding: 18px 20px; } .gd-res h3 { font-size: 25px; margin: 2px 0 6px; } .gd-k { color: var(--blue); font-weight: 700; font-size: 14.5px; }
+.gd-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px 24px; margin: 14px 0; } .gd-cols ul { margin: 6px 0 0; padding-left: 18px; } .gd-cols p { margin: 6px 0 0; }
+.gd-code { margin: 6px 0 14px; } .gd-code summary { cursor: pointer; font-weight: 600; color: var(--blue); }
+.gd-tab h4 { margin: 20px 0 6px; }
+.ex-input.wide { width: 100%; box-sizing: border-box; } .calc-l { display: grid; gap: 4px; margin: 10px 0; font-weight: 600; font-size: 15px; }
+.tool-grid { grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); }

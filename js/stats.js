@@ -330,6 +330,50 @@
     return { ...R, K, probs, ll0, pseudoR2: 1 - R.ll / ll0 };
   }
 
+  // ---------- Pruebas basadas en rangos ----------
+  /** Puestos de menor a mayor; los empates comparten el promedio. */
+  function ranks(v) {
+    const o = v.map((x, i) => [x, i]).sort((a, b) => a[0] - b[0]), r = [];
+    for (let i = 0; i < o.length;) { let j = i; while (j < o.length && o[j][0] === o[i][0]) j++; for (let k = i; k < j; k++) r[o[k][1]] = (i + 1 + j) / 2; i = j; }
+    return r;
+  }
+  const tieSum = (v) => { const m = new Map(); v.forEach((x) => m.set(x, (m.get(x) || 0) + 1)); return [...m.values()].reduce((a, t) => a + t ** 3 - t, 0); };
+  /** p exacto a dos colas: qué parte de los repartos posibles se aleja del centro tanto como lo observado (size = null: cualquier subconjunto). */
+  function exactRankP(r, obs, size) {
+    const w = r.map((x) => Math.round(2 * x)), tot = w.reduce((a, b) => a + b, 0), K = size === null ? 0 : size;
+    const D = Array.from({ length: K + 1 }, () => new Float64Array(tot + 1)); D[0][0] = 1;
+    w.forEach((x) => { if (size === null) for (let t = tot; t >= x; t--) D[0][t] += D[0][t - x]; else for (let k = K; k >= 1; k--) for (let t = tot; t >= x; t--) D[k][t] += D[k - 1][t - x]; });
+    const mu = size === null ? tot / 2 : tot * K / r.length, dev = Math.abs(2 * obs - mu) - 1e-9; let all = 0, ext = 0;
+    D[K].forEach((c, t) => { all += c; if (Math.abs(t - mu) >= dev) ext += c; });
+    return ext / all;
+  }
+  const zToP = (z) => 2 * (1 - normCdf(Math.abs(z)));
+  /** Mann-Whitney. ps = probabilidad de que un caso de b supere a uno de a (empates = ½). */
+  function mannWhitney(a, b) {
+    const all = a.concat(b), r = ranks(all), na = a.length, nb = b.length, N = na + nb;
+    const Ra = r.slice(0, na).reduce((x, y) => x + y, 0), Rb = N * (N + 1) / 2 - Ra, Ua = Ra - na * (na + 1) / 2, Ub = na * nb - Ua;
+    const sd = Math.sqrt(na * nb / 12 * (N + 1 - tieSum(all) / (N * (N - 1)))), d = Ub - na * nb / 2, z = sd ? Math.sign(d) * Math.max(0, Math.abs(d) - 0.5) / sd : 0, exact = N <= 40;
+    return { r, Ra, Rb, Ua, Ub, U: Math.min(Ua, Ub), z, exact, p: exact ? exactRankP(r, Ra, na) : zToP(z), ps: Ub / (na * nb) };
+  }
+  /** Wilcoxon de rangos con signo, sobre los cambios d. */
+  function signedRank(d) {
+    const v = d.filter((x) => x !== 0), r = ranks(v.map(Math.abs)), n = v.length, Wp = r.reduce((a, x, i) => a + (v[i] > 0 ? x : 0), 0), Wm = n * (n + 1) / 2 - Wp;
+    const sd = Math.sqrt(n * (n + 1) * (2 * n + 1) / 24 - tieSum(v.map(Math.abs)) / 48);
+    return { n, r, Wp, Wm, p: n <= 40 ? exactRankP(r, Wp, null) : zToP((Wp - n * (n + 1) / 4) / sd) };
+  }
+  function kruskal(groups) {
+    const all = groups.flat(), r = ranks(all), N = all.length; let i = 0;
+    const R = groups.map((g) => { let t = 0; g.forEach(() => { t += r[i++]; }); return t; });
+    const H = (12 / (N * (N + 1)) * R.reduce((a, x, j) => a + x * x / groups[j].length, 0) - 3 * (N + 1)) / (1 - tieSum(all) / (N ** 3 - N)), df = groups.length - 1;
+    return { r, R, H, df, p: 1 - chi2Cdf(H, df), eps2: H / (N - 1) };
+  }
+  /** Friedman: filas = personas, columnas = mediciones. */
+  function friedman(rows) {
+    const n = rows.length, k = rows[0].length, rr = rows.map(ranks), R = rows[0].map((_, j) => rr.reduce((a, x) => a + x[j], 0)), T = rows.reduce((a, x) => a + tieSum(x), 0);
+    const Q = (12 / (n * k * (k + 1)) * R.reduce((a, x) => a + x * x, 0) - 3 * n * (k + 1)) / (1 - T / (n * k * (k * k - 1)));
+    return { rr, R, Q, df: k - 1, p: 1 - chi2Cdf(Q, k - 1), W: Q / (n * (k - 1)) };
+  }
+
   // ---------- Formato ----------
   function fmt(x, d = 2) {
     if (!isFinite(x)) return '—';
@@ -348,6 +392,6 @@
   window.Stats = { boxStats, moments, lorenz,
     rng, hashStr, sum, mean, variance, sd, quantile, corr,
     normPdf, normCdf, normInv, tPdf, tCdf, tInv, chi2Pdf, chi2Cdf, chi2Inv, fCdf, fPdf, fInv,
-    tTestWelch, chiSquare, propCI, ols, logit, logistic, mle, mlogit, ologit, fmt, fmtP, eqP, stars, pctFmt,
+    ranks, mannWhitney, signedRank, kruskal, friedman, tTestWelch, chiSquare, propCI, ols, logit, logistic, mle, mlogit, ologit, fmt, fmtP, eqP, stars, pctFmt,
   };
 })();
