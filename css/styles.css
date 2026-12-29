@@ -1035,8 +1035,11 @@ line.dag-a.zero { stroke-dasharray: 3 5; } .dag-a.zero { opacity: .35; }
 .report { margin: 14px 0; padding: 14px 18px; border-left: 4px solid var(--ga); background: var(--surface-2); border-radius: 0 14px 14px 0; line-height: 1.6; }
 
 /* ---------- Sobre el autor ---------- */
-.author { max-width: 720px; line-height: 1.65; }
-.author .btn-continue { max-width: none; }
+.author { max-width: 880px; line-height: 1.65; display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 32px; align-items: center; }
+.author-photo { display: block; width: 100%; height: auto; border-radius: 18px; }
+.author-text p { font-size: 17px; margin: 0 0 16px; } .author-text p:last-child { margin-bottom: 0; }
+.author-text a { font-weight: 700; }
+@media (max-width: 700px) { .author { grid-template-columns: minmax(0, 1fr); gap: 20px; } .author-photo { max-width: 240px; } }
 .topnav .tn-link { white-space: nowrap; }
 .area-chip { white-space: nowrap; }
 @media (max-width: 1360px) { .area-chip .ac-text { display: none; } }
