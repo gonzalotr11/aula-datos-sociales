@@ -89,7 +89,7 @@
     { id: 'prueba', title: tx('Tengo una prueba pronto', 'I have an exam soon'),
       desc: tx('Repaso de lo que más se evalúa en un primer curso de estadística.', 'A review of what is most often assessed in a first statistics course.'),
       mods: ['distribuciones', 'intervalos', 'logica', 'ttest', 'chi', 'correlacion', 'regsimple'],
-      note: [tx('Supone que ya viste en clases qué es una muestra y qué es una probabilidad. Si necesitas repasarlo: ', 'It assumes that samples and probability were already covered in class. If you need a review: '), 'muestreo', tx(' y ', ' and '), 'proporciones', '.'],
+      note: [tx('Supone que ya viste en clases qué es una muestra y qué es una probabilidad. Si necesitas repasarlo: ', 'It assumes that samples and probability were already covered in class. If you need a review: '), 'muestreo', tx(' y ', ' and '), 'proporciones', tx('. Ten a mano el ', '. Keep the '), '#formulario', tx(', que se puede imprimir.', ' at hand; it can be printed.')],
       after: [tx('Repaso completo. Si tu curso incluye comparar más de dos grupos, agrega ', 'Review complete. If your course covers comparing more than two groups, add '), 'anova', '.'] },
     { id: 'tesis', title: tx('Voy a analizar mi tesis', 'I am analyzing my thesis data'),
       desc: tx('De la pregunta de investigación a un modelo de regresión bien justificado.', 'From the research question to a well-justified regression model.'),

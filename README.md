@@ -53,6 +53,8 @@ js/modules/*.js       Un archivo por módulo (App.register({...}))
   es su posición: conviene agregar las nuevas al final. Los sinónimos están en `ALIAS`.
 - **Rutas de estudio** (portada): `ROUTES` en `js/curriculum.js`. La ruta elegida se recuerda en el navegador y
   define qué abre el botón "Continuar".
+- **Formulario** (`js/modules/formulario.js`): cada fórmula es una fila de datos con una notación mínima
+  (`\f{a}{b}`, `\r{a}`, `x_i`, `x^2`); de ahí salen la página, la versión impresa y las entradas del buscador.
 - **Dos idiomas**: cada texto visible se escribe como `tx('texto en español', 'English text')`.
   Los temas tienen además una capa en inglés (`EN` en `themes.js`) con nombres, unidades y
   códigos de variable. Al agregar texto nuevo, escribir siempre ambas versiones.
@@ -63,7 +65,7 @@ js/modules/*.js       Un archivo por módulo (App.register({...}))
 
 **aula_datos_sociales** is an open classroom for learning statistics through the questions of the
 social sciences: an interactive, dependency-free static site (plain HTML/CSS/JS) with 26 modules
-in 5 levels, from types of variables to multilevel logit, plus a site search, a glossary, a "which test should I use?" guide, a hypothesis generator and an
+in 5 levels, from types of variables to multilevel logit, plus a site search, a printable formula sheet, a glossary, a "which test should I use?" guide, a hypothesis generator and an
 R/Stata output reader. Every number, chart and term has a hover explanation, and the examples can
 be switched between 10 subject areas (education, work, health, politics, migration, and more).
 

@@ -98,7 +98,8 @@
   const linked = (parts) => parts.map((p) => {
     const n = Curriculum.byId(p);
     if (n) return h('a', { href: '#' + p }, `${n.code} ${n.title}`);
-    return p === '#guia' ? h('a', { href: '#guia' }, tx('¿Qué prueba uso?', 'Which test should I use?')) : p;
+    const tool = { '#guia': tx('¿Qué prueba uso?', 'Which test should I use?'), '#formulario': tx('formulario', 'formula sheet') }[p];
+    return tool ? h('a', { href: p }, tool) : p;
   });
 
   function routeView(R, T, host) {
@@ -187,8 +188,8 @@
 
       el.appendChild(h('section', { class: 'home-tools' },
         h('h2', null, tx('Herramientas', 'Tools')),
-        h('div', { class: 'tool-grid' }, [['guia', 'route'], ['hipotesis', 'bulb'], ['outputs', 'search'], ['glosario', 'book'], ['bibliografia', 'library']].map(([id, icon]) => {
-          const m = { guia: [tx('¿Qué prueba uso?', 'Which test should I use?'), tx('Responde unas preguntas sobre tus datos y llega a la técnica adecuada.', 'Answer a few questions about your data and arrive at the right technique.')], hipotesis: [tx('Generador de hipótesis', 'Hypothesis generator'), tx('Formula H₀ y H₁ a partir de las variables de tu área y revísalas con datos.', 'Write H₀ and H₁ from the variables in your area and check them with data.')], outputs: [tx('Lector de outputs', 'Output reader'), tx('Aprende a leer salidas de R y Stata pasando el mouse sobre cada número.', 'Learn to read R and Stata output by hovering over each number.')], glosario: [tx('Glosario', 'Glossary'), tx('Los conceptos del sitio, con definiciones y ejemplos en tu área.', 'The concepts of the site, with definitions and examples in your area.')], bibliografia: [tx('Bibliografía', 'Bibliography'), tx('Manuales, handbooks y estándares de calidad en que se basa el sitio.', 'Handbooks, textbooks and quality standards the site is based on.')] }[id];
+        h('div', { class: 'tool-grid' }, [['guia', 'route'], ['hipotesis', 'bulb'], ['outputs', 'search'], ['formulario', 'formula'], ['glosario', 'book'], ['bibliografia', 'library']].map(([id, icon]) => {
+          const m = { guia: [tx('¿Qué prueba uso?', 'Which test should I use?'), tx('Responde unas preguntas sobre tus datos y llega a la técnica adecuada.', 'Answer a few questions about your data and arrive at the right technique.')], hipotesis: [tx('Generador de hipótesis', 'Hypothesis generator'), tx('Formula H₀ y H₁ a partir de las variables de tu área y revísalas con datos.', 'Write H₀ and H₁ from the variables in your area and check them with data.')], outputs: [tx('Lector de outputs', 'Output reader'), tx('Aprende a leer salidas de R y Stata pasando el mouse sobre cada número.', 'Learn to read R and Stata output by hovering over each number.')], formulario: [tx('Formulario', 'Formula sheet'), tx('Todas las fórmulas, con el significado de cada símbolo y una versión para imprimir.', 'All the formulas, with the meaning of each symbol and a printable version.')], glosario: [tx('Glosario', 'Glossary'), tx('Los conceptos del sitio, con definiciones y ejemplos en tu área.', 'The concepts of the site, with definitions and examples in your area.')], bibliografia: [tx('Bibliografía', 'Bibliography'), tx('Manuales, handbooks y estándares de calidad en que se basa el sitio.', 'Handbooks, textbooks and quality standards the site is based on.')] }[id];
           return h('a', { class: 'tool-tile', href: '#' + id }, ico(icon, 26), h('strong', null, m[0]), h('small', null, m[1]));
         }))));
 

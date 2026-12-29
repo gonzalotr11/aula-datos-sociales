@@ -98,6 +98,7 @@
     mods.filter((m) => m.group === 'tools').forEach((m) => me.items.push(entry('tool', '#' + m.id, m.title, tx('Herramienta', 'Tool'), m.blurb || '')));
     me.items.push(entry('tool', '#autor', tx('Sobre el autor', 'About the author'), tx('Página', 'Page'), 'Gonzalo Torres'));
     Object.keys(Learn.GLOSSARY).forEach((k) => me.items.push(entry('glos', '#glosario/' + k, Learn.GLOSSARY[k].t, tx('Glosario', 'Glossary'), strip(Learn.glossaryBody(k, T)))));
+    if (window.Formulario) Formulario.ITEMS.forEach((e) => me.items.push(entry('form', '#formulario/' + e.key, e.name, `${tx('Formulario', 'Formula sheet')} · ${label(Curriculum.byId(e.mod))}`, strip(Formulario.math(e.use) + (e.ex ? ` ${tx('Ejemplo', 'Example')}: ${Formulario.math(e.ex)}` : '')), tx('fórmula formulario', 'formula sheet'))));
     if (window.Refs) Object.keys(Refs.REFS).forEach((k) => { const r = Refs.REFS[k]; me.items.push(entry('ref', '#bibliografia/' + k, r.title, `${tx('Bibliografía', 'Bibliography')} · ${r.year}`, `${r.authors} ${r.about || ''}`, r.authors)); });
     // Los módulos se recorren de a uno para no congelar la página.
     let i = 0;
@@ -127,7 +128,7 @@
   // La palabra completa (o su plural) vale más que el comienzo de otra: 'media' frente a 'mediador'
   const whole = (field, w) => field.includes(` ${w} `) || field.includes(` ${w}s `) || field.includes(` ${w}es `);
   const count = (field, w) => Math.min(6, field.split(w.length <= 2 ? ` ${w} ` : ` ${w}`).length - 1);
-  const BASE = { mod: 14, glos: 10, ficha: 8, sec: 6, tool: 6, ref: 0 };
+  const BASE = { mod: 14, glos: 10, ficha: 8, form: 5, sec: 6, tool: 6, ref: 0 };
   function score(it, w, partial) {
     let inT = 0, inX = 0, inB = 0, n = 0, miss = 0;
     for (const x of w) { if (whole(it.nt, x)) inT++; else if (has(it.nt, x)) inT += 0.7; else if (has(it.nx, x)) inX++; else if (has(it.nb, x)) inB++; else if (partial) { miss++; continue; } else return 0; n += count(it.nb, x); }
@@ -173,8 +174,8 @@
   }
 
   // ---------- Ventana ----------
-  const ICON = { mod: 'layers', sec: 'chart', ficha: 'bulb', glos: 'book', tool: 'tools', ref: 'library' };
-  const KIND = { mod: tx('Módulo', 'Module'), sec: tx('Sección', 'Section'), ficha: tx('Ficha', 'Card'), glos: tx('Término', 'Term'), tool: tx('Herramienta', 'Tool'), ref: tx('Lectura', 'Reading') };
+  const ICON = { mod: 'layers', sec: 'chart', ficha: 'bulb', form: 'formula', glos: 'book', tool: 'tools', ref: 'library' };
+  const KIND = { form: tx('Fórmula', 'Formula'), mod: tx('Módulo', 'Module'), sec: tx('Sección', 'Section'), ficha: tx('Ficha', 'Card'), glos: tx('Término', 'Term'), tool: tx('Herramienta', 'Tool'), ref: tx('Lectura', 'Reading') };
   const EXAMPLES = tx(['valor p', 'boxplot', 'Likert', 'tamaño muestral', 'odds ratio', 'variables de control'], ['p-value', 'boxplot', 'Likert', 'sample size', 'odds ratio', 'control variables']);
   let ov = null, last = '';
 

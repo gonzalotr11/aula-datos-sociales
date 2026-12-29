@@ -5,6 +5,8 @@
 (function () {
   'use strict';
   const P = {
+    formula: 'M18 7V4H6l6 8-6 8h12v-3',
+    print: 'M7 9V3h10v6 M7 17H4V9h16v8h-3 M7 14h10v7H7z',
     user: 'M12 4a4 4 0 1 0 0 8a4 4 0 1 0 0-8z M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7',
     home: 'M4 11l8-7 8 7v9h-5v-6h-6v6H4z',
     cap: 'M3 9l9-5 9 5-9 5-9-5z M7 11v5c3 2 7 2 10 0v-5',
