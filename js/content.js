@@ -612,6 +612,32 @@
   });
 
   // ===================== NIVEL 5 =====================
+  C.conteo = (T, G) => { const D = Conteos.data(T), f = (v) => Stats.fmt(v, 2), M = D.B, r = Math.exp(M.b[2]), ci = [-1.96, 1.96].map((z) => f(Math.exp(M.b[2] + z * M.se[2]))), c0 = f(Stats.mean(D.yv)), v0 = f(Stats.variance(D.yv)); return {
+    idea: tx(`Los modelos de conteo explican <b>cuántas veces</b> ocurre algo. En vez de sumar una cantidad, cada variable <b>multiplica</b> el número esperado.`, 'Count models explain <b>how many times</b> something happens. Instead of adding an amount, each variable <b>multiplies</b> the expected number.'),
+    para: tx(`Explicar, por ejemplo, el número de ${D.y}.`, `Explaining, for example, the number of ${D.y}.`),
+    cuando: tx('El resultado es un número entero desde 0, sin un máximo claro: visitas, delitos, hijos, protestas.', 'The outcome is a whole number from 0, without a clear maximum: visits, crimes, children, protests.'),
+    datos: tx(`Una ${G('conteo', 'variable de conteo')}, los predictores y, si difiere entre casos, el tiempo o la población de cada uno.`, `A ${G('conteo', 'count variable')}, the predictors and, if it differs across cases, the time or population of each one.`),
+    intuicion: [
+      tx(`La ${G('poisson', 'distribución de Poisson')} describe eventos que ocurren a un ritmo promedio. El modelo deja que ese ritmo dependa de las variables.`, `The ${G('poisson', 'Poisson distribution')} describes events occurring at an average rate. The model lets that rate depend on the variables.`),
+      tx(`El resultado se lee como ${G('irr', 'razón de tasas')}: 1,30 es un 30% más de eventos esperados y 0,80, un 20% menos.`, `The result is read as a ${G('irr', 'rate ratio')}: 1.30 is 30% more expected events and 0.80, 20% fewer.`),
+      tx(`Los datos sociales suelen tener ${G('sobredispersion', 'sobredispersión')}. Para eso existe la ${G('binneg', 'binomial negativa')}.`, `Social data usually have ${G('sobredispersion', 'overdispersion')}. That is what the ${G('binneg', 'negative binomial')} is for.`),
+    ],
+    pasos: [
+      tx('Mirar el gráfico de barras del conteo, su promedio, su varianza y sus ceros.', 'Look at the bar chart of the count, its mean, its variance and its zeros.'),
+      tx(`Revisar si todos los casos tuvieron la misma ${G('offset', 'exposición')}.`, `Check whether all cases had the same ${G('offset', 'exposure')}.`),
+      tx('Estimar una Poisson y calcular la dispersión.', 'Estimate a Poisson and calculate the dispersion.'),
+      tx('Si es bastante mayor que 1, usar la binomial negativa.', 'If it is well above 1, use the negative binomial.'),
+      tx('Informar razones de tasas con intervalos y conteos predichos.', 'Report rate ratios with intervals and predicted counts.'),
+    ],
+    ejemplo: tx(`En los datos simulados, el promedio es ${c0} y la varianza, ${v0}: hay sobredispersión. La razón de tasas de "${D.G.b}" frente a "${D.G.a}" es ${f(r)} (IC 95%: ${ci.join('–')}).`, `In the simulated data, the mean is ${c0} and the variance, ${v0}: there is overdispersion. The rate ratio of "${D.G.b}" versus "${D.G.a}" is ${f(r)} (95% CI: ${ci.join('–')}).`),
+    errores: [
+      tx('Usar Poisson sin revisar la sobredispersión.', 'Using Poisson without checking for overdispersion.'),
+      tx('Leer la razón de tasas como una diferencia o como una probabilidad.', 'Reading the rate ratio as a difference or as a probability.'),
+      tx('Comparar conteos de grupos de distinto tamaño o tiempo sin considerar la exposición.', 'Comparing counts of groups with different size or time without considering exposure.'),
+    ],
+    reporte: tx(`"Se estimó una regresión binomial negativa por sobredispersión (razón de dispersión de Poisson = ${f(D.P.disp)}). La razón de tasas de ${D.G.b} respecto de ${D.G.a} fue ${f(r)} (IC 95%: ${ci.join('–')}), con ${D.X.short} constante."`, `"A negative binomial regression was estimated because of overdispersion (Poisson dispersion ratio = ${f(D.P.disp)}). The rate ratio of ${D.G.b} relative to ${D.G.a} was ${f(r)} (95% CI: ${ci.join('–')}), holding ${D.X.short} constant."`),
+  }; };
+
   C.multinivel = (T, G) => ({
     idea: tx(`Cuando los datos están ${G('anidados', 'agrupados')} (${T.pop.units} dentro de ${T.cluster.p}), los casos de un mismo grupo se parecen. Los modelos multinivel <b>separan la variación entre grupos de la variación entre individuos</b>.`, `When data are ${G('anidados', 'clustered')} (${T.pop.units} within ${T.cluster.p}), cases in the same group resemble each other. Multilevel models <b>separate the variation between groups from the variation between individuals</b>.`),
     para: tx(`Analizar datos agrupados sin subestimar la incertidumbre, y estudiar cuánto importa el grupo (${T.cluster.n}) en ${T.y.short}.`, `Analyze clustered data without underestimating uncertainty, and study how much the group (${T.cluster.n}) matters for ${T.y.short}.`),

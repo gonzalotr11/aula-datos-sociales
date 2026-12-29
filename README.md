@@ -57,6 +57,8 @@ js/modules/*.js       Un archivo por módulo (App.register({...}))
   (`\f{a}{b}`, `\r{a}`, `x_i`, `x^2`); de ahí salen la página, la versión impresa y las entradas del buscador.
 - **Cuestionarios del nivel 6** (`js/escalas.js`): ocho afirmaciones por área (dos dimensiones de cuatro, con una
   redactada al revés), los datos simulados y los cálculos de alfa, omega y análisis factorial.
+- **Conteos del módulo 4.4** (`js/conteos.js`): una variable de conteo por área, sus datos simulados y los modelos de
+  Poisson y binomial negativa.
 - **Dos idiomas**: cada texto visible se escribe como `tx('texto en español', 'English text')`.
   Los temas tienen además una capa en inglés (`EN` en `themes.js`) con nombres, unidades y
   códigos de variable. Al agregar texto nuevo, escribir siempre ambas versiones.
@@ -66,7 +68,7 @@ js/modules/*.js       Un archivo por módulo (App.register({...}))
 ## English
 
 **aula_datos_sociales** is an open classroom for learning statistics through the questions of the
-social sciences: an interactive, dependency-free static site (plain HTML/CSS/JS) with 28 modules
+social sciences: an interactive, dependency-free static site (plain HTML/CSS/JS) with 29 modules
 in 6 levels, from types of variables to multilevel logit and factor analysis, plus a site search, a printable formula sheet, a glossary, a "which test should I use?" guide, a hypothesis generator and an
 R/Stata output reader. Every number, chart and term has a hover explanation, and the examples can
 be switched between 10 subject areas (education, work, health, politics, migration, and more).

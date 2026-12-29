@@ -65,6 +65,8 @@
     ['item inverso', 'recodificar', 'invertir', 'reverse coding', 'recode'],
     ['analisis factorial', 'afe', 'efa', 'factor analysis'], ['analisis confirmatorio', 'afc', 'cfa', 'analisis factorial confirmatorio', 'confirmatory factor analysis', 'ecuaciones estructurales', 'sem'],
     ['componentes principales', 'acp', 'pca', 'principal components'],
+    ['poisson', 'modelo de conteo', 'modelos de conteo', 'conteo', 'conteos', 'count model', 'count models', 'count data'], ['binomial negativa', 'negative binomial', 'nbreg'],
+    ['razon de tasas', 'irr', 'tasa de incidencia', 'rate ratio', 'incidence rate ratio'], ['sobredispersion', 'overdispersion'], ['exceso de ceros', 'inflado en cero', 'zip', 'zero inflated', 'excess zeros'],
     ['icc', 'correlacion intraclase', 'intraclass correlation'],
     ['kruskal wallis', 'kruskal'], ['tabla cruzada', 'tabla de contingencia', 'crosstab', 'cross tabulation', 'contingency table'],
     ['grados de libertad', 'gl', 'degrees of freedom', 'df'],
