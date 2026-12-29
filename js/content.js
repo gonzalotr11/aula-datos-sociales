@@ -687,5 +687,57 @@
     reporte: tx('"El ICC latente del modelo nulo fue 0,24 (MOR = 2,6). Las horas de estudio se asociaron con mayores odds de aspirar a la universidad dentro de cada escuela (OR = 1,34; IC 95%: 1,19–1,51)."', '"The latent ICC of the null model was 0.24 (MOR = 2.6). Study hours were associated with higher odds of aspiring to university within each school (OR = 1.34; 95% CI: 1.19–1.51)."'),
   });
 
+  C.indices = (T, G) => { const D = Escalas.data(T), d = D.dims[0].toLowerCase(), A = D.X.slice(0, 4), f = (v) => Stats.fmt(v, 2), al = f(Escalas.alpha(A)); return {
+    idea: tx('Un ${i} resume varias preguntas en un puntaje. Antes de usarlo hay que revisar que apunten en la misma dirección y que sus respuestas sean consistentes.', 'An ${i} summarizes several questions in one score. Before using it, check that they point in the same direction and that the answers are consistent.').replace('${i}', G('indice', tx('índice', 'index'))),
+    para: tx(`Medir conceptos que una sola pregunta no capta bien, como ${d}.`, `Measuring concepts that a single question does not capture well, such as ${d}.`),
+    cuando: tx('Tienes tres o más preguntas sobre un mismo concepto.', 'You have three or more questions on the same concept.'),
+    datos: tx('Respuestas con opciones ordenadas, por ejemplo de 1 a 5.', 'Answers with ordered options, for example from 1 to 5.'),
+    intuicion: [
+      tx('Cada respuesta contiene algo de lo que buscas y algo de azar. Al promediar varias, los errores tienden a compensarse.', 'Each answer contains some of what you are looking for and some chance. When several are averaged, the errors tend to cancel out.'),
+      tx(`La ${G('confiabilidad', 'confiabilidad')} dice si el puntaje es consistente. La ${G('validez', 'validez')}, si mide lo que promete.`, `${G('confiabilidad', 'Reliability')} says whether the score is consistent. ${G('validez', 'Validity')}, whether it measures what it promises.`),
+      tx(`El ${G('cronbach', 'alfa de Cronbach')} es la medida de consistencia más usada, y también la más malinterpretada.`, `${G('cronbach', "Cronbach's alpha")} is the most widely used measure of consistency, and also the most misread.`),
+    ],
+    pasos: [
+      tx('Leer cada pregunta y marcar las que van en sentido contrario.', 'Read each question and mark those that point the opposite way.'),
+      tx('Limpiar los códigos de "no sabe" e invertir esas preguntas.', 'Clean the "don\'t know" codes and reverse those questions.'),
+      tx('Revisar las correlaciones entre preguntas y calcular la confiabilidad.', 'Check the correlations between questions and calculate reliability.'),
+      tx('Promediar, con una regla para las respuestas que faltan.', 'Average, with a rule for missing answers.'),
+      tx('Mirar la distribución del índice y su relación con otras variables.', 'Look at the distribution of the index and its relationship with other variables.'),
+    ],
+    ejemplo: tx(`En una encuesta simulada a ${D.n} ${T.pop.units}, las cuatro preguntas sobre ${d} tienen un alfa de ${al}: son consistentes y se pueden promediar.`, `In a simulated survey of ${D.n} ${T.pop.units}, the four questions on ${d} have an alpha of ${al}: they are consistent and can be averaged.`),
+    errores: [
+      tx('Olvidar invertir las preguntas redactadas al revés.', 'Forgetting to reverse the reverse-worded questions.'),
+      tx('Tomar un alfa alto como prueba de validez o de que hay una sola dimensión.', 'Taking a high alpha as proof of validity or of a single dimension.'),
+      tx('Sumar en vez de promediar cuando hay respuestas perdidas.', 'Adding instead of averaging when there are missing answers.'),
+    ],
+    reporte: tx(`"El índice de ${d} promedia cuatro preguntas de 1 a 5, una de ellas invertida (α = ${al}; M = ${f(Stats.mean(Escalas.rowSum(A)) / 4)}; DE = ${f(Stats.sd(Escalas.rowSum(A)) / 4)}). Se exigieron al menos tres respuestas."`, `"The ${d} index averages four questions from 1 to 5, one of them reversed (α = ${al}; M = ${f(Stats.mean(Escalas.rowSum(A)) / 4)}; SD = ${f(Stats.sd(Escalas.rowSum(A)) / 4)}). At least three answers were required."`),
+  }; };
+
+  C.factorial = (T, G) => { const D = Escalas.data(T), d = D.dims.map((x) => x.toLowerCase()), R = Escalas.corrM(D.X), P = Escalas.promax(Escalas.paf(R, 2)), f = (v) => Stats.fmt(v, 2), ld = P.L.map((r, j) => r[j < 4 ? 0 : 1]); return {
+    idea: tx(`El análisis factorial busca <b>cuántas cosas distintas</b> hay detrás de un conjunto de preguntas, a partir de cómo se correlacionan. A cada una la llama ${G('factor', 'factor')}.`, `Factor analysis looks for <b>how many different things</b> lie behind a set of questions, based on how they correlate. It calls each one a ${G('factor', 'factor')}.`),
+    para: tx(`Decidir, por ejemplo, si ${d[0]} y ${d[1]} son una sola dimensión o dos.`, `Deciding, for example, whether ${d[0]} and ${d[1]} are one dimension or two.`),
+    cuando: tx('Tienes varias preguntas y dudas de cuántos índices construir, o quieres revisar una escala existente.', 'You have several questions and wonder how many indices to build, or want to check an existing scale.'),
+    datos: tx('Al menos tres preguntas por factor y, en general, 200 casos o más.', 'At least three questions per factor and, in general, 200 cases or more.'),
+    intuicion: [
+      tx('Si dos preguntas reflejan lo mismo, sus respuestas se mueven juntas. Un grupo de preguntas muy relacionadas entre sí delata un factor.', 'If two questions reflect the same thing, their answers move together. A group of strongly related questions reveals a factor.'),
+      tx(`La ${G('carga', 'carga')} dice cuánto refleja cada pregunta al factor, y la ${G('comunalidad', 'comunalidad')}, cuánto de ella explican todos los factores.`, `The ${G('carga', 'loading')} says how much each question reflects the factor, and the ${G('comunalidad', 'communality')}, how much of it all the factors explain.`),
+      tx('El programa encuentra grupos de preguntas. El nombre y el sentido los pone quien investiga.', 'The software finds groups of questions. The name and the meaning are given by the researcher.'),
+    ],
+    pasos: [
+      tx('Mirar la matriz de correlaciones.', 'Look at the correlation matrix.'),
+      tx('Decidir cuántos factores conservar, con el análisis paralelo y la teoría.', 'Decide how many factors to keep, with parallel analysis and theory.'),
+      tx(`Estimar y aplicar una ${G('rotacion', 'rotación')}, de preferencia oblicua.`, `Estimate and apply a ${G('rotacion', 'rotation')}, preferably oblique.`),
+      tx('Leer las cargas, nombrar los factores y revisar las preguntas dudosas.', 'Read the loadings, name the factors and review doubtful questions.'),
+      tx('Construir un índice por factor o confirmar la estructura en otra muestra.', 'Build one index per factor or confirm the structure in another sample.'),
+    ],
+    ejemplo: tx(`En la encuesta simulada aparecen dos factores, con una correlación de ${f(P.phi[0][1])}: ${d[0]} y ${d[1]}. Corresponde construir dos índices.`, `In the simulated survey two factors appear, with a correlation of ${f(P.phi[0][1])}: ${d[0]} and ${d[1]}. Two indices should be built.`),
+    errores: [
+      tx('Creer que el factor existe porque el programa lo entregó y tiene nombre.', 'Believing that the factor exists because the software produced it and it has a name.'),
+      tx('Usar componentes principales y llamarlo análisis factorial.', 'Using principal components and calling it factor analysis.'),
+      tx('Elegir el número de factores sólo con la regla de autovalor mayor que 1.', 'Choosing the number of factors only with the eigenvalue-greater-than-1 rule.'),
+    ],
+    reporte: tx(`"Se realizó un análisis factorial exploratorio (ejes principales, rotación promax). El análisis paralelo sugirió dos factores, con cargas entre ${f(Math.min(...ld))} y ${f(Math.max(...ld))} y una correlación de ${f(P.phi[0][1])}."`, `"An exploratory factor analysis was performed (principal axes, promax rotation). Parallel analysis suggested two factors, with loadings between ${f(Math.min(...ld))} and ${f(Math.max(...ld))} and a correlation of ${f(P.phi[0][1])}."`),
+  }; };
+
   window.Content = C;
 })();

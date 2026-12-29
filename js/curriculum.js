@@ -16,6 +16,7 @@
     { n: 3, name: tx('Regresión lineal', 'Linear regression'), short: tx('Regresión', 'Regression'), desc: tx('Modelos para explicar una variable numérica a partir de una o varias variables, controlando por otras.', 'Models that explain a numeric variable from one or more variables while controlling for others.') },
     { n: 4, name: tx('Datos categóricos', 'Categorical data'), short: tx('Categóricos', 'Categorical'), desc: tx('Modelos para resultados sí/no o con categorías: odds, regresión logística y extensiones.', 'Models for yes/no or categorical outcomes: odds, logistic regression and extensions.') },
     { n: 5, name: tx('Modelos multinivel', 'Multilevel models'), short: tx('Multinivel', 'Multilevel'), desc: tx('Datos agrupados (personas en escuelas, barrios, países): separar la variación individual de la variación entre grupos.', 'Grouped data (people in schools, neighborhoods, countries): separating individual variation from variation between groups.') },
+    { n: 6, name: tx('Medición', 'Measurement'), short: tx('Medición', 'Measurement'), desc: tx('Nivel optativo. Cómo resumir varias preguntas de un cuestionario en una medida confiable y descubrir cuántas cosas distintas miden.', 'Optional level. How to summarize several survey questions in a reliable measure and discover how many different things they measure.') },
   ];
 
   const NODES = [
@@ -50,6 +51,9 @@
     { id: 'multinivel', level: 5, title: tx('Introducción a modelos multinivel', 'Introduction to multilevel models'), req: ['regresion'], status: 'ready', summary: tx('Datos agrupados, intercepto aleatorio, correlación intraclase y "pooling parcial".', 'Grouped data, random intercept, intraclass correlation and "partial pooling".') },
     { id: 'pendientes', level: 5, title: tx('Pendientes aleatorias', 'Random slopes'), req: ['multinivel', 'interacciones'], status: 'ready', summary: tx('Cuando el efecto de un predictor varía entre grupos.', 'When the effect of a predictor varies across groups.') },
     { id: 'logitmulti', level: 5, title: tx('Logit multinivel', 'Multilevel logit'), req: ['multinivel', 'logit'], status: 'ready', summary: tx('Resultados sí/no con datos agrupados.', 'Yes/no outcomes with grouped data.') },
+    // Nivel 6
+    { id: 'indices', level: 6, title: tx('Índices y confiabilidad', 'Indices and reliability'), req: ['correlacion'], status: 'ready', summary: tx('Invertir y promediar preguntas, alfa de Cronbach, omega y validez.', "Reversing and averaging questions, Cronbach's alpha, omega and validity.") },
+    { id: 'factorial', level: 6, title: tx('Análisis factorial', 'Factor analysis'), req: ['indices'], status: 'ready', summary: tx('Cuántas dimensiones mide un cuestionario, cargas, rotación y análisis confirmatorio.', 'How many dimensions a questionnaire measures, loadings, rotation and confirmatory analysis.') },
   ];
 
   const byId = (id) => NODES.find((n) => n.id === id);
@@ -94,7 +98,7 @@
     { id: 'tesis', title: tx('Voy a analizar mi tesis', 'I am analyzing my thesis data'),
       desc: tx('De la pregunta de investigación a un modelo de regresión bien justificado.', 'From the research question to a well-justified regression model.'),
       mods: ['datos', 'logica', 'efecto', 'regsimple', 'regresion', 'supuestos', 'causalidad', 'modelos'],
-      note: [tx('Supone que ya tomaste un primer curso de estadística. Si aún no sabes qué técnica corresponde a tus datos, la guía ', 'It assumes you have taken a first statistics course. If you do not yet know which technique suits your data, the guide '), '#guia', tx(' te ayuda a elegirla. Si lo que quieres explicar es de sí o no, agrega al final ', ' helps you choose. If what you want to explain is a yes/no outcome, add at the end '), 'logit', '.'],
+      note: [tx('Supone que ya tomaste un primer curso de estadística. Si aún no sabes qué técnica corresponde a tus datos, la guía ', 'It assumes you have taken a first statistics course. If you do not yet know which technique suits your data, the guide '), '#guia', tx(' te ayuda a elegirla. Si lo que quieres explicar es de sí o no, agrega al final ', ' helps you choose. If what you want to explain is a yes/no outcome, add at the end '), 'logit', tx('. Si mides un concepto con varias preguntas, revisa primero ', '. If you measure a concept with several questions, first see '), 'indices', '.'],
       after: [tx('Ruta completa. Si tu resultado es de sí o no, sigue con ', 'Route complete. If your outcome is yes/no, continue with '), 'logit', tx('; si tus casos están agrupados en escuelas, comunas o países, con ', '; if your cases are grouped in schools, municipalities or countries, with '), 'multinivel', '.'] },
   ];
 

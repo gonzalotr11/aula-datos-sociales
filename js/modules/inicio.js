@@ -30,9 +30,11 @@
     multinomial: (T) => tx(`¿Qué explica ${T.nominal.name}?`, `What explains ${T.nominal.name}?`),
     multinivel: (T) => tx(`¿Qué parte de las diferencias en ${T.y.short} se debe a ${T.cluster.f ? 'la' : 'el'} ${T.cluster.n}?`, `How much of the differences in ${T.y.short} is due to the ${T.cluster.n}?`),
     pendientes: (T) => tx(`¿Tiene ${T.xs[0].short} el mismo efecto en cada ${T.cluster.n}?`, `Does ${T.xs[0].short} have the same effect in every ${T.cluster.n}?`),
+    indices: (T) => { const d = Escalas.data(T).dims[0].toLowerCase(); return tx(`¿Cómo resumir varias preguntas sobre ${d} en un solo número confiable?`, `How can several questions on ${d} be summarized in a single reliable number?`); },
+    factorial: (T) => { const d = Escalas.data(T).dims.map((x) => x.toLowerCase()); return tx(`¿Las preguntas sobre ${d[0]} y ${d[1]} miden una sola cosa o dos?`, `Do the questions on ${d[0]} and ${d[1]} measure one thing or two?`); },
     logitmulti: (T) => tx(`¿Cambia la probabilidad de ${T.cat2.event} de ${T.cluster.f ? 'una' : 'un'} ${T.cluster.n} a otr${T.cluster.f ? 'a' : 'o'}?`, `Does the probability of ${T.cat2.event} change from one ${T.cluster.n} to another?`),
   };
-  const MINUTES = { datos: 25, intervalos: 25, distribuciones: 25, normal: 20, muestreo: 25, proporciones: 25, logica: 30, ttest: 25, chi: 25, correlacion: 25, anova: 30, noparam: 30, efecto: 30, regsimple: 30, regresion: 35, formas: 30, supuestos: 30, interacciones: 30, modelos: 35, causalidad: 35, logit: 25, efectosmarg: 20, multinomial: 25, multinivel: 25, pendientes: 25, logitmulti: 25 };
+  const MINUTES = { datos: 25, intervalos: 25, distribuciones: 25, normal: 20, muestreo: 25, proporciones: 25, logica: 30, ttest: 25, chi: 25, correlacion: 25, anova: 30, noparam: 30, efecto: 30, regsimple: 30, regresion: 35, formas: 30, supuestos: 30, interacciones: 30, modelos: 35, causalidad: 35, logit: 25, efectosmarg: 20, multinomial: 25, multinivel: 25, pendientes: 25, logitmulti: 25, indices: 30, factorial: 35 };
   const question = (id, T) => (QUESTION[id] ? QUESTION[id](T) : Curriculum.byId(id).summary);
 
   // ---------- Selector de área (carrusel) ----------
@@ -179,7 +181,7 @@
           h('p', { class: 'hero-lead' }, tx('Un aula abierta para aprender estadística desde las preguntas de las ciencias sociales.', 'An open classroom for learning statistics through the questions of the social sciences.')),
           h('p', { class: 'hero-sub' }, tx('Cada técnica parte de una pregunta de investigación, se explica en lenguaje simple y se explora con gráficos que puedes manipular. No necesitas conocimientos previos.', 'Each technique starts from a research question, is explained in plain language and explored with charts you can manipulate. No prior knowledge needed.')),
           h('div', { class: 'hero-stats' },
-            h('div', { class: 'hs lv1' }, h('strong', null, String(ready)), h('span', null, tx('módulos en 5 niveles', 'modules in 5 levels'))),
+            h('div', { class: 'hs lv1' }, h('strong', null, String(ready)), h('span', null, tx('módulos en 6 niveles', 'modules in 6 levels'))),
             h('div', { class: 'hs lv2' }, h('strong', null, String(Themes.list.length)), h('span', null, tx('áreas para los ejemplos', 'areas for the examples'))),
             h('div', { class: 'hs acc' }, h('strong', null, String(nGloss)), h('span', null, tx('conceptos en el glosario', 'concepts in the glossary'))))),
         areaPicker(T)));
