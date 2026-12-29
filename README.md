@@ -51,6 +51,8 @@ js/modules/*.js       Un archivo por módulo (App.register({...}))
 - **Buscador**: no hay índice que mantener; recorre los módulos, fichas, términos y lecturas. Las fichas y
   términos tienen dirección propia: `#modulo/f3`, `#modulo/s2` (sección), `#glosario/icc`. El número de la ficha
   es su posición: conviene agregar las nuevas al final. Los sinónimos están en `ALIAS`.
+- **Rutas de estudio** (portada): `ROUTES` en `js/curriculum.js`. La ruta elegida se recuerda en el navegador y
+  define qué abre el botón "Continuar".
 - **Dos idiomas**: cada texto visible se escribe como `tx('texto en español', 'English text')`.
   Los temas tienen además una capa en inglés (`EN` en `themes.js`) con nombres, unidades y
   códigos de variable. Al agregar texto nuevo, escribir siempre ambas versiones.

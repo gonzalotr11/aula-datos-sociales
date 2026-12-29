@@ -59,15 +59,14 @@
     const done = seen.includes(n.id), isNext = n.id === nextId;
     const req = n.req.map((r) => Curriculum.byId(r));
     return h('div', { class: 'pv-card' },
-      h('span', { class: 'pv-kicker' }, `${isNext ? tx('Siguiente módulo', 'Next module') : done ? tx('Módulo revisado', 'Module reviewed') : tx('Módulo', 'Module')} · ${n.code} · ${MINUTES[n.id] || 20} min aprox.`),
+      h('span', { class: 'pv-kicker' }, `${isNext ? tx('Siguiente módulo', 'Next module') : done ? tx('Módulo revisado', 'Module reviewed') : tx('Módulo', 'Module')} · ${n.code} · ${MINUTES[n.id] || 20} ${tx('min aprox.', 'min approx.')}`),
       h('strong', { class: 'pv-title' }, n.title),
       h('p', { class: 'pv-q' }, h('span', null, tx('Pregunta de investigación: ', 'Research question: ')), question(n.id, T)),
       h('p', { class: 'pv-req' }, req.length ? tx('Requiere: ', 'Requires: ') + req.map((r) => `${r.code} ${r.title}`).join(' · ') : tx('Sin requisitos previos', 'No prerequisites')),
       h('a', { class: 'pv-btn', href: '#' + n.id }, done ? tx('Volver a abrir', 'Open again') : tx('Abrir módulo', 'Open module'), ico('arrowRight', 16)));
   }
 
-  function levelPath(L, T, seen, nextId, host) {
-    const mods = Curriculum.NODES.filter((n) => n.level === L.n && n.status === 'ready');
+  function modulePath(mods, T, seen, nextId, host) {
     const k = mods.length, H = 190;
     const pts = mods.map((n, i) => ({ x: k > 1 ? 8 + 84 * i / (k - 1) : 50, y: i % 2 ? 104 : 28 }));
     const curve = (arr) => arr.map((p, i) => {
@@ -75,12 +74,13 @@
       const a = arr[i - 1], dx = (p.x - a.x) * 10 / 2;
       return `C${a.x * 10 + dx},${a.y + 28} ${p.x * 10 - dx},${p.y + 28} ${p.x * 10},${p.y + 28}`;
     }).join(' ');
-    let lastDone = -1; mods.forEach((n, i) => { if (seen.includes(n.id)) lastDone = i; });
+    // el tramo coloreado llega hasta el último módulo revisado sin saltos
+    let lastDone = -1; while (lastDone + 1 < k && seen.includes(mods[lastDone + 1].id)) lastDone++;
     let sel = mods.find((n) => n.id === nextId) || mods.find((n) => !seen.includes(n.id)) || mods[0];
     const pv = h('div', { class: 'pv-slot' });
     const nodes = mods.map((n, i) => {
       const st = n.id === nextId ? 'current' : seen.includes(n.id) ? 'done' : 'pending';
-      const b = h('button', { type: 'button', class: `pn ${st}`, style: { left: pts[i].x + '%', top: pts[i].y + 'px' }, 'aria-label': `${n.code} ${n.title}`,
+      const b = h('button', { type: 'button', class: `pn lv${n.level} ${st}`, style: { left: pts[i].x + '%', top: pts[i].y + 'px' }, 'aria-label': `${n.code} ${n.title}`,
         onclick: () => { sel = n; drawPv(); } },
         h('span', { class: 'pn-dot' }, st === 'done' ? ico('check', 22) : n.code),
         h('span', { class: 'pn-label' }, h('b', null, n.code), ' ', n.title));
@@ -93,16 +93,55 @@
     host.append(h('div', { class: 'lv-path' }, h('div', { class: 'pn-area', style: { height: H + 'px' } }, h('div', { html: svg, class: 'pn-svgwrap' }), nodes)), pv);
   }
 
+  // ---------- Rutas de estudio ----------
+  // Las notas de cada ruta mezclan texto con ids: 'ttest' o '#guia' se vuelven enlaces.
+  const linked = (parts) => parts.map((p) => {
+    const n = Curriculum.byId(p);
+    if (n) return h('a', { href: '#' + p }, `${n.code} ${n.title}`);
+    return p === '#guia' ? h('a', { href: '#guia' }, tx('¿Qué prueba uso?', 'Which test should I use?')) : p;
+  });
+
+  function routeView(R, T, host) {
+    const seen = App.visited(), mods = R.mods.map((id) => Curriculum.byId(id));
+    const done = mods.filter((n) => seen.includes(n.id)).length, all = done === mods.length;
+    const next = mods.find((n) => !seen.includes(n.id));
+    const hours = Math.round(mods.reduce((a, n) => a + (MINUTES[n.id] || 20), 0) / 60);
+    const body = h('div', { class: 'lv-body' });
+    host.appendChild(h('div', { class: 'lv-block lv2 route-block' },
+      h('div', { class: 'lv-head' },
+        h('span', { class: 'lv-status' }, all ? tx(`Completada · ${mods.length} módulos`, `Completed · ${mods.length} modules`)
+          : tx(`${done} de ${mods.length} módulos revisados · ${hours} horas aprox. en total`, `${done} of ${mods.length} modules reviewed · about ${hours} hours in total`))),
+      h('p', { class: 'route-note' }, linked(all ? R.after : R.note)),
+      body));
+    modulePath(mods, T, seen, next ? next.id : null, body);
+  }
+
   function program(T) {
-    const seen = App.visited(), nextId = App.continueNode().id;
-    const wrap = h('section', { class: 'program' },
+    const wrap = h('section', { class: 'program' }), sub = h('p', { class: 'pg-sub', 'aria-live': 'polite' }), host = h('div');
+    const options = [{ id: '', title: tx('Programa completo', 'Full program') }].concat(Curriculum.ROUTES);
+    const tabs = h('div', { class: 'route-tabs', role: 'group', 'aria-label': tx('Elegir una ruta de estudio', 'Choose a study route') }, options.map((o) =>
+      h('button', { type: 'button', 'data-route': o.id, onclick: () => { App.setRoute(o.id); draw(); } }, o.title)));
+    function draw() {
+      const R = App.studyRoute();
+      tabs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.route === (R ? R.id : '') ? 'true' : 'false'));
+      sub.textContent = R ? R.desc : tx('Los módulos están ordenados de lo más basal a lo más avanzado. Selecciona uno para ver de qué trata; los niveles que aún no comienzas aparecen resumidos.', 'Modules are ordered from the most foundational to the most advanced. Select one to see what it covers; levels you have not started yet appear in summary form.');
+      host.innerHTML = '';
+      if (R) routeView(R, T, host); else levels(T, host);
+    }
+    wrap.append(
       h('div', { class: 'pg-head' },
         h('h2', null, tx('Programa de estudio', 'Study program')),
         h('div', { class: 'pg-legend' },
           h('span', null, h('i', { class: 'lg-done' }), tx('Revisado', 'Reviewed')),
           h('span', null, h('i', { class: 'lg-cur' }), tx('Siguiente módulo', 'Next module')),
           h('span', null, h('i', { class: 'lg-pend' }), tx('Pendiente', 'Pending')))),
-      h('p', { class: 'pg-sub' }, tx('Los módulos están ordenados de lo más basal a lo más avanzado. Selecciona uno para ver de qué trata; los niveles que aún no comienzas aparecen resumidos.', 'Modules are ordered from the most foundational to the most advanced. Select one to see what it covers; levels you have not started yet appear in summary form.')));
+      tabs, sub, host);
+    draw();
+    return wrap;
+  }
+
+  function levels(T, wrap) {
+    const seen = App.visited(), nextId = App.continueNode().id;
     Curriculum.LEVELS.forEach((L) => {
       const st = App.levelStatus(L);
       const mods = Curriculum.NODES.filter((n) => n.level === L.n && n.status === 'ready');
@@ -119,14 +158,13 @@
         body.innerHTML = '';
         toggle.textContent = open ? tx('Ocultar', 'Hide') : tx('Ver módulos', 'Show modules');
         toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-        if (open) levelPath(L, T, seen, nextId, body);
+        if (open) modulePath(mods, T, seen, nextId, body);
         else body.appendChild(h('p', { class: 'lv-summary' }, mods.map((n) => n.title).join(' · ')));
       };
       toggle.addEventListener('click', () => { open = !open; draw(); });
       draw();
       wrap.appendChild(block);
     });
-    return wrap;
   }
 
   register({

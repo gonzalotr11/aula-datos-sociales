@@ -79,6 +79,25 @@
   // código "nivel.posición" para los módulos
   LEVELS.forEach((L) => NODES.filter((n) => n.level === L.n).forEach((n, i) => { n.code = `${L.n}.${i + 1}`; }));
 
-  window.Curriculum = { LEVELS, NODES, byId, dependents, ancestors, basal, BASAL_LABEL,
+  // Rutas de estudio: selecciones de módulos por propósito. El orden es el de estudio, no el del programa.
+  const ROUTES = [
+    { id: 'cero', title: tx('Parto de cero', 'Starting from scratch'),
+      desc: tx('Desde qué es una variable hasta entender una prueba de hipótesis.', 'From what a variable is to understanding a hypothesis test.'),
+      mods: ['datos', 'distribuciones', 'normal', 'muestreo', 'proporciones', 'intervalos', 'logica'],
+      note: [tx('No supone conocimientos previos.', 'No prior knowledge is assumed.')],
+      after: [tx('Ya tienes la base. El paso natural es ', 'You have the foundations. The natural next step is '), 'ttest', tx(', la primera prueba para comparar grupos.', ', the first test for comparing groups.')] },
+    { id: 'prueba', title: tx('Tengo una prueba pronto', 'I have an exam soon'),
+      desc: tx('Repaso de lo que más se evalúa en un primer curso de estadística.', 'A review of what is most often assessed in a first statistics course.'),
+      mods: ['distribuciones', 'intervalos', 'logica', 'ttest', 'chi', 'correlacion', 'regsimple'],
+      note: [tx('Supone que ya viste en clases qué es una muestra y qué es una probabilidad. Si necesitas repasarlo: ', 'It assumes that samples and probability were already covered in class. If you need a review: '), 'muestreo', tx(' y ', ' and '), 'proporciones', '.'],
+      after: [tx('Repaso completo. Si tu curso incluye comparar más de dos grupos, agrega ', 'Review complete. If your course covers comparing more than two groups, add '), 'anova', '.'] },
+    { id: 'tesis', title: tx('Voy a analizar mi tesis', 'I am analyzing my thesis data'),
+      desc: tx('De la pregunta de investigación a un modelo de regresión bien justificado.', 'From the research question to a well-justified regression model.'),
+      mods: ['datos', 'logica', 'efecto', 'regsimple', 'regresion', 'supuestos', 'causalidad', 'modelos'],
+      note: [tx('Supone que ya tomaste un primer curso de estadística. Si aún no sabes qué técnica corresponde a tus datos, la guía ', 'It assumes you have taken a first statistics course. If you do not yet know which technique suits your data, the guide '), '#guia', tx(' te ayuda a elegirla. Si lo que quieres explicar es de sí o no, agrega al final ', ' helps you choose. If what you want to explain is a yes/no outcome, add at the end '), 'logit', '.'],
+      after: [tx('Ruta completa. Si tu resultado es de sí o no, sigue con ', 'Route complete. If your outcome is yes/no, continue with '), 'logit', tx('; si tus casos están agrupados en escuelas, comunas o países, con ', '; if your cases are grouped in schools, municipalities or countries, with '), 'multinivel', '.'] },
+  ];
+
+  window.Curriculum = { ROUTES, LEVELS, NODES, byId, dependents, ancestors, basal, BASAL_LABEL,
     ordered: () => NODES.filter((n) => n.status === 'ready') };
 })();

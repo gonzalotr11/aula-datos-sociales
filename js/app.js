@@ -229,8 +229,14 @@
   const ico = (name, size) => h('span', { class: 'ico', html: Icons.svg(name, size) });
 
   /** Siguiente módulo recomendado: el primero disponible que aún no se ha abierto. */
+  /** Ruta de estudio elegida en la portada, o null si se sigue el programa completo. */
+  function studyRoute() { return Curriculum.ROUTES.find((r) => r.id === store.get('ecs-route')) || null; }
+  function setRoute(id) { store.set('ecs-route', id || ''); renderHeader(); renderNav(); }
   function continueNode() {
-    const seen = visited(), ready = Curriculum.ordered();
+    const seen = visited(), ready = Curriculum.ordered(), R = studyRoute();
+    // al terminar la ruta, continúa con el módulo que ella misma sugiere
+    const inRoute = R && R.mods.concat(R.after.filter((p) => Curriculum.byId(p))).find((id) => !seen.includes(id));
+    if (inRoute) return Curriculum.byId(inRoute);
     return ready.find((n) => !seen.includes(n.id)) || ready[ready.length - 1];
   }
   /** Estado de un nivel: completado, en curso o pendiente. */
@@ -487,7 +493,7 @@
   window.App = {
     h, s, tip, formula, scale, niceTicks, chart, pathFrom, card, lead, callout, slider, select, button, stat,
     exercise, shuffle, register, modules: () => MODULES, jump, theme, setTheme, themeGrid, openThemePicker, start, store,
-    depth, dcard, DEPTH, basalDots, visited, nodeChip, continueNode, levelStatus, ico,
+    depth, dcard, DEPTH, basalDots, visited, nodeChip, continueNode, studyRoute, setRoute, levelStatus, ico,
     get themeChosen() { return !!store.get('ecs-theme'); },
   };
 })();
